@@ -263,7 +263,7 @@
                          #set ($currentTool = $toolIds.contains($widget.Id))
                          #if ($currentTool == false)
                              <li class="list-group-item-action disabled">
-                                 <span class="bi bi-ban"></span>
+                                 <span class="si si-slash-circle"></span>
                                  <span class="widgetName">$formattedText.escapeHtml($widget.Title)</span>
                              </li>
                          #end

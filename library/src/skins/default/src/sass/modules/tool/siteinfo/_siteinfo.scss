@@ -58,19 +58,19 @@
 					text-decoration: none;
 
 					&::before {
-						font-family: FontAwesome;
+						font-family: "bootstrap-icons";
 						margin-right: 5px;
 						width: 15px;
 						display: inline-block;
 					}
 					&[aria-expanded=true] {
 						&::before {
-							content: "\f063";
+							content: "\f128";
 						}
 					}
 					&:not([aria-expanded=true]) {
 						&::before {
-							content: "\f061";
+							content: "\f138";
 						}	
 					}
 
@@ -283,16 +283,16 @@
   }
 
   .group-locked-info.collapsed::before {
-    content: '\f0da';
-    font-family: 'FontAwesome';
+    content: '\f231';
+    font-family: 'bootstrap-icons';
     font-size: 18px;
     font-weight: bold;
     cursor: pointer;
   }
 
   .group-locked-info::before {
-    content: '\f0d7';
-    font-family: 'FontAwesome';
+    content: '\f229';
+    font-family: 'bootstrap-icons';
     font-size: 18px;
     font-weight: bold;
     cursor: pointer;

@@ -60,7 +60,7 @@
 								<div>
 									<input type="text" class="form-control datepicker" />
 									<a tabindex="0" href="javascript:void(0)" title="Clear Date">
-										<i class="fa fa-times-circle ui-datapicker-clear-date-icon" aria-hidden="true"></i>
+										<i class="si si-cancel ui-datapicker-clear-date-icon" aria-hidden="true"></i>
 									</a>
 									<input type="hidden" th:value="${item.open_date}" th:data-null-date="(${item.open_date} == null OR ${item.open_date} == '')? true : false"
 									th:attr="data-idx=${iter.index},data-tool=${toolId}" data-field="open_date" />
@@ -75,7 +75,7 @@
 								<div>
 									<input type="text" class="form-control datepicker" />
 									<a tabindex="0" href="javascript:void(0)" title="Clear Date">
-										<i class="fa fa-times-circle ui-datapicker-clear-date-icon" aria-hidden="true"></i>
+										<i class="si si-cancel ui-datapicker-clear-date-icon" aria-hidden="true"></i>
 									</a>
 									<input type="hidden" th:value="${item.due_date}" th:data-null-date="(${item.due_date} == null OR ${item.due_date} == '')? true : false"
 									th:attr="data-idx=${iter.index},data-tool=${toolId}" data-field="due_date" />
@@ -96,7 +96,7 @@
 								<div>
 									<input type="text" class="form-control datepicker" />
 									<a tabindex="0" href="javascript:void(0)" title="Clear Date">
-										<i class="fa fa-times-circle ui-datapicker-clear-date-icon" aria-hidden="true"></i>
+										<i class="si si-cancel ui-datapicker-clear-date-icon" aria-hidden="true"></i>
 									</a>
 									<input type="hidden" th:value="${item.accept_until}" th:data-null-date="(${item.accept_until} == null OR ${item.accept_until} == '')? true : false"
 									th:attr="data-idx=${iter.index},data-tool=${toolId}" data-field="accept_until" />
@@ -110,7 +110,7 @@
 								<div>
 									<input type="text" class="form-control datepicker" />
 									<a tabindex="0" href="javascript:void(0)" title="Clear Date">
-										<i class="fa fa-times-circle ui-datapicker-clear-date-icon" aria-hidden="true"></i>
+										<i class="si si-cancel ui-datapicker-clear-date-icon" aria-hidden="true"></i>
 									</a>
 									<input type="hidden" th:value="${item.feedback_start}" th:data-null-date="(${item.feedback_start} == null OR ${item.feedback_start} == '')? true : false"
 									th:attr="data-idx=${iter.index},data-tool=${toolId}" data-field="feedback_start" />
@@ -122,7 +122,7 @@
 								<div>
 									<input type="text" class="form-control datepicker" />
 									<a tabindex="0" href="javascript:void(0)" title="Clear Date">
-										<i class="fa fa-times-circle ui-datapicker-clear-date-icon" aria-hidden="true"></i>
+										<i class="si si-cancel ui-datapicker-clear-date-icon" aria-hidden="true"></i>
 									</a>
 									<input type="hidden" th:value="${item.signup_begins}" th:data-null-date="${item.signup_begins} ? false : true"
 									th:attr="data-idx=${iter.index},data-tool=${toolId}" data-field="signup_begins" />
@@ -138,7 +138,7 @@
 								<div>
 									<input type="text" class="form-control datepicker" />
 									<a tabindex="0" href="javascript:void(0)" title="Clear Date">
-										<i class="fa fa-times-circle ui-datapicker-clear-date-icon" aria-hidden="true"></i>
+										<i class="si si-cancel ui-datapicker-clear-date-icon" aria-hidden="true"></i>
 									</a>
 									<input type="hidden" th:value="${item.feedback_end}" th:data-null-date="(${item.feedback_end} == null OR ${item.feedback_end} == '')? true : false"
 									th:attr="data-idx=${iter.index},data-tool=${toolId}" data-field="feedback_end" />
@@ -150,7 +150,7 @@
 								<div>
 									<input type="text" class="form-control datepicker" />
 									<a tabindex="0" href="javascript:void(0)" title="Clear Date">
-										<i class="fa fa-times-circle ui-datapicker-clear-date-icon" aria-hidden="true"></i>
+										<i class="si si-cancel ui-datapicker-clear-date-icon" aria-hidden="true"></i>
 									</a>
 									<input type="hidden" th:value="${item.signup_deadline}" th:data-null-date="${item.signup_deadline} ? false : true"
 									th:attr="data-idx=${iter.index},data-tool=${toolId}" data-field="signup_deadline" />
@@ -177,7 +177,7 @@
 		th:attr="data-tool=${toolId},data-field=${field},aria-label=#{datesetter.column.aria}" />
 	<input type="hidden" class="bulk-col-hidden" th:id="${'bulkcol-hidden-' + cid}" th:attr="data-tool=${toolId},data-field=${field}" />
 	<button type="button" class="btn btn-secondary bulk-col-apply" th:attr="data-tool=${toolId},data-field=${field},title=#{datesetter.column.button.title},aria-label=#{datesetter.column.button.title}">
-		<i class="fa fa-arrow-down" aria-hidden="true"></i>
+		<i class="si si-arrow-down" aria-hidden="true"></i>
 	</button>
 	<label class="w-100 mt-1 mb-0 small text-start">
 		<input type="checkbox" class="bulk-col-fill-empty me-1" th:attr="title=#{datesetter.column.fillempty.title}" />
