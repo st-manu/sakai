@@ -19,7 +19,7 @@ border-bottom: 1px solid gray;
 #end
 <a href="$sakai_ActionURL.setPanel("ContentItemMain")&flow=$flow&tool_id=$tool.get("id")&returnUrl=$returnUrl">$tool.get('title')
 #if ( $tool.get('pl_linkselection') )
-<i class="fa fa-search" style="color:blue;" aria-hidden="true"></i>
+<i class="si si-search" style="color:blue;" aria-hidden="true"></i>
 #end
 </a>
 #if ( $tool.get('description') )
