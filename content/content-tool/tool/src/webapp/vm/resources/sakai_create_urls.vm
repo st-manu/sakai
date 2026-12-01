@@ -1,77 +1,63 @@
-<!-- resources/sakai_create_urls.vm, use with org.sakaiproject.tool.content.ResourcesHelperAction.java -->
-<div class="portletBody specialLink">
-	#contentMenu("resources")
-	<h3>
-		$tlang.getString("create.urls")
-	</h3>
+<div class="portletBody specialLink sakai-resources">
+#set($resourcesFlowTitle = $tlang.getString("create.urls"))
+	#resourcesFlowHeader($resourcesFlowTitle)
 	#if ($itemAlertMessage)
-		<div class="sak-banner-error">$tlang.getString("label.alert") $formattedText.escapeHtml($itemAlertMessage)</div>
+		<div class="sakai-banner sakai-banner--error">$tlang.getString("label.alert") $formattedText.escapeHtml($itemAlertMessage)</div>
 	#end
-	<ol class="breadcrumb">
-		<li><span>
-		$tlang.getString("gen.location")
-		</span></li>
-		##<img src = "#imageLink($contentTypeImageService.getContentTypeImage("folder"))" border="0"  alt="$tlang.getString("gen.folder")" />
+	<ol class="breadcrumb sakai-resources__path">
+		<li class="breadcrumb-item"><span>$tlang.getString("gen.location")</span></li>
 		#foreach ($folder in $model.collectionPath)
-			<li><span>$formattedText.escapeHtml($folder.name)</span></li>
+			<li class="breadcrumb-item"><span>$formattedText.escapeHtml($folder.name)</span></li>
 		#end
 	</ol>
 
 	#if ($itemAlertMessage)
-		<div id="resourceAlert" class="sak-banner-success">$itemAlertMessage</div>
+		<div id="resourceAlert" class="sakai-banner sakai-banner--success">$itemAlertMessage</div>
 	#else
-		<div id="resourceAlert" class="sak-banner-error d-none"></div>
+		<div id="resourceAlert" class="sakai-banner sakai-banner--error d-none"></div>
 	#end
 
-	<p class="instruction">
-		$tlang.getString("instr.urls")
-	</p>
-	#if($ezproxyPrefix) 
-	  <p class="instruction">
-	    $tlang.getString("instr.ezproxy")
-	  </p>
+	<p class="sakai-form-help">$tlang.getString("instr.urls")</p>
+	#if($ezproxyPrefix)
+	<p class="sakai-form-help">$tlang.getString("instr.ezproxy")</p>
 	#end
-	<p class="instruction"> ${requiredItemsInfo} </p>
+	<p class="sakai-form-help">$requiredItemsInfo</p>
 
-	<form name="addContentForm" id="addContentForm" method="post" action="#toolForm("ResourcesHelperAction")"  enctype="multipart/form-data">
+	<form name="addContentForm" id="addContentForm" method="post" action="#toolForm("ResourcesHelperAction")" enctype="multipart/form-data">
 		<input type="hidden" name="pipe-init-id" id="pipe-init-id" value="$!{pipe-init-id}" />
 		<input type="hidden" name="requestStateId" id="requestStateId" value="$!{requestStateId}" />
 		<input type="hidden" name="fileCount" id="fileCount" value="$pipes.size()" />
 		#set($lastIndex = $pipes.size() - 1)
 		<input type="hidden" name="lastIndex" id="lastIndex" value="$lastIndex" />
-		<div id="fileInputDiv" style="outline 1px solid red;">
+		<div id="fileInputDiv" class="sakai-resources__item-list">
 			#set($i = -1)
 			#foreach($pipe in $pipes)
-				
 				#set($prev = $i)
 				#set($i = $i + 1)
 				#set($next = $i + 1)
-				
-				<div id="contentDiv${DOT}$i" class="card mb-3 p-3">
+
+				<div id="contentDiv${DOT}$i" class="sakai-resources__item-form">
 					<input type="hidden" name="exists${DOT}$i" id="exists${DOT}$i" value="true" />
 					<input type="hidden" name="extension${DOT}$i" id="extension${DOT}$i" value=".URL" />
-					<div class="form-group">
-						<span class="reqStar">*</span>
-						<label for="displayName${DOT}$i">$tlang.getString("label.website")</label>
-						## TODO add onchange event handler to seed file-name into displayName field
-						<input type="text" name="displayName${DOT}$i" id="displayName${DOT}$i" class="form-control" maxlength="512"/>
+					<div class="sakai-form-field">
+						<label class="sakai-form-label required" for="displayName${DOT}$i">$tlang.getString("label.website")</label>
+						<input type="text" name="displayName${DOT}$i" id="displayName${DOT}$i" class="sakai-form-control" maxlength="512" aria-required="true" />
 						#if($ezproxyPrefix)
-						  <a class="indnt2" href="#" id="ezproxyTrigger${DOT}$i" title="$tlang.getString("label.ezproxy")">$tlang.getString("label.ezproxy")</a>
+						<a class="sakai-btn sakai-btn-ghost" href="#" id="ezproxyTrigger${DOT}$i" title="$tlang.getString("label.ezproxy")">$tlang.getString("label.ezproxy")</a>
 						#end
 					</div>
-					<div class="form-group">
-						<span class="reqStar">*</span>
-						<label for="content${DOT}$i">$tlang.getString("label.urls")</label>
-						<input type="url" id="content${DOT}$i" name="content${DOT}$i" class="form-control" maxlength="512" 
+					<div class="sakai-form-field">
+						<label class="sakai-form-label required" for="content${DOT}$i">$tlang.getString("label.urls")</label>
+						<input type="url" id="content${DOT}$i" name="content${DOT}$i" class="sakai-form-control" maxlength="512" aria-required="true"
 							pattern="[Hh][Tt][Tt][Pp][Ss]?:\/\/(?:(?:[a-zA-Z\u00a1-\uffff0-9]+-?)*[a-zA-Z\u00a1-\uffff0-9]+)(?:\.(?:[a-zA-Z\u00a1-\uffff0-9]+-?)*[a-zA-Z\u00a1-\uffff0-9]+)*(?:\.(?:[a-zA-Z\u00a1-\uffff]{2,}))(?::\d{2,5})?(?:\/[^\s]*)?"
 						/>
-						<p class="instruction"> $tlang.getString("instr.url.input") </p>
+						<p class="sakai-form-help">$tlang.getString("instr.url.input")</p>
 					</div>
-					<div class="form-group">
-						<a href="#" id="propsTrigger${DOT}$i">$tlang.getString("edit.show")</a>
-						<a class="remove" style="display: none" href="#" id="removeTrigger${DOT}$i" title="$tlang.getString("edit.remove")" >
-							<span class="fa fa-times" aria-hidden="true"></span>
-							<span class="sr-only">x</span>
+					<div class="sakai-resources__item-actions">
+						<a href="#" id="propsTrigger${DOT}$i" class="sakai-btn sakai-btn-ghost">$tlang.getString("edit.show")</a>
+						<a class="remove sakai-btn sakai-btn-ghost" style="display:none" href="#" id="removeTrigger${DOT}$i" title="$tlang.getString("edit.remove")">
+							<span class="si si-close" aria-hidden="true"></span>
+							<span class="visually-hidden">$tlang.getString("edit.remove")</span>
 						</a>
 						<input type="hidden" id="prev${DOT}$i" name="prev${DOT}$i" value="#if($prev >= 0)${prev}#end" />
 						<input type="hidden" id="next${DOT}$i" name="next${DOT}$i" value="#if($next < $pipes.size())${next}#end" />
@@ -79,15 +65,16 @@
 					<div id="propertiesDiv${DOT}$i" style="display:none;">
 						#parse("/vm/resources/sakai_properties.vm")
 					</div>
-
 				</div>
 			#end
 		</div>
-		<p><a href="#" onclick="addFileInput();return false">$tlang.getString("label.addurl")</a><br></p>
+		<div class="sakai-resources__add-folder">
+			<a href="#" class="sakai-btn sakai-btn-secondary" onclick="addFileInput();return false">$tlang.getString("label.addurl")</a>
+		</div>
 
-		<p class="act">
-			<input type="button" class="active" name="savechanges" id="saveChanges" onclick="showNotif('submitnotifxxx','saveChanges','addContentForm');document.getElementById('addContentForm').action='#toolLink("ResourcesHelperAction" "doAddUrls")&flow=save';submitform('addContentForm');" value="$tlang.getString("label.urlnow")" accesskey="s" disabled />
-			<input type="button" name="cancel" onclick="document.getElementById('addContentForm').action='#toolLink("ResourcesHelperAction" "doCancel")';submitform('addContentForm');" value="$tlang.getString("label.cancel")" accesskey="x" />
+		<div class="sakai-actions sakai-resources__actions">
+			<input type="button" class="sakai-btn sakai-btn-primary" name="savechanges" id="saveChanges" onclick="showNotif('submitnotifxxx','saveChanges','addContentForm');document.getElementById('addContentForm').action='#toolLink("ResourcesHelperAction" "doAddUrls")&flow=save';submitform('addContentForm');" value="$tlang.getString("label.urlnow")" accesskey="s" disabled />
+			<input type="button" class="sakai-btn sakai-btn-ghost" name="cancel" onclick="document.getElementById('addContentForm').action='#toolLink("ResourcesHelperAction" "doCancel")';submitform('addContentForm');" value="$tlang.getString("label.cancel")" accesskey="x" />
 
 			#if ($model.resourceTypeDef.hasNotificationDialog())
 				## SAK-18932 show email checkbox only when possible to use it
@@ -112,7 +99,7 @@
 					<label for="notify">
 						$tlang.getString("gen.email1")
 					</label>
-					<select name="notify" id="notify" title="$tlang.getString("gen.email.help")" aria-label="$tlang.getString("gen.email.help")">
+					<select name="notify" id="notify" class="sakai-form-control" title="$tlang.getString("gen.email.help")" aria-label="$tlang.getString("gen.email.help")">
 						#if ($noti)
 							<option value="r" #if($noti=="r") selected="selected" #end>$tlang.getString("gen.email2")</option>
 							<option value="o" #if($noti=="o") selected="selected" #end>$tlang.getString("gen.email3")</option>
@@ -125,8 +112,8 @@
 					</select>
 				#end
 			#end
-		</p>
-		<p id="submitnotifxxx"  class="sak-banner-info"  style="visibility:hidden">$tlang.getString("processmessage.url")</p>
+		</div>
+		<p id="submitnotifxxx" class="sakai-banner sakai-banner--info" style="visibility:hidden">$tlang.getString("processmessage.url")</p>
 		<input type="hidden" name="sakai_csrf_token" value="$sakai_csrf_token" />
 	</form>
 </div>

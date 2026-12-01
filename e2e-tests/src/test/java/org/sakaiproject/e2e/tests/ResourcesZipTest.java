@@ -116,11 +116,7 @@ class ResourcesZipTest extends SakaiUiTestBase {
         sakai.login(GROUP_ONE_STUDENT);
         page.navigate(siteUrl);
         sakai.toolClick("Resources");
-        Locator root = resources.rootRow();
-        root.locator("button[title='Actions']").click();
-        assertThat(root.getByRole(AriaRole.MENUITEM,
-            new Locator.GetByRoleOptions().setName("Compress to ZIP Archive"))).hasCount(0);
-        page.keyboard().press("Escape");
+        assertThat(page.locator(".sakai-resources__add")).hasCount(0);
 
         // Students have no list actions, but still get Download Zip.
         for (String button : List.of("move", "copy", "delete", "show", "hide")) {

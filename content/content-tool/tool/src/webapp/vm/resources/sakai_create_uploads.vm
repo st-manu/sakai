@@ -3,9 +3,9 @@
     includeWebjarLibrary('dropzone');
 </script>
 
-<div class="portletBody specialLink">
-    #contentMenu("resources")
-    <h3>$tlang.getString("create.uploads")</h3>
+<div class="portletBody specialLink sakai-resources">
+    #set($resourcesFlowTitle = $tlang.getString("create.uploads"))
+    #resourcesFlowHeader($resourcesFlowTitle)
     <ol class="breadcrumb">
         <li><span>$tlang.getString("gen.location")</span>
         #set($folderIndex = 0)
@@ -19,9 +19,9 @@
         </li>
     </ol>
     #if ($itemAlertMessage)
-        <div  id="resourceAlert" class="sak-banner-success">$itemAlertMessage</div>
+        <div id="resourceAlert" class="sakai-banner sakai-banner--success">$itemAlertMessage</div>
     #else
-        <div  id="resourceAlert" class="sak-banner-error d-none"></div>
+        <div id="resourceAlert" class="sakai-banner sakai-banner--error d-none"></div>
     #end
     <div id="dragDropWrapper">
     <form name="dropzone-form" action="#toolLink("ResourcesHelperAction" "doPost")&flow=save" class="dropzone" id="file-uploader">
@@ -29,7 +29,7 @@
         <div class="dz-default dz-message"><button class="btn btn-outline-secondary" type="button">$tlang.getString("label.dragZoneMessage")</button></div>
     </form>
     <br />
-    <div id="fileUploaderDesc" class="instruction">
+    <div id="fileUploaderDesc" class="sakai-form-help">
         <p>$tlang.getString("label.dragDescription")</p>
         <p>$instr_dnd_uploads</p>
     </div>
@@ -38,13 +38,10 @@
         <input type="hidden" name="requestStateId" id="requestStateId" value="$!{requestStateId}" />
 
         #if($model.resourceTypeDef.hasRightsDialog() && $!copyrightTypes)
-            <div class="form-group">
-                <h4>
-                    <span class="reqStar">*</span>
-                    <label for="copyright">$tlang.getString("cright.status.all")</label>
-                </h4>
-                <p class="instruction">$tlang.getString('cright.instructions')</p>
-                <select class="copyrightStatus" name="copyright" id="copyright">
+            <div class="sakai-form-field">
+                <label class="sakai-form-label required" for="copyright">$tlang.getString("cright.status.all")</label>
+                <p class="sakai-form-help">$tlang.getString('cright.instructions')</p>
+                <select class="sakai-form-control copyrightStatus" name="copyright" id="copyright" aria-required="true">
             #foreach ($copyright in $copyrightTypes)
                     <option value="$copyright.getType()" #if($copyright_defaultType == $copyright.getType())selected="selected"#end #if ($!copyright.getLicenseUrl())title="${copyright.getLicenseUrl()}"#end >
                         $copyright.getText()
@@ -55,44 +52,50 @@
                     (<a href="#" onclick="openMoreInfoCopyrightWindow('copyright');" title="[$tlang.getString('cright.newwin')]"><span class="skip"> [$tlang.getString('cright.newwin')]</span>$tlang.getString('cright.fairuse')</a>)
                 </small>
             </div>
-            <div id="copyright_status"#if($model.copyrightStatus == $USE_THIS_COPYRIGHT) class="d-block"#else class="d-none"#end>
-                <h4>$tlang.getString("cright.info")</h4>
-                <div class="form-group">
-                    <textarea name="newcopyright" id="newcopyright" rows="2" cols="40" wrap="virtual">
-                        $validator.escapeHtmlTextarea("$!model.copyrightInfo")
-                    </textarea>
-                </div>
+            <div id="copyright_status"#if($model.copyrightStatus == $USE_THIS_COPYRIGHT) class="sakai-form-field"#else class="sakai-form-field d-none"#end>
+                <label class="sakai-form-label" for="newcopyright">$tlang.getString("cright.info")</label>
+                <textarea class="sakai-form-control" name="newcopyright" id="newcopyright" rows="2" cols="40" wrap="virtual">$validator.escapeHtmlTextarea("$!model.copyrightInfo")</textarea>
             </div>
         #end
 
-        <fieldset>
-            <legend><h4>$tlang.getString("versioning.title") <small>$tlang.getString("versioning.hint") </small></h4></legend>
-            <div class="form-group">
-                <input type="radio" name="overwrite" id="overwrite_1" value="false" checked="checked"/>
-                <label for="overwrite_1">$tlang.getString("versioning.newversion")</label>
-                <input type="radio" name="overwrite" id="overwrite_2" value="true"/>
-                <label for="overwrite_2">$tlang.getString("versioning.overwrite")</label>
+        <div class="sakai-form-field">
+            <span class="sakai-form-label">$tlang.getString("versioning.title")</span>
+            <p class="sakai-form-help">$tlang.getString("versioning.hint")</p>
+            <div class="sakai-form-choice-group">
+                <label class="sakai-form-choice" for="overwrite_1">
+                    <input type="radio" name="overwrite" id="overwrite_1" value="false" checked="checked"/>
+                    <span>$tlang.getString("versioning.newversion")</span>
+                </label>
+                <label class="sakai-form-choice" for="overwrite_2">
+                    <input type="radio" name="overwrite" id="overwrite_2" value="true"/>
+                    <span>$tlang.getString("versioning.overwrite")</span>
+                </label>
             </div>
-        </fieldset>
+        </div>
 
         #if ($model.resourceTypeDef.hasNotificationDialog() && !$model.isUserSite() && $availability_is_enabled)
-            <fieldset>
-                <legend><h4>$tlang.getString("avail.title") <small>$tlang.getString("avail.uploaded") </small></h4></legend>
-                <div class="form-group">
-                    <input type="radio" name="hidden" id="hidden_false" value="false" #if(!$upload_visibility_hidden)checked="checked" #end/>
-                    <label for="hidden_false">$tlang.getString("avail.show40")</label>
-                    <input type="radio" name="hidden" id="hidden_true" value="true" #if($upload_visibility_hidden)checked="checked" #end/>
-                    <label for="hidden_true">$tlang.getString("avail.hide40")</label>
+            <div class="sakai-form-field">
+                <span class="sakai-form-label">$tlang.getString("avail.title")</span>
+                <p class="sakai-form-help">$tlang.getString("avail.uploaded")</p>
+                <div class="sakai-form-choice-group">
+                    <label class="sakai-form-choice" for="hidden_false">
+                        <input type="radio" name="hidden" id="hidden_false" value="false" #if(!$upload_visibility_hidden)checked="checked" #end/>
+                        <span>$tlang.getString("avail.show40")</span>
+                    </label>
+                    <label class="sakai-form-choice" for="hidden_true">
+                        <input type="radio" name="hidden" id="hidden_true" value="true" #if($upload_visibility_hidden)checked="checked" #end/>
+                        <span>$tlang.getString("avail.hide40")</span>
+                    </label>
                 </div>
-            </fieldset>
+            </div>
         #end
 
-        <p class="act">
-            <input type="button" class="active" name="finish" id="finish" disabled=true
+        <div class="sakai-actions sakai-resources__actions">
+            <input type="button" class="sakai-btn sakai-btn-primary" name="finish" id="finish" disabled=true
                 onclick="document.getElementById('addContentForm').action='#toolLink("ResourcesHelperAction" "doFinishUpload")';"
                 value="$tlang.getString("label.continue")" accesskey="x" />
 
-            <input type="button" name="cancel" 
+            <input type="button" class="sakai-btn sakai-btn-ghost" name="cancel"
                 onclick="document.getElementById('addContentForm').action='#toolLink("ResourcesHelperAction" "doCancel")';submitform('addContentForm');"
                 value="$tlang.getString("label.cancel")" accesskey="x" />
 
@@ -117,7 +120,7 @@
                     </label>
                 #elseif(!$model.isUserSite())
                     <label for="notify">$tlang.getString("gen.email1")</label>
-                    <select name="notify" id="notify" #if($upload_visibility_hidden) title="$tlang.getString('gen.email.disabled')" aria-label="$tlang.getString('gen.email.disabled')" disabled #else title="$tlang.getString("gen.email.help")" aria-label="$tlang.getString("gen.email.help")" #end>
+                    <select name="notify" id="notify" class="sakai-form-control" #if($upload_visibility_hidden) title="$tlang.getString('gen.email.disabled')" aria-label="$tlang.getString('gen.email.disabled')" disabled #else title="$tlang.getString("gen.email.help")" aria-label="$tlang.getString("gen.email.help")" #end>
                         #if ($noti)
                             <option value="r" #if($noti=="r") selected="selected" #end>$tlang.getString("gen.email2")</option>
                             <option value="o" #if($noti=="o") selected="selected" #end>$tlang.getString("gen.email3")</option>
@@ -130,7 +133,7 @@
                     </select>
                 #end
             #end
-        </p>
+        </div>
         <input type="hidden" name="sakai_csrf_token" value="$sakai_csrf_token" />
     </form>
 </div>

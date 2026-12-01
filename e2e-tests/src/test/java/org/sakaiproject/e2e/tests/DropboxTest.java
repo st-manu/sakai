@@ -91,8 +91,13 @@ class DropboxTest extends SakaiUiTestBase {
 
         // Bulk upload can be entered without revisiting the list after adding a user.
         sakai.addMemberToSite(siteUrl, "student0200", "access");
-        page.getByRole(AriaRole.LINK,
-            new Page.GetByRoleOptions().setName("Upload files to multiple Drop Box folders").setExact(true)).click();
+        Locator addMenu = page.locator(".sakai-resources__add");
+        Locator multiUpload = addMenu.getByText("Upload files to multiple Drop Box folders",
+            new Locator.GetByTextOptions().setExact(true)).first();
+        if (!multiUpload.isVisible()) {
+            addMenu.locator(".dropdown-toggle").first().click();
+        }
+        multiUpload.click();
         page.getByLabel("File To Upload").setInputFiles(new FilePayload(
             "dropbox-regression.txt", "text/plain", "Drop Box feedback".getBytes(StandardCharsets.UTF_8)));
         page.getByLabel("Available users").selectOption(new SelectOption[] {

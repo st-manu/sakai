@@ -1,41 +1,37 @@
 <!-- resources/sakai_dropbox_multiple_folders_upload.vm, use with org.sakaiproject.tool.content.ResourcesAction.java -->
 <script type="text/javascript">includeLatestJQuery('content_dropbox_multiple');</script>
 
-<div class="portletBody specialLink">
-	#contentMenu("dropboxUploadMultiple")
-	<div class="page-header">
-		<h1>$tlang.getString("multiple.file.upload")</h1>
-	</div>
+<div class="portletBody specialLink sakai-resources">
+	#set($resourcesFlowTitle = $tlang.getString("multiple.file.upload"))
+	#resourcesFlowHeader($resourcesFlowTitle)
 	#if ($alertMessage)
-		<br /><div class="sak-banner-error" id="resourceAlert">$clang.getString("gen.alert") $formattedText.escapeHtml($alertMessage)</div>
+		<div class="sakai-banner sakai-banner--error" id="resourceAlert">$clang.getString("gen.alert") $formattedText.escapeHtml($alertMessage)</div>
 	#else
-		<br /><div id="resourceAlert" class="sak-banner-error d-none"></div>
+		<div id="resourceAlert" class="sakai-banner sakai-banner--error d-none"></div>
 	#end
 	#if (!$!alreadyUploadedFile)
-	<p class="instruction">
-		$tlang.getString("instr.upload")
-	</p>
+	<p class="sakai-form-help">$tlang.getString("instr.upload")</p>
 	#end
 	<form name="addContentForm" id="addContentForm" method="post" action="#toolForm("ResourcesAction")"  enctype="multipart/form-data">
-		<div id="fileInputDiv" class="form-group">
+		<div class="sakai-form-field">
 			#if ($!alreadyUploadedFile)
-				<p id="successfulUpload" class="success">$tlang.getFormattedMessage("instr.success.can.change", $alreadyUploadedFile.getFileName())</p>
-				<label for="MultipleFolderContent">$tlang.getString("label.changefile")</label>
+				<p id="successfulUpload" class="sakai-form-help">$tlang.getFormattedMessage("instr.success.can.change", $alreadyUploadedFile.getFileName())</p>
+				<label class="sakai-form-label" for="MultipleFolderContent">$tlang.getString("label.changefile")</label>
 			#else
-				<label for="MultipleFolderContent">$tlang.getString("label.upload")</label>
+				<label class="sakai-form-label" for="MultipleFolderContent">$tlang.getString("label.upload")</label>
 			#end
-			<input type="file" name="MultipleFolderContent" id="MultipleFolderContent" class="upload" onChange="handleFileChange()"/>
-			<div id="fileUploadFeedback" aria-live="polite" class="upload-feedback d-none" role="status">
-				$tlang.getString('label.success')				
+			<input class="sakai-form-control" type="file" name="MultipleFolderContent" id="MultipleFolderContent" onChange="handleFileChange()"/>
+			<div id="fileUploadFeedback" aria-live="polite" class="sakai-form-help d-none" role="status">
+				$tlang.getString('label.success')
 			</div>
 		</div>
-		<div class="form-group">
-			<label for="MultipleFolderDisplayName">$tlang.getString("label.display")</label>
-			<input class="form-control" type="text" id="MultipleFolderDisplayName" name="MultipleFolderDisplayName" #if($!displayName)value="$displayName"#end/>
+		<div class="sakai-form-field">
+			<label class="sakai-form-label" for="MultipleFolderDisplayName">$tlang.getString("label.display")</label>
+			<input class="sakai-form-control" type="text" id="MultipleFolderDisplayName" name="MultipleFolderDisplayName" #if($!displayName)value="$displayName"#end/>
 		</div>
-		<div class="form-group">
-			<label for="copyright" style="display: block">$tlang.getString("cright.status.all")</label>
-			<select class="copyrightStatus" name="copyright" id="copyright">
+		<div class="sakai-form-field">
+			<label class="sakai-form-label" for="copyright">$tlang.getString("cright.status.all")</label>
+			<select class="sakai-form-control copyrightStatus" name="copyright" id="copyright">
 			#if ($!copyrightStatus_selection)
 				#set ($copyrightTypeToSelect=$copyrightStatus_selection)
 			#else
@@ -47,71 +43,60 @@
 				</option>
 			#end
 			</select>
-			<small>
-				(<a href="#" onclick="openMoreInfoCopyrightWindow('copyright');" title="[$tlang.getString('cright.newwin')]"><span class="skip"> [$tlang.getString('cright.newwin')]</span>$tlang.getString('cright.fairuse')</a>)
-			</small>
+			<p class="sakai-form-help">
+				<a href="#" onclick="openMoreInfoCopyrightWindow('copyright');" title="[$tlang.getString('cright.newwin')]"><span class="skip"> [$tlang.getString('cright.newwin')]</span>$tlang.getString('cright.fairuse')</a>
+			</p>
 			<div id="copyright_status" #if (!$!copyrightStatus_selection || $!copyrightStatus_selection != ${USE_THIS_COPYRIGHT}) class="d-none" #end>
-				<label for="newcopyright">$tlang.getString("cright.info")</label>
-				#if ($!copyrightInfo_selection)
-					#set ($newCopyright = $!copyrightInfo_selection)
-				#else
-					#set ($newCopyright = $!model.copyrightInfo)
-				#end
-				<textarea name="newcopyright" id="newcopyright" rows="2" cols="40" wrap="virtual">$validator.escapeHtmlTextarea("$!newCopyright")</textarea>
+				<label class="sakai-form-label" for="newcopyright">$tlang.getString("cright.info")</label>
+				<textarea class="sakai-form-control" name="newcopyright" id="newcopyright" rows="2" cols="40" wrap="virtual">$validator.escapeHtmlTextarea("$!newCopyright")</textarea>
 			</div>
 		</div>
-		<div class="form-group">
-		<table class="sidebyside form" cellpadding="0" cellspacing="0" style="margin:0"  role="presentation">
-			<tr>
-				<td style="padding:0" class="form-group">
-					<label for="siteMembers-selection">$tlang.getString("multiple.file.upload.siteusers")</label>
-					<select class="form-control" multiple="multiple" size="10" id="siteMembers-selection" name="siteMembers-selection">
-					#foreach($userDropbox in $usersDropboxList)
-						#if (!$selectedDropboxes.contains($userDropbox))
-							<option value="$userDropbox.get(0)" class="$userDropbox.get(2)">$userDropbox.get(1)</option>
+		<div class="sakai-form-field sakai-resources__user-picker">
+			<table role="presentation" cellpadding="0" cellspacing="0">
+				<tr>
+					<td>
+						<label class="sakai-form-label" for="siteMembers-selection">$tlang.getString("multiple.file.upload.siteusers")</label>
+						<select class="sakai-form-control" multiple="multiple" size="10" id="siteMembers-selection" name="siteMembers-selection">
+						#foreach($userDropbox in $usersDropboxList)
+							#if (!$selectedDropboxes.contains($userDropbox))
+								<option value="$userDropbox.get(0)" class="$userDropbox.get(2)">$userDropbox.get(1)</option>
+							#end
 						#end
-					#end
-					</select>
-				</td>
-				<td style="padding:.3em;text-align:center;vertical-align:bottom">
-					<input type="button" name="right" value="&gt;"title="$tlang.getString("multiple.file.upload.usersMoveSelected")"/><br />
-					<input type="button" name="dbright" value="&gt;&gt;"title="$tlang.getString("multiple.file.upload.usersMoveAll")"/><br />
-					<input type="button" name="left" value="&lt;" title="$tlang.getString("multiple.file.upload.usersMoveSelected")"/><br />
-					<input type="button" name="dbleft" value="&lt;&lt;" title="$tlang.getString("multiple.file.upload.usersMoveAll")"/>
-				</td>
-				<td valign="top" class=="form-group">
-					<label for="usersDropbox-selection">$tlang.getString("multiple.file.upload.usersselected")</label>
-					<select  class="form-control" multiple="multiple" id="usersDropbox-selection" name="usersDropbox-selection" size="10"  >
-					#foreach($selectedDropbox in $selectedDropboxes)
-						<option value="$selectedDropbox.get(0)" class="$selectedDropbox.get(2)">$selectedDropbox.get(1)</option>
-					#end
-					</select>
-				</td>
-			</tr>
-		</table>
+						</select>
+					</td>
+					<td class="sakai-resources__user-picker-controls">
+						<input type="button" name="right" value="&gt;" title="$tlang.getString("multiple.file.upload.usersMoveSelected")"/><br />
+						<input type="button" name="dbright" value="&gt;&gt;" title="$tlang.getString("multiple.file.upload.usersMoveAll")"/><br />
+						<input type="button" name="left" value="&lt;" title="$tlang.getString("multiple.file.upload.usersMoveSelected")"/><br />
+						<input type="button" name="dbleft" value="&lt;&lt;" title="$tlang.getString("multiple.file.upload.usersMoveAll")"/>
+					</td>
+					<td>
+						<label class="sakai-form-label" for="usersDropbox-selection">$tlang.getString("multiple.file.upload.usersselected")</label>
+						<select class="sakai-form-control" multiple="multiple" id="usersDropbox-selection" name="usersDropbox-selection" size="10">
+						#foreach($selectedDropbox in $selectedDropboxes)
+							<option value="$selectedDropbox.get(0)" class="$selectedDropbox.get(2)">$selectedDropbox.get(1)</option>
+						#end
+						</select>
+					</td>
+				</tr>
+			</table>
 		</div>
-		
-		
-		<div class="form-group">
-			<div class="">
-+				<input type="checkbox" name="notify_dropbox" id="notify_dropbox" value="true" #if ($!notify_dropbox) checked #end/>
-				<label for="notify_dropbox">
-					#if ($isCourseSite)				
-						$tlang.getString("notify.student")
-					#else
-						$tlang.getString("notify.access")
-					#end
-				</label>
-			</div>
+		<label class="sakai-form-choice" for="notify_dropbox">
+			<input type="checkbox" name="notify_dropbox" id="notify_dropbox" value="true" #if ($!notify_dropbox) checked #end/>
+			<span>
+				#if ($isCourseSite)
+					$tlang.getString("notify.student")
+				#else
+					$tlang.getString("notify.access")
+				#end
+			</span>
+		</label>
+		<div class="sakai-actions">
+			<input type="button" class="sakai-btn sakai-btn-primary" name="savechanges" id="saveChanges" onclick="if (checkCopyright(this)){ showNotif('submitnotifxxx','saveChanges','addContentForm');document.getElementById('addContentForm').action='#toolLinkParam("ResourcesAction" "doMultipleFoldersUpload" "sakai_csrf_token=$formattedText.escapeUrl($sakai_csrf_token)")';submitform('addContentForm');}" value="$tlang.getString("label.continue")" accesskey="s" />
+			<input type="button" class="sakai-btn sakai-btn-ghost" name="cancel" onclick="document.getElementById('addContentForm').action='#toolLink("ResourcesAction" "doCancel")';submitform('addContentForm');" value="$tlang.getString("label.cancel")" accesskey="x" />
 		</div>
-		
-		<p class="act">
-			<input type="button" class="active" name="savechanges" id="saveChanges" onclick="if (checkCopyright(this)){ showNotif('submitnotifxxx','saveChanges','addContentForm');document.getElementById('addContentForm').action='#toolLinkParam("ResourcesAction" "doMultipleFoldersUpload" "sakai_csrf_token=$formattedText.escapeUrl($sakai_csrf_token)")';submitform('addContentForm');}" value="$tlang.getString("label.continue")" accesskey="s" />
-			<input type="button" name="cancel" onclick="document.getElementById('addContentForm').action='#toolLink("ResourcesAction" "doCancel")';submitform('addContentForm');" value="$tlang.getString("label.cancel")" accesskey="x" />
-		</p>
-		<p id="submitnotifxxx" class="sak-banner-info" style="visibility:hidden">$tlang.getString("processmessage.file")</p>
+		<p id="submitnotifxxx" class="sakai-banner sakai-banner--info" style="visibility:hidden">$tlang.getString("processmessage.file")</p>
 		<input type="hidden" name="sakai_csrf_token" value="$sakai_csrf_token" />
-			
 	</form>
 </div>
 

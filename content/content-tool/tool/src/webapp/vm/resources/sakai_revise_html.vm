@@ -1,11 +1,9 @@
 <!-- resources/sakai_edit_text.vm, use with org.sakaiproject.tool.content.ResourcesHelperAction.java -->
-<div class="portletBody specialLink">
-	#contentMenu("resources")
-	<h3>
-		$tlang.getString("revise.html")
-	</h3>
+<div class="portletBody specialLink sakai-resources">
+#set($resourcesFlowTitle = $tlang.getString("revise.html"))
+	#resourcesFlowHeader($resourcesFlowTitle)
 	#if ($itemAlertMessage)
-		<div class="sak-banner-error">$tlang.getString("label.alert") $formattedText.escapeHtml($itemAlertMessage)</div>
+		<div class="sakai-banner sakai-banner--error">$tlang.getString("label.alert") $formattedText.escapeHtml($itemAlertMessage)</div>
 	#end
 	<form name="addContentForm" id="addContentForm" method="post" action="#toolForm("ResourcesHelperAction")" >
                 #set($contextkey = "ckeditor-autosave-context")
@@ -16,25 +14,16 @@
 
 		<input type="hidden" name="pipe-init-id" id="pipe-init-id" value="$!{pipe-init-id}" />
 		<input type="hidden" name="requestStateId" id="requestStateId" value="$!{requestStateId}" />
-		#if($!{item.isMissing("contentarea")})
-			<div class="longtext validation">
-		#else
-			<div class="longtext">
-		#end
-			<table border="0" style="margin-bottom:.5em">
-				<tr>
-					<td>
-					<!-- id can't be content, or it conflicts with portal markup, but java expects name to be content -->
-						<textarea name="content" id="contentarea" rows="30" cols="80" wrap="virtual">$validator.escapeHtmlTextarea("$!{pipe.contentstring}")</textarea>
-						#chef_setupformattedtextarea("contentarea")
-					</td>
-				</tr>
-			</table>
+		<div class="sakai-form-field">
+			<label class="sakai-form-label required" for="contentarea">$tlang.getString("revise.html")</label>
+			<!-- id can't be content, or it conflicts with portal markup, but java expects name to be content -->
+			<textarea class="sakai-form-control sakai-resources__editor" name="content" id="contentarea" rows="30" cols="80" wrap="virtual" aria-required="true"#if($!{item.isMissing("contentarea")}) aria-invalid="true"#end>$validator.escapeHtmlTextarea("$!{pipe.contentstring}")</textarea>
+			#chef_setupformattedtextarea("contentarea")
 		</div>
 
-		<p class="act">
-			<input type="button" class="active" name="savechanges" id="saveChanges" onclick="showNotif('submitnotifxxx','saveChanges','addContentForm');document.getElementById('addContentForm').action='#toolLink("ResourcesHelperAction" "doContinue")';submitform('addContentForm');" value="$tlang.getString("label.continue")" accesskey="s" />
-			<input type="button" name="cancel" onclick="document.getElementById('addContentForm').action='#toolLink("ResourcesHelperAction" "doCancel")';submitform('addContentForm');" value="$tlang.getString("label.cancel")" accesskey="x" />
+		<div class="sakai-actions sakai-resources__actions">
+			<input type="button" class="sakai-btn sakai-btn-primary" name="savechanges" id="saveChanges" onclick="showNotif('submitnotifxxx','saveChanges','addContentForm');document.getElementById('addContentForm').action='#toolLink("ResourcesHelperAction" "doContinue")';submitform('addContentForm');" value="$tlang.getString("label.continue")" accesskey="s" />
+			<input type="button" class="sakai-btn sakai-btn-ghost" name="cancel" onclick="document.getElementById('addContentForm').action='#toolLink("ResourcesHelperAction" "doCancel")';submitform('addContentForm');" value="$tlang.getString("label.cancel")" accesskey="x" />
 
 			#if ($hasNotificationDialog)
 				## SAK-18932 show email checkbox only when possible to use it
@@ -72,8 +61,8 @@
 					</select>
 				#end
 			#end
-		</p>
-		<p id="submitnotifxxx"  class="sak-banner-info"  style="visibility:hidden">$tlang.getString("processmessage.save.html")</p>
+		</div>
+		<p id="submitnotifxxx" class="sakai-banner sakai-banner--info" style="visibility:hidden">$tlang.getString("processmessage.save.html")</p>
 		<input type="hidden" name="sakai_csrf_token" value="$sakai_csrf_token" />
 	</form>
 </div>

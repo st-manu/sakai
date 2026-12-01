@@ -3,32 +3,7 @@
 <!-- this is the new list template, which uses the resources type registry -->
 <script>includeLatestJQuery('content');</script>
 
-<style>
-  .table td, .table th {
-    vertical-align: middle !important;
-    text-align:left !important;
-	text-indent: 0em;
-  }
-  .table .attach {
-    width:1%;
-    white-space:nowrap;
-  }
-  .selectPageSize {
-    margin-right: 0.7em;
-  }
-  .truncate{
-    width: 180px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .popover-content {
-    text-indent: 0;
-  }
-  .whiteSpacePreLine {
-    white-space: pre-line;
-  }
-</style>
+
 
 #javascript("/sakai-content-tool/js/content.js")
 
@@ -44,16 +19,24 @@
 #css("/sakai-content-tool/js/jstree/dist/themes/default/style.min.css" 'media="screen"')
 <div id="dialog-copyright"></div>
 #set($num = 0)
-<div class="portletBody specialLink">
+#set($itemcount = 0)
+<div class="portletBody specialLink sakai-resources">
 	#set($itemsOnLine = 0)
-	#contentMenu("resources")
-	<div class="page-header">
-		#if("$!dropboxMode" == "true")
-			<h1>$clang.getString("list.site.dropbox")</h1>
-		#else
-			<h1>$clang.getString("list.site")</h1>
-		#end
-	</div>
+	#resourcesListHeader()
+	#if($showJumpToResourceForm)
+	<form id="jumpToResourceForm" class="sakai-resources__jump" action="#toolForm("ResourcesAction")" method="post">
+		<input type="hidden" name="source" value="0" />
+		<input type="hidden" name="navRoot" value="" />
+		<input type="hidden" name="criteria" value="title" />
+		<input type="hidden" name="sakai_action" value="doNavigate" />
+		<input type="hidden" name="rt_action" value="" />
+		<input type="hidden" name="selectedItemId" value="" />
+		<input type="hidden" name="sakai_csrf_token" value="$sakai_csrf_token" />
+		<label for="jumpToResource" class="sakai-form-label visually-hidden">$clang.getString("list.jumptoresource")</label>
+		<input type="text" class="sakai-form-control" name="collectionId" id="jumpToResource" value="" required />
+		<input type="submit" class="sakai-btn sakai-btn-secondary" value="$clang.getString('list.jumptoresource')" />
+	</form>
+	#end
 	#if ($alertMessage)
 		<br /><div class="sak-banner-warn">$alertMessage</div>
 	#end
@@ -79,720 +62,535 @@
 		<input type="hidden" name="rt_action" id="rt_action" value="" />
 		<input type="hidden" name="selectedItemId" id="selectedItemId" value="" />
 		######################  Page Title / Breadcrumbs  ##############
-    <br>
-    <ol class="breadcrumb">
-      #if (!$dropboxMode)
-        <li class="breadcrumb-item dropdown keep-open">
-          <a id="navigate" data-bs-toggle="dropdown" href="">
-            $clang.getString('list.nav.button.title') <i class="bi bi-caret-down-fill"></i>
-          </a>
-          <div id="navigatePanel" class="dropdown-menu" role="menu">
-            <div class="navigatePanelControls d-flex align-items-center justify-content-evenly">
-              <span class="expand_collapse">
-                <button id="navigatePanelInnerCollapse" style="display:none" class="btn btn-link btn-xs dropdown" title="$clang.getString('collapseall')">
-                  <span class="fa fa-chevron-up" aria-hidden="true"></span>
-                  <span class="sr-only">$clang.getString('collapseall')</span>
-                </button> 
-              </span>
-              <button id="navigatePanelInnerExpand" class="btn btn-link btn-xs" onclick="$('#navigatePanelInner').jstree('open_all')" title="$slang.getString('label.expand.all')"><span class="fa fa-chevron-down" aria-hidden="true"></span><span class="sr-only">$slang.getString('label.expand.all')</span></button></span>
-              <label for="navigatePanelSearch" class="sr-only">$clang.getString('list.nav.search')</label>
-              <input placeholder="$clang.getString('list.nav.search')" type="text" id="navigatePanelSearch"/>
-              <i class="bi bi-x-square"></i>
-            </div>
-            <div id="navigatePanelInner">
-              <div id="spinner" style="display:none"><i class="fa fa-circle-o-notch fa-2x fa-spin" ></i></div>
-            </div>
-          </div>
-        </li>
+    <nav class="sakai-resources__crumbs sakai-no-print" aria-label="$clang.getString('list.nav.button.title')">
+      <ol class="breadcrumb sakai-resources__path">
+      #set($resourcesHomeCrumb = $clang.getString("list.site"))
+      #if($dropboxMode)
+      #set($resourcesHomeCrumb = $clang.getString("list.site.dropbox"))
       #end
       #foreach ($item in $collectionPath)
+        #if(!($foreach.first && $foreach.last))
         #set($qid=$item.id.replaceAll("'","\\'"))
+        #set($resourcesCrumbLabel = $formattedText.escapeHtml("$item.name"))
+        #if($foreach.first)
+          #set($resourcesCrumbLabel = $resourcesHomeCrumb)
+        #end
         #if($item.isLast())
-          <li class=" breadcrumb-item active">
-            $formattedText.escapeHtml("$item.name")
-          </li>
+          <li class="breadcrumb-item active" aria-current="page">$resourcesCrumbLabel</li>
         #elseif($item.canRead())
           <li class="breadcrumb-item">
             <a href="#"
               onclick="document.getElementById('sakai_action').value='doNavigate';document.getElementById('collectionId').value='$qid';document.getElementById('navRoot').value='$item.root';document.getElementById('showForm').submit();"
-              title= "$tlang.getString('sh.go')">
-               $formattedText.escapeHtml("$item.name")
-            </a>
+              title="$tlang.getString('sh.go')">$resourcesCrumbLabel</a>
           </li>
-          #set($upOneLevel = $item)
         #else
-          <li class="breadcrumb-item active mt-2">
-            $formattedText.escapeHtml("$item.name")
-          </li>
+          <li class="breadcrumb-item">$resourcesCrumbLabel</li>
+        #end
         #end
       #end
-    </ol>
+      </ol>
+    </nav>
 
-  #if ($dropboxMode)
-    <div class="container-fluid">
-      <div class="row">
-        #if($showDropboxGroupFilter)
-          <div class="col-lg-4 col-md-4 col-sm-4 col-xs-12">
-        		<div class="form-inline">	
-      		    <label for="dropboxGroupFilter_groupId">
-                $tlang.getString("grp.view"): 
-              </label> 
-              <select name="dropboxGroupFilter_groupId" id="dropboxGroupFilter_groupId" onchange="document.getElementById('sakai_action').value='doSetDropboxGroupIdFilter';document.getElementById('showForm').submit();">
-                  <option value=""#if($!dropboxGroupFilter_groupId || $dropboxGroupFilter_groupId.equals("")) selected="selected"#end>$tlang.getString("grp.all")</option>
-                  #foreach($group in $dropboxGroupFilter_groups)
-                      <option value="$group.getId()"#if($group.getId().equals($dropboxGroupFilter_groupId)) selected="selected"#end>$formattedText.escapeHtml($group.getTitle())</option>
-                  #end
-              </select>
-            </div>
-          </div>
+    #if($pasteCopyCount > 0 || $pasteMoveCount > 0)
+    #set($resourcesFolderId = $currentFolder.id.replaceAll("'", "\\'"))
+    <div class="sakai-banner sakai-banner--info sakai-resources__mode" role="status">
+      <span class="sakai-resources__mode-text">
+        #if($pasteCopyCount > 0)$clang.getString("list.copied")#else$clang.getString("list.moved")#end
+      </span>
+      <span class="sakai-resources__mode-actions">
+        #if($currentFolder && $currentFolder.pasteActions)
+          #foreach($action in $currentFolder.pasteActions)
+        <button type="button" class="sakai-btn sakai-btn-primary"
+          onclick="document.getElementById('selectedItemId').value='$resourcesFolderId';document.getElementById('rt_action').value='${action.typeId}${ACTION_DELIMITER}$action.id';document.getElementById('sakai_action').value='doDispatchAction';submitform('showForm');">$labeler.getLabel($action)</button>
+          #end
         #end
-          ## SAK-23350
-        <div class="col-lg-8 col-md-8 col-sm-8 col-xs-12" style="text-align: right">
-          <p><small class="muted">$tlang.getString("dropbox.privacy.note")</small></p>
-        </div>
-      </div>
+        <button type="button" class="sakai-btn sakai-btn-ghost"
+          onclick="document.getElementById('sakai_action').value='doCancelPaste';document.getElementById('showForm').submit();">$clang.getString("gen.cancel")</button>
+      </span>
     </div>
-  #end
+    #end
 
-    <div class="container-fluid">
-      <div class="row">
-            #if($listActions || $showHotDropboxWidget || $canZipDownload)
-                    <div class="col-lg-6 col-md-8 col-sm-8 col-xs-12 act" role="group" style="padding-left:0;">
-                        #if($listActions)
-                                #set ($itemsOnLine = 0)
-                                #foreach($key in $listActions.keySet())
-                                    #set($action = $listActions.get("$key"))
-                                        <button title="$!action.label ($tlang.getString("sakai_resources_list.messageActivateActions"))" class="btn btn-secondary" id="${action.id}-button"
-                                        onclick="document.getElementById('sakai_action').value='doMultiItemDispatch';document.getElementById('rt_action').value='$action.id';document.getElementById('showForm').submit();"
-                                        disabled="disabled" >$!action.label
-                                        </button>
-                                #end
-
-                                ####### begin SAK-23304, add Show and Hide
-                                ####### Show/Hide can not be part of listActions because it was not a multipleItemAction for an item.
-                                ####### listActions are a list of multipleItemAction that you can do on individual resource/collection items.
-                                #if (!$dropboxMode)
-                                    #if($canShowHide)
-                                        <button title="$tlang.getString('avail.show') ($tlang.getString("sakai_resources_list.messageActivateActions"))" class="btn btn-secondary" id="show-button" type="button"
-                                            onclick="document.getElementById('sakai_action').value='doMultiItemDispatch';document.getElementById('rt_action').value='show';document.getElementById('showForm').submit();"
-                                            disabled="disabled">$tlang.getString('avail.show')
-                                        </button>
-                                        <button title="$tlang.getString('avail.hide') ($tlang.getString("sakai_resources_list.messageActivateActions"))" class="btn btn-secondary" id="hide-button" type="button"
-                                            onclick="document.getElementById('sakai_action').value='doMultiItemDispatch';document.getElementById('rt_action').value='hide';document.getElementById('showForm').submit();"
-                                            disabled="disabled">$tlang.getString('avail.hide')
-                                        </button>
-                                    #end
-                                 #end
-                                 ####### end SAK-23304, add Show and Hide
-                        #end
-                                 #if ($canZipDownload)
-                                     <button class="btn btn-secondary" id="zipdownload-button" type="button"
-                                         onclick="document.getElementById('sakai_action').value='doMultiItemDispatch';document.getElementById('rt_action').value='zipDownload';document.getElementById('showForm').submit();"
-                                         disabled="disabled">$tlang.getString('avail.zipdownload')
-                                    </button>
-                                 #end
-    				</div>
-    		#end
-        <div class="col-xs-12 col-lg-6 col-md-4 col-sm-4 col-xs-4 btn-group-sm form-inline d-flex flex-row-reverse">
-            #if($showHotDropboxWidget)
-              <div>
-	        <label for="dropboxHighlight">
-                    <small>$clang.getString("dropbox_highlight")</small>
-                </label>
-                <select name="dropboxHighlight" id="dropboxHighlight" onchange="document.getElementById('sakai_action').value='doSetHotDropbox';document.getElementById('showForm').submit();">
-                    <option value="1"#if("$!dropboxHighlight" == "1") selected="selected"#end>$clang.getString("sh.1day")</option>
-                    <option value="2"#if("$!dropboxHighlight" == "2") selected="selected"#end>$clang.getString("sh.2day")</option>
-                    <option value="3"#if("$!dropboxHighlight" == "3") selected="selected"#end>$clang.getString("sh.3day")</option>
-                    <option value="7"#if("$!dropboxHighlight" == "7") selected="selected"#end>$clang.getString("sh.1week")</option>
-                    <option value="14"#if("$!dropboxHighlight" == "14") selected="selected"#end>$clang.getString("sh.2week")</option>
-                    <option value="21"#if("$!dropboxHighlight" == "21") selected="selected"#end>$clang.getString("sh.3week")</option>
-                    <option value="28"#if("$!dropboxHighlight" == "28") selected="selected"#end>$clang.getString("sh.4week")</option>
-                    <option value="35"#if("$!dropboxHighlight" == "35") selected="selected"#end>$clang.getString("sh.5week")</option>
-                </select>
-              </div>
+    <div class="sakai-table-toolbar sakai-no-print">
+        #if (!$dropboxMode)
+        <div class="sakai-table-toolbar__filters">
+            <div class="dropdown keep-open sakai-resources__browse">
+                <button type="button" id="navigate" class="sakai-btn sakai-btn-secondary" data-bs-toggle="dropdown" aria-expanded="false">
+                    <span class="si si-folder-open" aria-hidden="true"></span>
+                    <span>$clang.getString('list.nav.button.title')</span>
+                    <span class="si si-chevron-down" aria-hidden="true"></span>
+                </button>
+                <div id="navigatePanel" class="dropdown-menu" role="menu">
+                    <div class="navigatePanelControls">
+                        <span class="expand_collapse">
+                        <button id="navigatePanelInnerCollapse" style="display:none" class="btn btn-link btn-xs" title="$clang.getString('collapseall')">
+                            <span class="si si-chevron-up" aria-hidden="true"></span>
+                            <span class="visually-hidden">$clang.getString('collapseall')</span>
+                        </button>
+                        </span>
+                        <button id="navigatePanelInnerExpand" type="button" class="btn btn-link btn-xs" onclick="$('#navigatePanelInner').jstree('open_all')" title="$slang.getString('label.expand.all')">
+                            <span class="si si-chevron-down" aria-hidden="true"></span>
+                            <span class="visually-hidden">$slang.getString('label.expand.all')</span>
+                        </button>
+                        <label for="navigatePanelSearch" class="visually-hidden">$clang.getString('list.nav.search')</label>
+                        <input placeholder="$clang.getString('list.nav.search')" type="search" id="navigatePanelSearch" class="sakai-form-control sakai-form-control--sm" />
+                    </div>
+                    <div id="navigatePanelInner">
+                        <div id="spinner" style="display:none"><i class="si si-spinner si-2x si-spin"></i></div>
+                    </div>
+                </div>
+            </div>
+            #if ($expandallflag && "$expandallflag" == "$TRUE")
+            <button type="button" class="sakai-btn sakai-btn-secondary" id="resources-expand-toggle"
+                title="$clang.getString('collapseall')"
+                onclick="document.getElementById('sakai_action').value='doUnexpandall';document.getElementById('collectionId').value='$collectionId';document.getElementById('showForm').submit();">
+                <span class="si si-compress" aria-hidden="true"></span>
+                <span>$clang.getString('collapseall')</span>
+            </button>
+            #else
+            <button type="button" class="sakai-btn sakai-btn-secondary" id="resources-expand-toggle"
+                title="$slang.getString('label.expand.all')"
+                onclick="document.getElementById('sakai_action').value='doExpandall';document.getElementById('collectionId').value='$collectionId';document.getElementById('showForm').submit();">
+                <span class="si si-expand" aria-hidden="true"></span>
+                <span>$slang.getString('label.expand.all')</span>
+            </button>
             #end
-            #if (!$dropboxMode)
-              <div id="content-display-columns-dropdown" class="d-none d-sm-block dropdown flex-row-reverse">
-                <button style="margin:0" type="button"
-                    class="btn btn-link btn-secondary btn-sm resources-dropdown colPicker"
-                    aria-expanded="false"
-                    data-bs-toggle="dropdown">
-                  $clang.getString('list.cols.columns')
-                  <i class="bi-chevron-down"></i>
+            #if ("$!atHome" == "$!TRUE" && $allowed_to_see_other_sites)
+                #if("$!show_other_sites" == "true")
+            <button type="button" class="sakai-btn sakai-btn-secondary" id="resources-other-sites-toggle"
+                onclick="document.getElementById('sakai_action').value='doHideOtherSites';document.getElementById('showForm').submit();">
+                <span>$clang.getString("list.hide")</span>
+            </button>
+                #else
+            <button type="button" class="sakai-btn sakai-btn-secondary" id="resources-other-sites-toggle"
+                onclick="document.getElementById('sakai_action').value='doShowOtherSites';document.getElementById('showForm').submit();">
+                <span>$clang.getString("list.show")</span>
+            </button>
+                #end
+            #end
+            <div id="content-display-columns-dropdown" class="dropdown sakai-resources__columns">
+                <button type="button" class="sakai-btn sakai-btn-secondary resources-dropdown colPicker" aria-expanded="false" data-bs-toggle="dropdown">
+                    <span class="si si-columns" aria-hidden="true"></span>
+                    <span>$clang.getString('list.cols.columns')</span>
+                    <span class="si si-chevron-down" aria-hidden="true"></span>
                 </button>
                 <ul class="dropdown-menu" id="columnTog">
                   <li>
-                    <span class="dropdown-item" id="contentAccessTog">
-                      <input type="checkbox" id="contentAccessCol" checked="checked" /><label for="contentAccessCol">&nbsp;&nbsp;$clang.getString("gen.access")</label>
-                    </span>
+                    <label class="dropdown-item sakai-form-choice" for="contentAccessCol">
+                      <input type="checkbox" id="contentAccessCol" checked="checked" />
+                      <span>$clang.getString("gen.access")</span>
+                    </label>
                   </li>
                   <li>
-                    <span class="dropdown-item" id="creatorTog">
-                      <input type="checkbox" id="creatorCol" checked="checked" /><label for ="creatorCol">&nbsp;&nbsp;$clang.getString("gen.created")</label>
-                    </span>
+                    <label class="dropdown-item sakai-form-choice" for="creatorCol">
+                      <input type="checkbox" id="creatorCol" checked="checked" />
+                      <span>$clang.getString("gen.created")</span>
+                    </label>
                   </li>
                   <li>
-                    <span class="dropdown-item" id="modifiedTog">
-                      <input type="checkbox" id="modifiedCol" checked="checked"/><label for="modifiedCol">&nbsp;&nbsp;$clang.getString("gen.last1")</label>
-                    </span>
+                    <label class="dropdown-item sakai-form-choice" for="modifiedCol">
+                      <input type="checkbox" id="modifiedCol" checked="checked" />
+                      <span>$clang.getString("gen.last1")</span>
+                    </label>
                   </li>
                   <li>
-                    <span class="dropdown-item" id="sizeTog">
-                      <input type="checkbox" id="sizeCol" checked="checked"/><label for="sizeCol">&nbsp;&nbsp;$clang.getString("gen.size")</label>
-                    </span>
+                    <label class="dropdown-item sakai-form-choice" for="sizeCol">
+                      <input type="checkbox" id="sizeCol" checked="checked" />
+                      <span>$clang.getString("gen.size")</span>
+                    </label>
                   </li>
-                  <li><button class="active btn-primary m-2 ms-3" id="saveCols">$clang.getString("gen.save")</button></li>
+                  <li><hr class="dropdown-divider" /></li>
+                  <li class="sakai-resources__columns-save">
+                    <button type="button" class="sakai-btn sakai-btn-primary" id="saveCols">$clang.getString("gen.save")</button>
+                  </li>
                 </ul>
-              </div>
-            #end
+            </div>
         </div>
-      </div>
+        #end
+        #if($showHotDropboxWidget)
+        <div class="sakai-resources__hot">
+            <label for="dropboxHighlight">$clang.getString("dropbox_highlight")</label>
+            <select name="dropboxHighlight" id="dropboxHighlight" onchange="document.getElementById('sakai_action').value='doSetHotDropbox';document.getElementById('showForm').submit();">
+                <option value="1"#if("$!dropboxHighlight" == "1") selected="selected"#end>$clang.getString("sh.1day")</option>
+                <option value="2"#if("$!dropboxHighlight" == "2") selected="selected"#end>$clang.getString("sh.2day")</option>
+                <option value="3"#if("$!dropboxHighlight" == "3") selected="selected"#end>$clang.getString("sh.3day")</option>
+                <option value="7"#if("$!dropboxHighlight" == "7") selected="selected"#end>$clang.getString("sh.1week")</option>
+                <option value="14"#if("$!dropboxHighlight" == "14") selected="selected"#end>$clang.getString("sh.2week")</option>
+                <option value="21"#if("$!dropboxHighlight" == "21") selected="selected"#end>$clang.getString("sh.3week")</option>
+                <option value="28"#if("$!dropboxHighlight" == "28") selected="selected"#end>$clang.getString("sh.4week")</option>
+                <option value="35"#if("$!dropboxHighlight" == "35") selected="selected"#end>$clang.getString("sh.5week")</option>
+            </select>
+        </div>
+        #end
     </div>
-    <p></p>
     <div id="userId" style="display: none;">$userId</div>
-		######################  Heirarchical list of resource folders/items  ##############
-    ## style on table to override margin on small viewports
-		
-		<table class="table table-striped table-hover #if (!$dropboxMode) resourcesList #end" cellspacing="0" border="0"  summary="$clang.getString("sh.listsum")">
-			######################  Column labels, sort controls, expand/collapse all  ##############
-			<caption class="skip"  style="display:none">$clang.getString("sh.listcap")</caption>
-			<tr class="d-none d-sm-table-row"> 
-				<th id="expansion" class="attach" scope="col">
-					#if ($expandallflag && "$expandallflag" == "$TRUE")
-						<a href="#" class="fa fa-compress" onclick="document.getElementById('sakai_action').value='doUnexpandall';document.getElementById('collectionId').value='$collectionId';document.getElementById('showForm').submit();"
-							title= "$clang.getString('collapseall')">
-							<span class="sr-only">$clang.getString('collapseall')</span>
-						</a>								 
-					#else
-						<a href="#" class="fa fa-expand" onclick="document.getElementById('sakai_action').value='doExpandall';document.getElementById('collectionId').value='$collectionId';document.getElementById('showForm').submit();"
-							title= "$slang.getString('label.expand.all')">
-							<span class="sr-only">$slang.getString('label.expand.all')</span>
-						</a>								 
-					#end
-				</th>
-				<th id="checkboxes" class="attach" scope="col">
-						<input type="checkbox" name="selectall" id="selectall" disabled="disabled" title="$clang.getString("list.select")"
-						onclick="toggleSelectAll(this, 'selectedMembers'); adjustShowHideCount(this)" value="" /><label for="selectall" class="skip">$clang.getString("list.select")</label>
 
-				</th>
-				<th id="title" scope="col" style="text-align:left">
-					<a href="#" onclick="document.getElementById('sakai_action').value='doSort';document.getElementById('collectionId').value='$collectionId';document.getElementById('criteria').value='title';document.getElementById('showForm').submit();"
-						title= "$clang.getString('sh.sorttit')">
-						$clang.getString("gen.title1")
-						#if ($currentSortedBy.equals($resourceProperties.NamePropDisplayName)) 
-							#if ($currentSortAsc.equals("true")) 
-								<span class="fa fa-chevron-up" aria-hidden="true"></span>
-								<span class="sr-only">$clang.getString('sh.sorttitas')</span>
-							#else 
-								<span class="fa fa-chevron-down" aria-hidden="true"></span>
-								<span class="sr-only">$clang.getString('sh.sorttitdesc')</span>
-							#end 
-						#end 
-					</a>
-				</th>
-				<th id="actions1" class="attach" scope="col">
-					##$tlang.getString("gen.actions")
-				</th>
-				<th id="actions2" class="actions2" scope="col">
-					##$tlang.getString("gen.actions")
-				</th>
-				<th id="access" class="contentAccess" scope="col">
-					$clang.getString("gen.access")
-				</th>
-				<th id="creator" class="creator" scope="col">
-					<a href="#" onclick="document.getElementById('sakai_action').value='doSort';document.getElementById('collectionId').value='$collectionId';document.getElementById('criteria').value='created by';document.getElementById('showForm').submit();"
-						title= "$clang.getString('sh.sortaut')">
-						$clang.getString("gen.created")
-						#if ($currentSortedBy.equals($resourceProperties.NamePropCreator)) 
-							#if ($currentSortAsc.equals("true")) 
-								<span class="fa fa-chevron-up" aria-hidden="true"></span>
-								<span class="sr-only">$clang.getString('sh.sortautas')</span>
-							#else 
-								<span class="fa fa-chevron-down" aria-hidden="true"></span>
-								<span class="sr-only">$clang.getString('sh.sortautdesc')</span>
-							#end 
-						#end 
-					</a>
-				</th>
-				<th id="modified" class="modified" scope="col">
-					<a href="#" onclick="document.getElementById('sakai_action').value='doSort';document.getElementById('collectionId').value='$collectionId';document.getElementById('criteria').value='last modified';document.getElementById('showForm').submit();"
-						title= "$clang.getString('sh.sortdate')">
-						$clang.getString("gen.last1")
-						#if ($currentSortedBy.equals($resourceProperties.NamePropModifiedDate)) 
-							#if ($currentSortAsc.equals("true")) 
-								<span class="fa fa-chevron-up" aria-hidden="true"></span>
-								<span class="sr-only">$clang.getString('sh.sortdateas')</span>
-							#else 
-								<span class="fa fa-chevron-down" aria-hidden="true"></span>
-								<span class="sr-only">$clang.getString('sh.sortdatedesc')</span>
-							#end 
-						#end 
-					</a>
-				</th>
-				<th id="size" class="size" scope="col">
-					<a href="#" onclick="document.getElementById('sakai_action').value='doSort';document.getElementById('collectionId').value='$collectionId';document.getElementById('criteria').value='size';document.getElementById('showForm').submit();"
-						title= "$clang.getString('sh.sortsize')">
-						$clang.getString("gen.size")
-						#if ($currentSortedBy.equals($resourceProperties.NamePropContentLength)) 
-							#if ($currentSortAsc.equals("true")) 
-								<span class="fa fa-chevron-up" aria-hidden="true"></span>
-								<span class="sr-only">$clang.getString('sh.sortsizeas')</span>
-							#else 
-								<span class="fa fa-chevron-down" aria-hidden="true"></span>
-								<span class="sr-only">$clang.getString('sh.sortsizedesc')</span>
-							#end 
-						#end 
-					</a>
-				</th>
-			</tr>
-			#set ($addCount=20000)
-			#set ($actionCount=10000)
-			#set($itemcount = 0)
-			#set ($unit ="em")
+    <div id="resources-selection-bar" class="sakai-actions sakai-resources__selection-bar sakai-no-print" role="group" aria-label="$clang.getString('gen.actions')" hidden>
+        #if($listActions)
+            #foreach($key in $listActions.keySet())
+                #set($action = $listActions.get("$key"))
+                <button type="button" class="sakai-btn sakai-btn-secondary" id="${action.id}-button"
+                    onclick="document.getElementById('sakai_action').value='doMultiItemDispatch';document.getElementById('rt_action').value='$action.id';document.getElementById('showForm').submit();"
+                    disabled="disabled">$!action.label</button>
+            #end
+            #if (!$dropboxMode)
+                #if($canShowHide)
+                <button type="button" class="sakai-btn sakai-btn-secondary" id="show-button"
+                    onclick="document.getElementById('sakai_action').value='doMultiItemDispatch';document.getElementById('rt_action').value='show';document.getElementById('showForm').submit();"
+                    disabled="disabled">$tlang.getString('avail.show')</button>
+                <button type="button" class="sakai-btn sakai-btn-secondary" id="hide-button"
+                    onclick="document.getElementById('sakai_action').value='doMultiItemDispatch';document.getElementById('rt_action').value='hide';document.getElementById('showForm').submit();"
+                    disabled="disabled">$tlang.getString('avail.hide')</button>
+                #end
+            #end
+            #if ($canZipDownload)
+                <button type="button" class="sakai-btn sakai-btn-secondary" id="zipdownload-button"
+                    onclick="document.getElementById('sakai_action').value='doMultiItemDispatch';document.getElementById('rt_action').value='zipDownload';document.getElementById('showForm').submit();"
+                    disabled="disabled">$tlang.getString('avail.zipdownload')</button>
+            #end
+        #end
+    </div>
+
+		######################  Heirarchical list of resource folders/items  ##############
+		#set($resourcesTitleSort = "none")
+		#set($resourcesTitleSortClass = "")
+		#if ($currentSortedBy.equals($resourceProperties.NamePropDisplayName))
+			#set($resourcesTitleSort = "ascending")
+			#set($resourcesTitleSortClass = "is-sorted-asc")
+			#if(!$currentSortAsc.equals("true"))#set($resourcesTitleSort = "descending")#set($resourcesTitleSortClass = "is-sorted-desc")#end
+		#end
+		#set($resourcesCreatorSort = "none")
+		#set($resourcesCreatorSortClass = "")
+		#if ($currentSortedBy.equals($resourceProperties.NamePropCreator))
+			#set($resourcesCreatorSort = "ascending")
+			#set($resourcesCreatorSortClass = "is-sorted-asc")
+			#if(!$currentSortAsc.equals("true"))#set($resourcesCreatorSort = "descending")#set($resourcesCreatorSortClass = "is-sorted-desc")#end
+		#end
+		#set($resourcesModifiedSort = "none")
+		#set($resourcesModifiedSortClass = "")
+		#if ($currentSortedBy.equals($resourceProperties.NamePropModifiedDate))
+			#set($resourcesModifiedSort = "ascending")
+			#set($resourcesModifiedSortClass = "is-sorted-asc")
+			#if(!$currentSortAsc.equals("true"))#set($resourcesModifiedSort = "descending")#set($resourcesModifiedSortClass = "is-sorted-desc")#end
+		#end
+
+		#set($resourcesHasRows = $site.size() > 1)
+		#if($resourcesHasRows)
+		<div class="sakai-table-wrap">
+		<table class="sakai-table sakai-table--hover sakai-table--stack #if (!$dropboxMode) resourcesList #end" cellspacing="0">
+			<caption class="visually-hidden">$clang.getString("sh.listcap")</caption>
+			<thead>
+				<tr>
+					<th id="checkboxes" class="sakai-table__select" scope="col">
+						<input type="checkbox" name="selectall" id="selectall" disabled="disabled" title="$clang.getString("list.select")"
+							onclick="toggleSelectAll(this, 'selectedMembers'); adjustShowHideCount(this)" value="" />
+						<label for="selectall" class="visually-hidden">$clang.getString("list.select")</label>
+					</th>
+					<th id="title" scope="col" aria-sort="$resourcesTitleSort">
+						<button type="button" class="sakai-table__sort $resourcesTitleSortClass" onclick="document.getElementById('sakai_action').value='doSort';document.getElementById('collectionId').value='$collectionId';document.getElementById('criteria').value='title';document.getElementById('showForm').submit();">
+							<span>$clang.getString("gen.title1")</span>
+						</button>
+					</th>
+					<th id="creator" class="creator sakai-table__nowrap" scope="col" aria-sort="$resourcesCreatorSort">
+						<button type="button" class="sakai-table__sort $resourcesCreatorSortClass" onclick="document.getElementById('sakai_action').value='doSort';document.getElementById('collectionId').value='$collectionId';document.getElementById('criteria').value='created by';document.getElementById('showForm').submit();">
+							<span>$clang.getString("gen.created")</span>
+						</button>
+					</th>
+					<th id="modified" class="modified sakai-table__nowrap" scope="col" aria-sort="$resourcesModifiedSort">
+						<button type="button" class="sakai-table__sort $resourcesModifiedSortClass" onclick="document.getElementById('sakai_action').value='doSort';document.getElementById('collectionId').value='$collectionId';document.getElementById('criteria').value='last modified';document.getElementById('showForm').submit();">
+							<span>$clang.getString("gen.last1")</span>
+						</button>
+					</th>
+					<th id="actions" class="sakai-table__actions no-sort" scope="col"><span class="visually-hidden">$clang.getString("gen.actions")</span></th>
+				</tr>
+			</thead>
+			<tbody>
 			#foreach($item in $site)
 				#set($qid=$item.id.replaceAll("'","\\'"))
 				#set($dqid=$item.id)
 				#if ((!$dropboxGroupPermission_enabled) || ($item.isDropbox() && $item.DropboxOwner && $dropboxGroupPermission_allGroupsUsers.contains($item.DropboxOwner)))
 				#if(!$dropboxGroupFiltered || ($item.isDropbox() && $dropboxGroupFilter_groupUsers.contains($item.DropboxOwner)) )
 				#set($itemcount = $itemcount + 1)
-				#set ($addCount=($addCount - 1))
-				#set ($actionCount=($actionCount - 1))
-				
-				#set ($width = "$!{item.depth}$unit")
-				#if ($item.depth==0)
-					#set ($marginIcon=0.5)
-				#else
-					#set($marginIcon = $item.depth + 1)
-				#end
-				#if ($item.depth!=0)
-					#set ($marginAction="ps-5")
-				#end
-				############################### Show top level folder #################
-				<tr 
-					class="#if($item.isSelectedForCopy()) selectedCopy#end#if($item.isSelectedForMove()) selectedMove#end#if(!$item.isAvailable()) inactive#end">
+				#set($resourcesIndent = $item.depth - 1)
+				#if($resourcesIndent < 0)#set($resourcesIndent = 0)#end
+				<tr class="sakai-resources__row #if($item.isCollection())sakai-resources__row--collection#end #if($item.isSelectedForCopy())selectedCopy #end#if($item.isSelectedForMove())selectedMove #end#if(!$item.isAvailable())inactive#end"
+					data-resource-id="$formattedText.escapeHtml($dqid)"
+					data-hidden="$item.hidden"
+					data-can-revise="$item.canRevise">
 					#set ($num=$num + 1)
-					<td headers="expansion" class="attach d-none d-md-table-cell">
-					</td>
-					<td headers="checkboxes" class="attach">
+					<td headers="checkboxes" class="sakai-table__select">
 						#if($item.depth > 0 && ($item.hasMultipleItemActions() || $canZipDownload))
-							<input type="checkbox" name="selectedMembers" id="list$num" 
+							<input type="checkbox" name="selectedMembers" id="list$num"
 									#if($selectedItems.contains($item.id))checked="checked"#end
-									onclick="#foreach($key in $item.multipleItemActions.keySet())adjustCount(this, '$key');#end;adjustShowHideCount(this);adjustCount(this,'zipdownload');"
- 									value="$dqid" /><label for="list$num" class="skip">$clang.getString("att.select"): $formattedText.escapeHtml($item.name)</label>
+									onclick="#foreach($key in $item.multipleItemActions.keySet())adjustCount(this, '$key');#end;adjustShowHideCount(this);adjustCount(this,'zipdownload');updateSelectionBar();"
+ 									value="$dqid" /><label for="list$num" class="visually-hidden">$clang.getString("att.select"): $formattedText.escapeHtml($item.name)</label>
 							#foreach($key in $item.multipleItemActions.keySet())$counter.increment("$key") $counter.increment("selectall")#if($selectedItems.contains($item.id))$counter.increment("${key}selected")#end#end
 							$counter.increment("zipdownload") $counter.increment("selectall")#if($selectedItems.contains($item.id))$counter.increment("zipdownloadselected")#end
-							<input type="hidden" name="itemHidden" id="itemHidden" value="$item.hidden" />
-							<input type="hidden" name="itemCanRevise" id="itemCanRevise" value="$item.canRevise" />
 						#end
 					</td>
-					<td style="padding-left:$!{marginIcon}rem;" class="specialLink title d-table-cell align-middle" scope="row">
-					<div class="d-flex align-items-center gap-2">
-					#if($item.isHot("$!dropboxHighlight")) #set($iconDecor="recentItem") #set($newNote="new") #else  #set($iconDecor="nil")  #set($newNote="")#end 
-
+					<td headers="title" class="sakai-table__primary sakai-resources__item" style="--sakai-resources-depth: $resourcesIndent">
+					<div class="sakai-resources__item-body">
+					<div class="sakai-resources__item-main">
+					#if($item.isHot("$!dropboxHighlight")) #set($iconDecor="recentItem") #set($newNote="new") #else  #set($iconDecor="nil")  #set($newNote="")#end
+					#if($item.isCollection() && $item.depth > 0 && !$item.isEmpty() && !$item.isTooBig() && !$item.isTooBigNav())
+					#if($item.isExpanded())#set($resourcesExpandAction = "doCollapse_collection")#else#set($resourcesExpandAction = "doExpand_collection")#end
+					<button type="button" class="sakai-resources__expander" aria-expanded="#if($item.isExpanded())true#{else}false#end"
+						aria-label="#if($item.isExpanded())$clang.getString('collapseall')#else$slang.getString('label.expand.all')#end: $formattedText.escapeHtml($item.name)"
+						onclick="document.getElementById('sakai_action').value='$resourcesExpandAction';document.getElementById('collectionId').value='$qid';sessionStorage.setItem('sakai.resources.focusRow','$qid');document.getElementById('showForm').submit();">
+						<span class="si #if($item.isExpanded())si-chevron-down#else si-chevron-right#end" aria-hidden="true"></span>
+					</button>
+					#end
               #if ($item.canRead())
-								#if($item.isCollection()) 
-									<span class="skip">$newNote</span>
-									#if($item.isEmpty() || $item.isTooBig() || $item.depth < 1 || $item.isTooBigNav())
-										#if($item.isEmpty())
-											<span class="$iconDecor $item.iconClass" aria-hidden="true" title="$clang.getString('sh.emptyfolder')"></span>
-										#else
-											<span class="$iconDecor $item.iconClass" aria-hidden="true" title="$clang.getString('sh.thisfolder')"></span>
-										#end
-										<span class="sr-only">$!item.hoverText</span>
+								#if($item.isCollection())
+									<span class="visually-hidden">$newNote</span>
+									#if($item.depth < 1)
+										<span class="$iconDecor $item.iconClass" aria-hidden="true" title="$clang.getString('sh.thisfolder')"></span>
 									#else
-										<span class="sr-only">$!item.hoverText</span>
-										<a class="$iconDecor $item.iconClass" href="#$qid" name="$qid"
-											#if($item.isExpanded())
-												onclick="document.getElementById('sakai_action').value='doCollapse_collection';document.getElementById('collectionId').value='$qid';thisForm=document.getElementById('showForm');thisForm.action+='#$qid';thisForm.submit();"
-											#else
-												onclick="document.getElementById('sakai_action').value='doExpand_collection';document.getElementById('collectionId').value='$qid';thisForm=document.getElementById('showForm');thisForm.action+='#$qid';thisForm.submit();""
-											#end
-											title= "$item.expandLabel"><span class="sr-only">$item.expandLabel: $formattedText.escapeHtml($item.name)</span></a>
+										<a class="$iconDecor $item.iconClass" href="#"
+											onclick="document.getElementById('sakai_action').value='doNavigate';document.getElementById('collectionId').value='$qid';document.getElementById('navRoot').value='$formattedText.escapeUrl($item.root)';document.getElementById('showForm').submit();"
+											title="$item.hoverText"><span class="visually-hidden">$!item.hoverText</span></a>
 									#end
-									
 								#else
 									#if ($item.hasCopyrightAlert())
-										## if there is a copyright alert, show the alert page first
-										<a class="$item.iconClass" href="#" 
-											title="$tlang.getString('gen.copycomf') $tlang.getString('gen.type'): $item.hoverText  [$tlang.getString('gen.newwin')]"	
-											onclick="openCopyrightWindow('${item.accessUrl}','copyrightAlertWindow','scrollbars=yes,menubar=yes,height=600,width=800,resizable=yes,toolbar=yes,location=yes,status=yes');return false"
-										>
+										<a class="$item.iconClass" href="#"
+											title="$tlang.getString('gen.copycomf') $tlang.getString('gen.type'): $item.hoverText  [$tlang.getString('gen.newwin')]"
+											onclick="openCopyrightWindow('${item.accessUrl}','copyrightAlertWindow','scrollbars=yes,menubar=yes,height=600,width=800,resizable=yes,toolbar=yes,location=yes,status=yes');return false">
+										</a>
 									#else
-										<a class="$item.iconClass me-2" href="${item.accessUrl}" target="${item.target}" title="$clang.getString('sh.openfile')">
+										<a class="$item.iconClass" href="${item.accessUrl}" target="${item.target}" title="$clang.getString('sh.openfile')"></a>
 									#end
-									</a>
 								#end
 								#if($item.isLocked())
- 									<span class="fa fa-lock" aria-hidden="true"></span>
-									<span class="sr-only">$clang.getString('locked')</span>
+									<span class="si si-locked" aria-hidden="true"></span>
+									<span class="visually-hidden">$clang.getString('locked')</span>
 								#end
 								#if ($item.hasCopyrightAlert())
-									## if there is a copyright alert, show the alert page first
-									<a href="#" 
+									<a href="#"
 										title="$tlang.getString('gen.copycomf') $item.hoverText [$tlang.getString('gen.newwin')]"
 										onclick="openCopyrightWindow('${item.accessUrl}','copyrightAlertWindow','scrollbars=yes,menubar=yes,height=600,width=800,resizable=yes,toolbar=yes,location=yes,status=yes');return false;">
-										$formattedText.escapeHtml($item.name)
+										<span class="resource-name">$formattedText.escapeHtml($item.name)</span>
 									</a>
 									&#169;
 								#elseif($item.isCollection())
-    								#if($item.isTooBigNav())
-                      <span class="resource-name d-inline-block">$formattedText.escapeHtml($item.name)</span>
+									#if($item.depth < 1 || $item.isTooBigNav())
+                      <span class="resource-name">$formattedText.escapeHtml($item.name)</span>
 									#else
 										<a href="#"
     										onclick="document.getElementById('sakai_action').value='doNavigate';document.getElementById('collectionId').value='$qid';document.getElementById('navRoot').value='$formattedText.escapeUrl($item.root)';document.getElementById('showForm').submit();"
-    										title= "$item.hoverText">
-                        <span class="resource-name d-inline-block">$formattedText.escapeHtml($item.name)</span>
+    										title="$item.hoverText">
+                        <span class="resource-name">$formattedText.escapeHtml($item.name)</span>
     									</a>
-									#end	
+									#end
 								#else
 									#if($item.isTooBigNav())
-                        <span class="resource-name d-inline-block">$formattedText.escapeHtml($item.name)</span>
+                        <span class="resource-name">$formattedText.escapeHtml($item.name)</span>
 									#else
 										<a href="$item.accessUrl" target="$item.target" title="$item.hoverText">
-                        <span class="resource-name d-inline-block">$formattedText.escapeHtml($item.name)</span>
+                        <span class="resource-name">$formattedText.escapeHtml($item.name)</span>
     									</a>
 									#end
 								#end
 							#else
 								 <span class="$item.iconClass" aria-hidden="true"></span>
-								 <span class="sr-only">$!item.hoverText</span>
+								 <span class="visually-hidden">$!item.hoverText</span>
 								#if($item.isLocked())
-									<span class="fa fa-lock" aria-hidden="true"></span>
-									<span class="sr-only">$clang.getString('locked')</span>
+									<span class="si si-locked" aria-hidden="true"></span>
+									<span class="visually-hidden">$clang.getString('locked')</span>
 								#end
-                <span class="visible-sm-inline-block visible-xs-inline-block truncate">$formattedText.escapeHtml($item.name)</span>
-                <span class="d-none d-sm-block">$formattedText.escapeHtml($item.name)</span>
+                <span class="resource-name">$formattedText.escapeHtml($item.name)</span>
 								#if ($item.hasCopyrightAlert())
 									&#169;
 								#end
-							#end 
+							#end
 							#if ($item.description !="" && $item.description)
-								<a class="fa fa-info-circle" tabindex="0" data-bs-placement="bottom" role="button" data-bs-toggle="popover" data-bs-trigger="focus" data-bs-html="true" data-bs-content="<div class='whiteSpacePreLine'>$item.description</div>"></a>
+								<a class="si si-info" tabindex="0" data-bs-placement="bottom" role="button" data-bs-toggle="popover" data-bs-trigger="focus" data-bs-html="true" data-bs-content="<div class='whiteSpacePreLine'>$item.description</div>"></a>
 							#end
 							#if(!$item.isAvailable())
-								<span class="not-available fa fa-eye-slash" aria-hidden="true" title="$clang.getString('resource.is.hidden')"></span>
+								<span class="si not-available si-hidden" aria-hidden="true" title="$clang.getString('resource.is.hidden')"></span>
+								<span class="visually-hidden">$clang.getString('resource.is.hidden')</span>
 							#end
 							#if (!$item.isCollection() && $item.isAllowSecuredAccess())
-								<span class="fa fa-lock" aria-hidden="true" title="$clang.getString('resource.is.secured.access')"></span>
+								<span class="si si-locked" aria-hidden="true" title="$clang.getString('resource.is.secured.access')"></span>
+								<span class="visually-hidden">$clang.getString('resource.is.secured.access')</span>
+							#end
+							#if($item.pasteActions && !$item.pasteActions.isEmpty())
+								#foreach($action in $item.pasteActions)
+								<button type="button" class="sakai-btn sakai-btn-ghost sakai-resources__paste"
+									title="$labeler.getLabel($action) $tlang.getString("paste.here")"
+									aria-label="$labeler.getLabel($action) $tlang.getString("paste.here")"
+									onclick="document.getElementById('selectedItemId').value='$qid';document.getElementById('rt_action').value='${action.typeId}${ACTION_DELIMITER}$action.id';document.getElementById('sakai_action').value='doDispatchAction';submitform('showForm');"><span class="si si-clipboard" aria-hidden="true"></span><span>$tlang.getString("action.paste")</span></button>
+								#end
 							#end
 					</div>
+					<div class="sakai-resources__meta">
+						<span class="contentAccess" title="$item.getLongAccessLabel()#if(!$item.isAvailable()) $clang.getString('access.hidden')#end"><span class="resource-access">$item.getShortAccessLabel()#if(!$item.isAvailable()) $clang.getString('access.hidden')#end</span></span>
+						<span class="size"><span class="resource-size">$item.size</span></span>
+					</div>
+					</div>
 					</td>
-					<td headers="actions1"  style="white-space:nowrap;vertical-align:middle"  class="attach">
-						#if($item.pasteActions && !$item.pasteActions.isEmpty())
-							#set ($itemsOnLine = 0)
-							#foreach($action in $item.pasteActions)
-								#if($itemsOnLine > 0)|#end
-								<a href="#" class="highlightlink" title="$labeler.getLabel($action) $tlang.getString("paste.here")"
-										onclick="document.getElementById('selectedItemId').value='$qid';document.getElementById('rt_action').value='${action.typeId}${ACTION_DELIMITER}$action.id';document.getElementById('sakai_action').value='doDispatchAction';submitform('showForm');">
-									<span class="iconText" aria-hidden="true">$tlang.getString("action.paste")</span>
-									<span class="fa fa-clipboard" aria-hidden="true"></span>
-									<span class="sr-only">$labeler.getLabel($action)</span>
-								</a>
-								#set ($itemsOnLine = $itemsOnLine + 1)
-							#end
+					<td headers="creator" class="creator sakai-table__nowrap" data-label="$clang.getString('gen.created')">
+						<span class="resource-creator">$formattedText.escapeHtml($item.createdBy)</span>
+					</td>
+					<td headers="modified" class="modified sakai-table__nowrap" data-label="$clang.getString('gen.last1')">
+						<span class="resource-modified">$item.ModifiedTime</span>
+					</td>
+					<td headers="actions" class="sakai-table__actions sakai-no-print">
+						#if($item.otherActions && !$item.otherActions.isEmpty())
+						<div class="sakai-row-actions">
+						<details class="sakai-overflow-menu sakai-resources__row-menu">
+							<summary class="sakai-btn sakai-btn-icon" title="$clang.getString('gen.actions')" aria-label="$formattedText.escapeHtml($item.name) $clang.getString('gen.actions')">
+								<span class="si si-three-dots" aria-hidden="true"></span>
+							</summary>
+							<div class="sakai-overflow-menu__panel">
+								#foreach($action in $item.otherActions)
+									#if($action.id != "revise_order")
+								<a href="#"
+									onclick="event.preventDefault();document.getElementById('selectedItemId').value='$qid';document.getElementById('rt_action').value='${action.typeId}${ACTION_DELIMITER}$action.id';document.getElementById('sakai_action').value='doDispatchAction';submitform('showForm');">$labeler.getLabel($action)</a>
+									#end
+								#end
+							</div>
+						</details>
+						</div>
 						#end
 					</td>
-					
-					
-					<td headers="actions2" class="attach actions2">
-                        <div class="btn-group  float-end m-s-auto">
-                            <button type="button" class="btn btn-primary dropdown-toggle"  data-bs-toggle="dropdown" aria-expanded="false" title="$clang.getString('gen.actions')">
-                                <span class="sr-only">$formattedText.escapeHtml($item.name) $clang.getString('gen.actions')</span>
-                                <span class="d-none d-md-inline-block">$clang.getString('gen.actions')</span>
-                                <span class="caret"></span>
-                            </button>
-                            <ul class="dropdown-menu" role="menu">
-                                #if($item.addActions && !$item.addActions.isEmpty())
-                                    <li><h6 class="dropdown-header">$clang.getString('gen.add')</h6></li>
-                                    <li><hr class="dropdown-divider"></li>
-                                    #foreach($action in $item.addActions)
-                                        <li><a href="#" role="menuitem" class="dropdown-item" tabindex="-1" style="width:auto" onclick="document.getElementById('selectedItemId').value='$qid';document.getElementById('rt_action').value='${action.typeId}${ACTION_DELIMITER}$action.id';document.getElementById('sakai_action').value='doDispatchAction';submitform('showForm');">$labeler.getLabel($action)</a></li>
-                                    #end
-                                #end
-                                #if($item.addActions && !$item.addActions.isEmpty() && $item.otherActions && !$item.otherActions.isEmpty())
-                                    <li><hr class="dropdown-divider"></li>
-                                #end
-                                #if($item.otherActions && !$item.otherActions.isEmpty())
-                                    <li><h6 class="dropdown-header">$clang.getString('gen.actions')</h6></li>
-                                    <li><hr class="dropdown-divider"></li>
-                                    #foreach($action in $item.otherActions)
-                                    <li>
-                                        <a href="#" role="menuitem" class="dropdown-item" tabindex="-1" style="width:auto" onclick="document.getElementById('selectedItemId').value='$qid';document.getElementById('rt_action').value='${action.typeId}${ACTION_DELIMITER}$action.id';document.getElementById('sakai_action').value='doDispatchAction';submitform('showForm');">
-                                            $labeler.getLabel($action)
-                                        </a>
-                                    </li>
-                                    #end
-                                #end
-                            </ul>
-                        </div>
-					</td>
-					#if($item.depth > 0)
-						<td headers="access" class="d-none d-md-table-cell contentAccess" title="$item.getLongAccessLabel()#if(!$item.isAvailable()) $clang.getString('access.hidden')#end">
-							<span class="resource-access">$item.getShortAccessLabel()#if(!$item.isAvailable()) $clang.getString('access.hidden')#end</span>
-						</td>
-						<td headers="creator" class="creator d-none d-md-table-cell">
-							<span class="resource-creator">$formattedText.escapeHtml($item.createdBy)</span>
-						</td>
-						<td headers="modified" class="modified d-none d-md-table-cell">
-							<span class="resource-modified">$item.ModifiedTime</span>
-						</td>
-						<td headers="size" class="size d-none d-md-table-cell">
-							<span class="resource-size">$item.size</span>
-						</td>
-					#else
-                        <td class="contentAccess d-none d-md-table-cell" title="#if(!$item.isAvailable()) $clang.getString('access.hidden')#end">
-                          <span class="resource-access">#if(!$item.isAvailable()) $clang.getString('access.hidden')#end</span>
-                        </td>
-                        <td class="creator d-none d-md-table-cell">
-                        </td>
-                        <td class="modified d-none d-md-table-cell">
-                        </td>
-                        <td class="size d-none d-md-table-cell">
-                        </td>						
-
-					#end
 				</tr>
-				#end ## if !$dropboxGroupFiltered || ($item.isDropbox() && $dropboxGroupFilter_groupUsers.contains($item.DropboxOwner)) 
+				#end ## if !$dropboxGroupFiltered || ($item.isDropbox() && $dropboxGroupFilter_groupUsers.contains($item.DropboxOwner))
 				#end ##if ((!$dropboxGroupPermission_enabled) || ($item.isDropbox() && $item.DropboxOwner && $dropboxGroupPermission_allGroupsUsers.contains($item.DropboxOwner)))
 			#end ## foreach $item in $this_site
-		
-			############################################# Begin "Other sites" section
-			#if ("$!atHome" == "$!TRUE")
-			#if($allowed_to_see_other_sites)
-				#if("$!show_other_sites" == "true")
-					<tr>
-						<td colspan="12">
-						<h3>
-							<a href="#" onclick="document.getElementById('sakai_action').value='doHideOtherSites';document.getElementById('showForm').submit();"
-								title= "$clang.getString('list.copycontent')">
-								<span class="fa fa-caret-down" aria-hidden="true"></span>
-								$formattedText.escapeHtml("$clang.getString('list.copycontent')")
-							</a>
-						</h3>
-                        <small class="muted">$tlang.getString('notes.expandfolder')</small>
-						</th>
-					</tr>
-					################################################################ Begin Paging widgets
-					#if($!allMsgNumber && $allMsgNumberInt && $allMsgNumberInt > 5)
-						<tr class="exclude">
-							<td colspan="9" class="container-fluid">
-                <div class="row">
-							    <div class="col-lg-3 col-md-3 col-sm-3 col-xs-3 act">
-                    <button class="btn btn-secondary" id="copy-button-other" type="button"
-                        onclick="document.getElementById('sakai_action').value='doMultiItemDispatch';document.getElementById('rt_action').value='copy-other';document.getElementById('showForm').submit();"
-                        disabled="disabled">$tlang.getString('action.copy')
-                    </button>
-                  </div>
-                  <div class="col-lg-9 col-md-9 col-sm-9 col-xs-9 float-end m-s-auto">
-                    <div class="float-end">
-  								    <span class="instructionx" style="margin-bottom:.3em;">$tlang.getString("viewing") $topMsgPos - $btmMsgPos $tlang.getString("of") $allMsgNumber $tlang.getString("items")</span>&nbsp;&nbsp;
-    									#if ("$pagesize" != "0")
-    										#if ($goPPButton == "true")
-     											<input type="button" name="List_first" id="List_first" value="|&lt;" title="$clang.getString("gen.first")" onclick=" document.getElementById('sakai_action').value='doList_first';document.getElementById('showForm').submit();" />
-    										#else
-    											<input type="button" name="List_first" value="|&lt;" disabled="disabled" />
-    										#end
-    										#if ($goPPButton == "true")
-     											<input type="button" name="List_prev" id="List_prev" value="&lt;" title="$clang.getString("gen.previous") $pagesize" onclick=" document.getElementById('sakai_action').value='doList_prev';document.getElementById('showForm').submit();" />
-    										#else
-    											<input type="button" name="List_prev" value="&lt;" disabled="disabled" />
-    										#end
-    									#end
-    									<!-- $pagesize  "$pagesize" -->
-    									<select name="selectPageSize" class="selectPageSize" onchange="document.getElementById('sakai_action').value='doChange_pagesize';document.getElementById('showForm').submit();">
-    										<option value="5"#if("$pagesize" == "5") selected="selected"#end>$tlang.getString("lis.show5")</option>
-    										<option value="10"#if("$pagesize" == "10") selected="selected"#end>$tlang.getString("lis.show10")</option>
-    										<option value="20"#if("$pagesize" == "20") selected="selected"#end>$tlang.getString("lis.show20")</option>
-    										<option value="50"#if("$pagesize" == "50") selected="selected"#end>$tlang.getString("lis.show50")</option>
-    										<option value="100"#if("$pagesize" == "100") selected="selected"#end>$tlang.getString("lis.show100")</option>
-    										<option value="200"#if("$pagesize" == "200") selected="selected"#end>$tlang.getString("lis.show200")</option>
-    									</select>
-    									#if ("$pagesize" != "0")
-    										#if ($goNPButton == "true")
-     											<input type="button" name="List_next" id="List_next" value="&gt;" title="$clang.getString("gen.next") $pagesize" onclick=" document.getElementById('sakai_action').value='doList_next';document.getElementById('showForm').submit();" />
-    										#else
-    											<input type="button" name="List_next" value="&gt;" disabled="disabled" />
-    										#end
-    										#if ($goNPButton == "true")
-     											<input type="button" name="List_last" id="List_last" value="&gt;|" title="$clang.getString("gen.last")" onclick=" document.getElementById('sakai_action').value='doList_last';document.getElementById('showForm').submit();" />
-    										#else
-    											<input type="button" name="List_last" value="&gt;|" disabled="disabled" />
-    										#end
-    									#end
-                    </div>
-								  </div>
-                </div>
-							</td>
-						</tr>
-						#else
-						<tr class="exclude">
-							<td colspan="9">
-								<button class="btn btn-secondary btn-sm" id="copy-button-other" type="button"
-									onclick="document.getElementById('sakai_action').value='doMultiItemDispatch';document.getElementById('rt_action').value='copy-other';document.getElementById('showForm').submit();"
-									disabled="disabled">$tlang.getString('action.copy')
-                                </button>
-							</td>
-						</tr>
-					#end
-					################################################################ Eng Paging widgets
-					#foreach($item in $other_sites)
-						#set($qid=$item.id.replaceAll("'","\\'"))
-						#set($dqid=$item.id)
-						############################### Show top level folder #################
-						#set ($width = "$!{item.depth}$unit")
-						#if ($item.depth==0)
-							#set ($marginIcon=0.5)
-						#else
-							#set($marginIcon = $item.depth + 1)
-						#end
-						#if ($item.depth!=0)
-							#set ($marginAction="ps-5")
-						#end
-						############################### Show top level folder #################
-					<tr
-						class="#if($item.isSelectedForCopy()) selectedCopy#end#if($item.isSelectedForMove()) selectedMove#end#if(!$item.isAvailable()) inactive#end">
-					#set ($num=$num + 1)
-							<td headers="expansion" class="attach d-none d-md-table-cell">
-							</td>
-							<td headers="checkboxes attach">
-								#if($item.depth > 0 && $item.hasMultipleItemActions())
-									<input type="checkbox" name="selectedMembers-other" id="list$num"
-											#if($selectedItems.contains($item.id))checked="checked"#end
-											onclick="adjustCountOther(this, 'copy')"
- 											value="$dqid" /><label for="list$num" class="skip">$clang.getString("att.select")</label>
-									#foreach($key in $item.multipleItemActions.keySet())$counter.increment("$key") $counter.increment("selectall")#if($selectedItems.contains($item.id))$counter.increment("${key}selected")#end#end
-								#end
-							</td>
-							<th headers="title" style="text-indent:$width; padding-left:$!{marginIcon}rem;" class="specialLink" scope="row">
-						#if($item.isHot("$!dropboxHighlight")) #set($iconDecor="recentItem") #set($newNote="new") #else  #set($iconDecor="nil")  #set($newNote="")#end 
-									#if ($item.canRead())
-										#if($item.isCollection())
-										<span class="skip">$newNote</span><span class="$iconDecor">	
-											#if($item.isEmpty() || $item.isTooBig())
-												<span class="$item.iconClass" aria-hidden="true"></span>
-												<span class="sr-only">$!item.hoverText</span>
-											#else
-												<a href="#" class="$item.iconClass"
-													#if($item.isExpanded())
-														onclick="document.getElementById('sakai_action').value='doCollapse_collection';document.getElementById('collectionId').value='$qid';document.getElementById('showForm').submit();"
-													#else
-														onclick="document.getElementById('sakai_action').value='doExpand_collection';document.getElementById('collectionId').value='$qid';document.getElementById('showForm').submit();"
-													#end
-													title= "$item.expandLabel"></a>
-											#end
-											</span>
-										#else
-											#if ($item.hasCopyrightAlert())
-												## if there is a copyright alert, show the alert page first
-												<a href="#" 
-													title="$tlang.getString('gen.copycomf') $tlang.getString('gen.type'): $item.hoverText  [$tlang.getString('gen.newwin')]"	
-													onclick="openCopyrightWindow('${item.accessUrl}','copyrightAlertWindow','scrollbars=yes,menubar=yes,height=600,width=800,resizable=yes,toolbar=yes,location=yes,status=yes');return false"
-												>
-											#else
-												<a href="${item.accessUrl}" target="${item.target}">
-											#end
-												<span class="$item.iconClass" aria-hidden="true"></span>
-												<span class="sr-only">$!item.hoverText</span>
-											</a>
-										#end
-										#if($item.isLocked())
-											<span class="fa fa-lock" aria-hidden="true"></span>
-											<span class="sr-only">$clang.getString('locked')</span>
-										#end
-										#if ($item.hasCopyrightAlert())
-											## if there is a copyright alert, show the alert page first
-											<a href="#" 
-												title="$tlang.getString('gen.copycomf') $item.hoverText [$tlang.getString('gen.newwin')]"
-												onclick="openCopyrightWindow('${item.accessUrl}','copyrightAlertWindow','scrollbars=yes,menubar=yes,height=600,width=800,resizable=yes,toolbar=yes,location=yes,status=yes');return false;">
-												$formattedText.escapeHtml($item.name)
-											</a>
-											&#169;
-										#elseif($item.isCollection())
-											#if($item.isTooBigNav())
-												$formattedText.escapeHtml($item.name)    											
-											#else
-													<a href="#"
-														onclick="document.getElementById('sakai_action').value='doNavigate';document.getElementById('collectionId').value='$qid';document.getElementById('navRoot').value='$formattedText.escapeUrl($item.root)';document.getElementById('showForm').submit();"
-														title= "$item.hoverText">
-														$formattedText.escapeHtml(${item.name})
-													</a>
-											#end
-										#else
-											#if($item.isTooBigNav())
-												$formattedText.escapeHtml($item.name)    											
-											#else
-												<a href="$item.accessUrl" target="$item.target" title="$item.hoverText">
-    												$formattedText.escapeHtml($item.name)
-    											</a>
-											#end
-										#end
-									#else
-										<span class="$item.iconClass" aria-hidden="true"></span>
-										<span class="sr-only">$!item.hoverText</span>
-										#if($item.isLocked())
-											<span class="fa fa-lock" aria-hidden="true"></span>
-											<span class="sr-only">$clang.getString('locked')</span>
-										#end
-										$formattedText.escapeHtml($item.name)
-										#if ($item.hasCopyrightAlert())
-											&#169;
-										#end
-									#end
-									#if ($item.description !="" && $item.description)
-										<a class="fa fa-info-circle" tabindex="0" data-bs-placement="bottom" role="button" data-bs-toggle="popover" data-bs-trigger="focus" data-bs-html="true" data-bs-content="<div class='whiteSpacePreLine'>$item.description</div>"></a>
-									#end
-							</th>
-							
-							#set ($actionCount=($actionCount - 1))
-							#set ($actionCount2=($actionCount2 - 1))
-							<td headers="actions2" class="attach"></td>
-							<td headers="actions3" class="attach"></td>
-							#if($item.depth > 0)
-								<td class="contentAccess d-none d-md-table-cell" headers="access" title="$item.getShortAccessLabel()">
-									<span class="resource-access">$item.getShortAccessLabel()#if(!$item.isAvailable()) $clang.getString('access.hidden')#end</span>
-								</td>
-								<td class="creator d-none d-md-table-cell" headers="creator">
-									<span class="resource-creator">$formattedText.escapeHtml($item.createdBy)</span>
-								</td>
-								<td class="modified d-none d-md-table-cell headers="modified">
-									<span class="resource-modified">$item.ModifiedTime</span>
-								</td>
-								<td class="size d-none d-md-table-cell" headers="size">
-									<span class="resource-size">$item.size</span>
-								</td>
-							#else
-                                <td class="contentAccess d-none d-md-table-cell" headers="access">
-                                  <span class="resource-access">#if(!$item.isAvailable()) $clang.getString('access.hidden')#end</span>
-                                </td>
-                                <td class="creator d-none d-md-table-cell" headers="creator">
-                                </td>
-                                <td class="modified d-none d-md-table-cell" headers="modified">
-                                </td>
-                                <td class="size d-none d-md-table-cell" headers="size">
-                                </td>
-							#end
-						</tr>
-					#end ## foreach $root in $other_sites
-	
-				#else
-					<tr>
-						<th colspan="10">
-						<h3>
-							<a href="#" onclick="document.getElementById('sakai_action').value='doShowOtherSites';document.getElementById('showForm').submit();"
-								title= "$clang.getString('list.copycontent')">
-								<span class="fa fa-caret-right" aria-hidden="true"></span>
-								<span class="sr-only">$clang.getString('list.copycontent')</span>
-								$formattedText.escapeHtml("$clang.getString('list.copycontent')")
-							</a>
-						</h3>
-						</th>
-					</tr>
-				#end
-			#end
-			#end
-			############################################# end of "Other sites" section 
-		
+			</tbody>
 		</table>
+		</div>
+		#else
+		<div class="sakai-empty-state">
+			<span class="si si-folder sakai-empty-state__icon" aria-hidden="true"></span>
+			<p class="sakai-empty-state__text">$clang.getString("sh.emptyfolder")</p>
+			#resourcesAddAction()
+		</div>
+		#end
+
+		#if ("$!atHome" == "$!TRUE" && $allowed_to_see_other_sites && "$!show_other_sites" == "true")
+		<section class="sakai-resources__other-sites">
+			<h2 class="sakai-resources__section-title">$formattedText.escapeHtml("$clang.getString('list.copycontent')")</h2>
+			<p class="sakai-form-help">$tlang.getString("notes.expandfolder")</p>
+			<div class="sakai-table-wrap">
+			<table class="sakai-table sakai-table--hover sakai-table--stack">
+				<caption class="visually-hidden">$clang.getString("sh.listcap")</caption>
+				<thead>
+					<tr>
+						<th scope="col" class="sakai-table__select">
+							<input type="checkbox" name="selectallother" id="selectallother" title="$clang.getString("list.select")"
+								onclick="toggleSelectAllOther(this, 'selectedMembers-other')" value="" />
+							<label for="selectallother" class="visually-hidden">$clang.getString("list.select")</label>
+						</th>
+						<th scope="col">$clang.getString("gen.title1")</th>
+						<th scope="col" class="creator">$clang.getString("gen.created")</th>
+						<th scope="col" class="modified">$clang.getString("gen.last1")</th>
+						<th scope="col" class="sakai-table__actions"><span class="visually-hidden">$clang.getString("gen.actions")</span></th>
+					</tr>
+				</thead>
+				<tbody>
+				#set ($num=$num + 1)
+				#foreach($item in $other_sites)
+					#set($qid=$item.id.replaceAll("'","\\'"))
+					#set($dqid=$item.id)
+					<tr class="#if($item.isSelectedForCopy())selectedCopy #end#if(!$item.isAvailable())inactive#end"
+						data-resource-id="$formattedText.escapeHtml($dqid)">
+						<td class="sakai-table__select">
+							#if($item.hasMultipleItemActions())
+							<input type="checkbox" name="selectedMembers-other" id="list$num"
+									#if($selectedItems.contains($item.id))checked="checked"#end
+									onclick="adjustCountOther(this, 'copy')"
+									value="$dqid" /><label for="list$num" class="visually-hidden">$clang.getString("att.select")</label>
+							#foreach($key in $item.multipleItemActions.keySet())$counter.increment("$key") $counter.increment("selectall")#if($selectedItems.contains($item.id))$counter.increment("${key}selected")#end#end
+							#end
+						</td>
+						<td class="sakai-table__primary sakai-resources__item" style="--sakai-resources-depth: $item.depth">
+							<div class="sakai-resources__item-body">
+							<div class="sakai-resources__item-main">
+								#if($item.isHot("$!dropboxHighlight")) #set($iconDecor="recentItem") #else #set($iconDecor="nil") #end
+								#if($item.isCollection() && !$item.isEmpty() && !$item.isTooBig() && !$item.isTooBigNav())
+								#if($item.isExpanded())#set($resourcesExpandAction = "doCollapse_collection")#else#set($resourcesExpandAction = "doExpand_collection")#end
+								<button type="button" class="sakai-resources__expander" aria-expanded="#if($item.isExpanded())true#{else}false#end"
+									aria-label="#if($item.isExpanded())$clang.getString('collapseall')#else$slang.getString('label.expand.all')#end: $formattedText.escapeHtml($item.name)"
+									onclick="document.getElementById('sakai_action').value='$resourcesExpandAction';document.getElementById('collectionId').value='$qid';sessionStorage.setItem('sakai.resources.focusRow','$qid');document.getElementById('showForm').submit();">
+									<span class="si #if($item.isExpanded())si-chevron-down#else si-chevron-right#end" aria-hidden="true"></span>
+								</button>
+								#end
+								#if ($item.canRead())
+									<span class="$iconDecor $item.iconClass" aria-hidden="true"></span>
+									<span class="visually-hidden">$!item.hoverText</span>
+									#if($item.isLocked())
+										<span class="si si-locked" aria-hidden="true"></span>
+										<span class="visually-hidden">$clang.getString('locked')</span>
+									#end
+									#if($item.isCollection())
+										<span class="resource-name">$formattedText.escapeHtml($item.name)</span>
+									#else
+										<a href="$item.accessUrl" target="$item.target" title="$item.hoverText">
+											<span class="resource-name">$formattedText.escapeHtml($item.name)</span>
+										</a>
+									#end
+								#else
+									<span class="$item.iconClass" aria-hidden="true"></span>
+									<span class="visually-hidden">$!item.hoverText</span>
+									<span class="resource-name">$formattedText.escapeHtml($item.name)</span>
+								#end
+								#if (!$item.isAvailable())
+									<span class="si not-available si-hidden" aria-hidden="true"></span>
+									<span class="visually-hidden">$clang.getString('resource.is.hidden')</span>
+								#end
+							</div>
+							<div class="sakai-resources__meta">
+								<span class="contentAccess" title="$item.getShortAccessLabel()"><span class="resource-access">$item.getShortAccessLabel()#if(!$item.isAvailable()) $clang.getString('access.hidden')#end</span></span>
+								<span class="size"><span class="resource-size">$item.size</span></span>
+							</div>
+							</div>
+						</td>
+						<td class="creator sakai-table__nowrap" data-label="$clang.getString('gen.created')">
+							<span class="resource-creator">$formattedText.escapeHtml($item.createdBy)</span>
+						</td>
+						<td class="modified sakai-table__nowrap" data-label="$clang.getString('gen.last1')">
+							<span class="resource-modified">$item.ModifiedTime</span>
+						</td>
+						<td class="sakai-table__actions"></td>
+					</tr>
+					#set ($num=$num + 1)
+				#end
+				</tbody>
+			</table>
+			</div>
+			<div class="sakai-table-toolbar">
+				<div class="sakai-table-toolbar__filters">
+					<button type="button" class="sakai-btn sakai-btn-primary" id="copy-button-other"
+						onclick="document.getElementById('sakai_action').value='doMultiItemDispatch';document.getElementById('rt_action').value='copy-other';document.getElementById('showForm').submit();"
+						disabled="disabled">$tlang.getString('action.copy')</button>
+				</div>
+				#if($!allMsgNumber && $allMsgNumberInt && $allMsgNumberInt > 5)
+				<div class="sakai-table-pagerContainer">
+					<span class="sakai-table-pagerLabel">$tlang.getString("viewing") $topMsgPos - $btmMsgPos $tlang.getString("of") $allMsgNumber $tlang.getString("items")</span>
+					#if ("$pagesize" != "0")
+						#if ($goPPButton == "true")
+						<button type="button" class="sakai-btn sakai-btn-ghost" id="List_first" title="$clang.getString("gen.first")" onclick="document.getElementById('sakai_action').value='doList_first';document.getElementById('showForm').submit();"><span class="si si-chevron-bar-left" aria-hidden="true"></span><span class="visually-hidden">$clang.getString("gen.first")</span></button>
+						<button type="button" class="sakai-btn sakai-btn-ghost" id="List_prev" title="$clang.getString("gen.previous") $pagesize" onclick="document.getElementById('sakai_action').value='doList_prev';document.getElementById('showForm').submit();"><span class="si si-chevron-left" aria-hidden="true"></span><span class="visually-hidden">$clang.getString("gen.previous")</span></button>
+						#end
+						<label for="selectPageSize" class="visually-hidden">$tlang.getString("lis.show5")</label>
+						<select name="selectPageSize" id="selectPageSize" class="selectPageSize" onchange="document.getElementById('sakai_action').value='doChange_pagesize';document.getElementById('showForm').submit();">
+							<option value="5"#if("$pagesize" == "5") selected="selected"#end>$tlang.getString("lis.show5")</option>
+							<option value="10"#if("$pagesize" == "10") selected="selected"#end>$tlang.getString("lis.show10")</option>
+							<option value="20"#if("$pagesize" == "20") selected="selected"#end>$tlang.getString("lis.show20")</option>
+							<option value="50"#if("$pagesize" == "50") selected="selected"#end>$tlang.getString("lis.show50")</option>
+							<option value="100"#if("$pagesize" == "100") selected="selected"#end>$tlang.getString("lis.show100")</option>
+							<option value="200"#if("$pagesize" == "200") selected="selected"#end>$tlang.getString("lis.show200")</option>
+						</select>
+						#if ($goNPButton == "true")
+						<button type="button" class="sakai-btn sakai-btn-ghost" id="List_next" title="$clang.getString("gen.next") $pagesize" onclick="document.getElementById('sakai_action').value='doList_next';document.getElementById('showForm').submit();"><span class="si si-chevron-right" aria-hidden="true"></span><span class="visually-hidden">$clang.getString("gen.next")</span></button>
+						<button type="button" class="sakai-btn sakai-btn-ghost" id="List_last" title="$clang.getString("gen.last")" onclick="document.getElementById('sakai_action').value='doList_last';document.getElementById('showForm').submit();"><span class="si si-chevron-bar-right" aria-hidden="true"></span><span class="visually-hidden">$clang.getString("gen.last")</span></button>
+						#end
+					#end
+				</div>
+				#end
+			</div>
+		</section>
+		#end
 		
 		
 		#foreach($key in $listActions.keySet())
@@ -948,6 +746,7 @@
 				}
 				document.getElementById("zipdownload-count").value = "0";
 			}
+			updateSelectionBar();
 		}
 		
 		function adjustCount(caller, key)
@@ -998,112 +797,62 @@
 			}
 		}
 
-   function adjustShowHideCount(caller) {
-                var trlist = caller.parentNode.parentNode.parentNode.childNodes;
-                var enableshow=  false ;
-                var enablehide=  false ;
+		function adjustShowHideCount(caller) {
+			var enableshow = false;
+			var enablehide = false;
+			var rows = document.querySelectorAll('table.resourcesList tbody tr[data-resource-id]');
 
-                for (var i=0; i<trlist.length; i++){
-                        var thisTR = trlist[i];
-                        if (thisTR.tagName == "TR"){
-                                var inputlist= thisTR.getElementsByTagName("input");
-                                if (inputlist.length ==3) {
+			for (var i = 0; i < rows.length; i++) {
+				var checkbox = rows[i].querySelector('input[name="selectedMembers"]');
+				if (!checkbox || !checkbox.checked || rows[i].dataset.canRevise !== 'true') {
+					continue;
+				}
+				if (rows[i].dataset.hidden === 'true') {
+					enableshow = true;
+				}
+				else {
+					enablehide = true;
+				}
+			}
 
-                                        // 1.  check itemHidden
-                                        var thisTRitemHidden= thisTR.getElementsByTagName("input")[1];
+			var showbutton = document.getElementById('show-button');
+			if (showbutton) {
+				showbutton.disabled = !enableshow;
+			}
 
-                                        var currHidden = false;
-                                        if (thisTRitemHidden&& (thisTRitemHidden.name == "itemHidden")) {
-                                                currHidden= thisTRitemHidden.value;
-                                        }
+			var hidebutton = document.getElementById('hide-button');
+			if (hidebutton) {
+				hidebutton.disabled = !enablehide;
+			}
+		}
 
-                                        // 2. check itemCanRevise
-                                        var thisTRitemCanRevise = thisTR.getElementsByTagName("input")[2];
-                                        var currCanRevise= false;
-                                        if (thisTRitemCanRevise && (thisTRitemCanRevise.name == "itemCanRevise")) {
-                                                currCanRevise= thisTRitemCanRevise.value;
-                                        }
+		function toggleSelectAllOther(caller, elementName) {
+			var elements = document.getElementsByName(elementName);
+			for (var i = 0; i < elements.length; i++) {
+				elements[i].checked = caller.checked;
+			}
+			var counter = document.getElementById('copy-count-other');
+			var button = document.getElementById('copy-button-other');
+			if (counter) {
+				counter.value = caller.checked ? elements.length : 0;
+			}
+			if (button) {
+				button.disabled = !caller.checked || elements.length === 0;
+			}
+		}
 
-                                        // 3. check item is checked or not
-                                        var thisTRcheckbox = thisTR.getElementsByTagName("input")[0];
-                                        var currchecked = false;
-                                        if (thisTRcheckbox && (thisTRcheckbox.name == "selectedMembers")) {
-                                                currchecked = thisTRcheckbox.checked;
-                                        }
+		function updateSelectionBar() {
+			var bar = document.getElementById('resources-selection-bar');
+			if (!bar) {
+				return;
+			}
+			bar.hidden = document.querySelectorAll('table.resourcesList input[name="selectedMembers"]:checked').length === 0;
+		}
 
-
-                                        if ((currchecked==true) && (currHidden=="true") && (currCanRevise == "true")) {
-                                                enableshow= true;
-                                                break;
-                                        }
-                                }
-                        }
-                }
-                for (var i=0; i<trlist.length; i++){
-                        var thisTR = trlist[i];
-                        if (thisTR.tagName == "TR"){
-                                var inputlist= thisTR.getElementsByTagName("input");
-                                if (inputlist.length ==3) {
-
-                                        // 1.  check itemHidden
-                                        var thisTRitemHidden= thisTR.getElementsByTagName("input")[1];
-                                        var currHidden = false;
-                                        if (thisTRitemHidden&& (thisTRitemHidden.name == "itemHidden")) {
-                                                currHidden= thisTRitemHidden.value;
-                                        }
-
-                                        // 2. check itemCanRevise
-                                        var thisTRitemCanRevise = thisTR.getElementsByTagName("input")[2];
-                                        var currCanRevise= false;
-                                        if (thisTRitemCanRevise && (thisTRitemCanRevise.name == "itemCanRevise")) {
-                                                currCanRevise= thisTRitemCanRevise.value;
-                                        }
-
-                                        // 3. check item is checked or not
-                                        var thisTRcheckbox = thisTR.getElementsByTagName("input")[0];
-                                        var currchecked = false;
-                                        if (thisTRcheckbox && (thisTRcheckbox.name == "selectedMembers")) {
-                                                currchecked = thisTRcheckbox.checked;
-                                        }
-
-                                        if ((currchecked==true) && (currHidden=="false") && (currCanRevise == "true")) {
-                                                enablehide= true;
-                                                break;
-                                        }
-                                }
-                        }
-                }
-
-                var showbutton = document.getElementById("show-button");
-                if(showbutton)
-                {
-                        if (enableshow)
-                        {
-                                showbutton.disabled = false;
-                                //let bd take care of this: showbutton.className='enabled';
-                        }
-                        else
-                        {
-                                showbutton.disabled = true;
-                                //let bd take care of this: showbutton.className='disabled';
-                        }
-                }
-
-                var hidebutton = document.getElementById("hide-button");
-                if(hidebutton)
-                {
-                        if (enablehide)
-                        {
-                                hidebutton.disabled = false;
-                                //let bd take care of this: hidebutton.className='enabled';
-                        }
-                        else
-                        {
-                                hidebutton.disabled = true;
-                                //let bd take care of this: hidebutton.className='disabled';
-                        }
-                }
-        }
+		jQuery(function() {
+			updateSelectionBar();
+			jQuery(document).on('change', 'table.resourcesList input[name="selectedMembers"]', updateSelectionBar);
+		});
 
 		function disableLinks()
 		{
@@ -1216,3 +965,22 @@
 </script>
 
 	
+
+<script>
+	// After expanding or collapsing a folder the list reloads; keep that row in view.
+	window.addEventListener('load', function () {
+		var focusId = sessionStorage.getItem('sakai.resources.focusRow');
+		if (!focusId) {
+			return;
+		}
+		sessionStorage.removeItem('sakai.resources.focusRow');
+		var row = document.querySelector('tr[data-resource-id="' + CSS.escape(focusId) + '"]');
+		if (!row) {
+			return;
+		}
+		var rect = row.getBoundingClientRect();
+		if (rect.top < 0 || rect.bottom > window.innerHeight) {
+			row.scrollIntoView({ block: 'center' });
+		}
+	});
+</script>

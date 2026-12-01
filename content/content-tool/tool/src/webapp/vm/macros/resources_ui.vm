@@ -1,0 +1,171 @@
+#macro(resourcesToolNav $current)
+#set($resourcesHomeLabel = $clang.getString("list.site"))
+#if($dropboxMode)
+#set($resourcesHomeLabel = $clang.getString("list.site.dropbox"))
+#end
+<nav class="sakai-tool-nav sakai-no-print" aria-label="$resourcesHomeLabel">
+	#if($current == "resources")
+	<span class="sakai-tool-nav__btn is-active" aria-current="page">$resourcesHomeLabel</span>
+	#else
+	<a class="sakai-tool-nav__btn" href="#toolLink("ResourcesAction" "doCancel")">$resourcesHomeLabel</a>
+	#end
+	#if($canDeleteResource)
+		#if($current == "trash")
+	<span class="sakai-tool-nav__btn is-active" aria-current="page">$clang.getString("trash")</span>
+		#else
+	<a class="sakai-tool-nav__btn" href="#toolLinkParam("ResourcesAction" "doViewTrash" "siteId=$siteId")">$clang.getString("trash")</a>
+		#end
+	#end
+</nav>
+<script>
+	// Helper actions render their URLs under the helper placement; tool navigation must stay on the main placement.
+	document.querySelectorAll('.sakai-tool-header a, .sakai-tool-nav a').forEach(function(link) {
+		link.href = link.href.replace('/sakai.resource.type.helper.helper', '');
+	});
+</script>
+#end
+
+#macro(resourcesOverflow)
+#if($showWebdavLink || $showQuota || $showOptions || $resourcesReorder || ($currentFolder && $currentFolder.otherActions && !$currentFolder.otherActions.isEmpty()))
+<details class="sakai-overflow-menu sakai-tool-header__more sakai-tool-header__more--persistent">
+	<summary class="sakai-btn sakai-btn-ghost sakai-overflow-menu__toggle" aria-label="$clang.getString('gen.actions')">
+		<span class="si si-three-dots" aria-hidden="true"></span>
+	</summary>
+	<div class="sakai-overflow-menu__panel">
+		#if($resourcesReorder)
+		<a href="#" data-priority="2"
+			onclick="event.preventDefault();document.getElementById('selectedItemId').value='$resourcesFolderId';document.getElementById('rt_action').value='${resourcesReorder.typeId}${ACTION_DELIMITER}$resourcesReorder.id';document.getElementById('sakai_action').value='doDispatchAction';submitform('showForm');">$labeler.getLabel($resourcesReorder)</a>
+		#end
+		#if($showWebdavLink)
+		<a href="#toolLink("ResourcesAction" "doShow_webdav")">$tlang.getString("dav.webdav")</a>
+		#end
+		#if($showQuota)
+		<a href="#toolLinkParam("ResourcesAction" "doShowQuota" "siteId=$siteId")">$clang.getString("list.quota")</a>
+		#end
+		#if($showOptions)
+		<a href="#toolLinkParam("ResourcesAction" "doOptions" "siteId=$siteId")">$clang.getString("list.options")</a>
+		#end
+		#set($resourcesFolderActions = false)
+		#if($currentFolder && $currentFolder.otherActions)
+			#foreach($resourcesAction in $currentFolder.otherActions)
+				#if($resourcesAction.id != "revise_order")
+					#set($resourcesFolderActions = true)
+				#end
+			#end
+		#end
+		#if($resourcesFolderActions)
+		<hr class="sakai-overflow-menu__separator" />
+			#foreach($resourcesAction in $currentFolder.otherActions)
+				#if($resourcesAction.id != "revise_order")
+		<a href="#"
+			onclick="event.preventDefault();document.getElementById('selectedItemId').value='$resourcesFolderId';document.getElementById('rt_action').value='${resourcesAction.typeId}${ACTION_DELIMITER}$resourcesAction.id';document.getElementById('sakai_action').value='doDispatchAction';submitform('showForm');">$labeler.getLabel($resourcesAction)</a>
+				#end
+			#end
+		#end
+	</div>
+</details>
+#end
+#end
+
+#macro(resourcesAddAction)
+#set($resourcesAddActions = $currentFolder.addActions)
+#if($resourcesAddActions && !$resourcesAddActions.isEmpty())
+#set($resourcesPrimaryAdd = false)
+#foreach($resourcesAction in $resourcesAddActions)
+#if($resourcesAction.typeId == "org.sakaiproject.content.types.fileUpload" && $resourcesAction.id == "create")
+#set($resourcesPrimaryAdd = $resourcesAction)
+#end
+#end
+#set($resourcesFolderId = $currentFolder.id.replaceAll("'", "\\'"))
+<div class="btn-group sakai-resources__add" role="group">
+	#if($resourcesPrimaryAdd)
+	<button type="button" class="sakai-btn sakai-btn-primary" data-sakai-add-primary
+		onclick="document.getElementById('selectedItemId').value='$resourcesFolderId';document.getElementById('rt_action').value='${resourcesPrimaryAdd.typeId}${ACTION_DELIMITER}$resourcesPrimaryAdd.id';document.getElementById('sakai_action').value='doDispatchAction';submitform('showForm');">$labeler.getLabel($resourcesPrimaryAdd)</button>
+	<button type="button" class="sakai-btn sakai-btn-primary dropdown-toggle dropdown-toggle-split" data-bs-toggle="dropdown" aria-expanded="false" aria-label="$clang.getString('gen.add')">
+		<span class="visually-hidden">$clang.getString('gen.add')</span>
+	</button>
+	#else
+	<button type="button" class="sakai-btn sakai-btn-primary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" data-sakai-add>
+		<span class="si si-add" aria-hidden="true"></span>
+		<span>$clang.getString('gen.add')</span>
+	</button>
+	#end
+	<ul class="dropdown-menu dropdown-menu-end">
+		#foreach($resourcesAction in $resourcesAddActions)
+		<li>
+			<a class="dropdown-item" href="#" role="menuitem" tabindex="-1"
+				onclick="event.preventDefault();document.getElementById('selectedItemId').value='$resourcesFolderId';document.getElementById('rt_action').value='${resourcesAction.typeId}${ACTION_DELIMITER}$resourcesAction.id';document.getElementById('sakai_action').value='doDispatchAction';submitform('showForm');">$labeler.getLabel($resourcesAction)</a>
+		</li>
+		#end
+	</ul>
+</div>
+#end
+#end
+
+#macro(resourcesListHeader)
+#set($resourcesListTitle = $clang.getString("list.site"))
+#if($dropboxMode)
+#set($resourcesListTitle = $clang.getString("list.site.dropbox"))
+#end
+#set($resourcesFolderId = "")
+#if($currentFolder)
+#set($resourcesFolderId = $currentFolder.id.replaceAll("'", "\\'"))
+#end
+#set($resourcesReorder = false)
+#if($currentFolder && $currentFolder.otherActions)
+#foreach($resourcesAction in $currentFolder.otherActions)
+#if($resourcesAction.id == "revise_order")
+#set($resourcesReorder = $resourcesAction)
+#end
+#end
+#end
+<header class="sakai-tool-header">
+	<h1 class="sakai-tool-header__title">$!resourcesListTitle</h1>
+	<div class="sakai-tool-header__actions sakai-no-print">
+		#resourcesAddAction()
+		#if($resourcesReorder)
+		<div class="sakai-tool-header__secondary">
+			<a class="sakai-btn sakai-btn-secondary" href="#"
+				onclick="event.preventDefault();document.getElementById('selectedItemId').value='$resourcesFolderId';document.getElementById('rt_action').value='${resourcesReorder.typeId}${ACTION_DELIMITER}$resourcesReorder.id';document.getElementById('sakai_action').value='doDispatchAction';submitform('showForm');">
+				<span class="si si-arrow-down-up" aria-hidden="true"></span>
+				<span>$labeler.getLabel($resourcesReorder)</span>
+			</a>
+		</div>
+		#end
+		#resourcesOverflow()
+	</div>
+</header>
+#resourcesToolNav("resources")
+#end
+
+#macro(resourcesTrashHeader)
+<header class="sakai-tool-header">
+	<h1 class="sakai-tool-header__title">$clang.getString("trash")</h1>
+</header>
+#resourcesToolNav("trash")
+#end
+
+#macro(resourcesFlowHeader $resourcesFlowTitle)
+<header class="sakai-tool-header">
+	<h1 class="sakai-tool-header__title">$!resourcesFlowTitle</h1>
+</header>
+#end
+
+#macro(resourcesBackHeader $resourcesBackTitle $resourcesBackAction)
+#set($resourcesBackLabel = $clang.getString("list.site"))
+#if($dropboxMode)
+#set($resourcesBackLabel = $clang.getString("list.site.dropbox"))
+#end
+<header class="sakai-tool-header">
+	<a class="sakai-back-link" href="#toolLink("ResourcesAction" $resourcesBackAction)">
+		<span class="si si-arrow-left" aria-hidden="true"></span>
+		<span>$resourcesBackLabel</span>
+	</a>
+	<h1 class="sakai-tool-header__title">$!resourcesBackTitle</h1>
+</header>
+<script>
+	document.querySelectorAll('.sakai-tool-header a').forEach(function(link) {
+		link.href = link.href.replace('/sakai.resource.type.helper.helper', '');
+	});
+</script>
+#end

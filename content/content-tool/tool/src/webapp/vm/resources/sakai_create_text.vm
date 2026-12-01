@@ -1,30 +1,23 @@
 <!-- resources/sakai_create_text.vm, use with org.sakaiproject.tool.content.ResourcesHelperAction.java -->
-<div class="portletBody specialLink">
-	#contentMenu("resources")
-	<h3>
-		$tlang.getString("create.text")
-	</h3>
+<div class="portletBody specialLink sakai-resources">
+#set($resourcesFlowTitle = $tlang.getString("create.text"))
+	#resourcesFlowHeader($resourcesFlowTitle)
 	#if ($itemAlertMessage)
-		<div class="sak-banner-error">$tlang.getString("label.alert") $formattedText.escapeHtml($itemAlertMessage)</div>
+		<div class="sakai-banner sakai-banner--error">$tlang.getString("label.alert") $formattedText.escapeHtml($itemAlertMessage)</div>
 	#end
-	<p class="instruction">
-		$tlang.getString("instr.text")
-	</p>
+	<p class="sakai-form-help">$tlang.getString("instr.text")</p>
 	<form name="addContentForm" id="addContentForm" method="post" action="#toolForm("ResourcesHelperAction")" >
 		<input type="hidden" name="pipe-init-id" id="pipe-init-id" value="$!{pipe-init-id}" />
 		<input type="hidden" name="requestStateId" id="requestStateId" value="$!{requestStateId}" />
-		#if($!{item.isMissing("content")})
-			<p class="longtext validation">
-		#else
-			<p class="longtext">
-		#end
-			<textarea class="form-control" name="content" id="content" rows="10" wrap="virtual">$!validator.escapeHtmlTextarea($!{pipe.contentstring})</textarea>
-		</p>
-		<p class="act">
-			<input type="button" class="active" name="savechanges" id="saveChanges" onclick="showNotif('submitnotifxxx','saveChanges','addContentForm');document.getElementById('addContentForm').action='#toolLink("ResourcesHelperAction" "doContinue")';submitform('addContentForm');" value="$tlang.getString("label.continue")" accesskey="s" />
-			<input type="button" name="cancel" onclick="document.getElementById('addContentForm').action='#toolLink("ResourcesHelperAction" "doCancel")';submitform('addContentForm');" value="$tlang.getString("label.cancel")" accesskey="x" />
-		</p>
-		<p id="submitnotifxxx" class="sak-banner-info"  style="visibility:hidden">$tlang.getString("processmessage.text")</p>
+		<div class="sakai-form-field">
+			<label class="sakai-form-label required" for="content">$tlang.getString("create.text")</label>
+			<textarea class="sakai-form-control" name="content" id="content" rows="10" wrap="virtual" aria-required="true"#if($!{item.isMissing("content")}) aria-invalid="true"#end>$!validator.escapeHtmlTextarea($!{pipe.contentstring})</textarea>
+		</div>
+		<div class="sakai-actions">
+			<input type="button" class="sakai-btn sakai-btn-primary" name="savechanges" id="saveChanges" onclick="showNotif('submitnotifxxx','saveChanges','addContentForm');document.getElementById('addContentForm').action='#toolLink("ResourcesHelperAction" "doContinue")';submitform('addContentForm');" value="$tlang.getString("label.continue")" accesskey="s" />
+			<input type="button" class="sakai-btn sakai-btn-ghost" name="cancel" onclick="document.getElementById('addContentForm').action='#toolLink("ResourcesHelperAction" "doCancel")';submitform('addContentForm');" value="$tlang.getString("label.cancel")" accesskey="x" />
+		</div>
+		<p id="submitnotifxxx" class="sakai-banner sakai-banner--info" style="visibility:hidden">$tlang.getString("processmessage.text")</p>
 		<input type="hidden" name="sakai_csrf_token" value="$sakai_csrf_token" />
 	</form>
 </div>

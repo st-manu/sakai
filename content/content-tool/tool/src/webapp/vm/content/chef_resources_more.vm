@@ -1,38 +1,83 @@
-<!-- chef_resources_more.vm, version: $Revision:  $, use with org.sakaiproject.tool.content.ResourcesAction.java -->
-<div class="portletBody specialLink">
-	<h3>
-		$clang.getString("more.view")
-	</h3>
-	#if ($alertMessage)
-		<div class="sak-banner-error">$clang.getString("gen.alert") $formattedText.escapeHtml($alertMessage)</div>
+<div class="portletBody specialLink sakai-resources">
+	#set($resourcesDetailTitle = "$!item.name")
+	#if("$resourcesDetailTitle" == "")
+	#set($resourcesDetailTitle = $clang.getString("more.view"))
+	#else
+	#set($resourcesDetailTitle = $formattedText.escapeHtml("$resourcesDetailTitle"))
 	#end
-	<div class ="breadCrumb specialLink">
-		<h3>
-			$clang.getString("gen.location")
-			<span class="$contentTypeImageService.getContentTypeImageClass("folder")" aria-hidden="true"></span>
-			#foreach ($i in $item.collectionPath)
-				#if($foreach.count > 1)
-					/
+	<header class="sakai-tool-header">
+		<a class="sakai-back-link" href="#toolLink("ResourcesAction" "doCancel")">
+			<span class="si si-arrow-left" aria-hidden="true"></span>
+			<span>#if($dropboxMode)$clang.getString("list.site.dropbox")#else$clang.getString("list.site")#end</span>
+		</a>
+		<h1 class="sakai-tool-header__title">$resourcesDetailTitle</h1>
+		#set($resourcesDetailsAction = false)
+		#if($moreActions)
+			#foreach($action in $moreActions)
+				#if($action.id == "properties")
+					#set($resourcesDetailsAction = $action)
 				#end
-				$formattedText.escapeHtml("$i.name")
 			#end
-		</h3>
-	</div>		
+		#end
+		<div class="sakai-tool-header__actions sakai-no-print">
+			#if($resourcesDetailsAction)
+			<button type="button" class="sakai-btn sakai-btn-primary"
+				onclick="document.getElementById('rt_action').value='${resourcesDetailsAction.typeId}${ACTION_DELIMITER}$resourcesDetailsAction.id';document.getElementById('moreForm').submit();">$labeler.getLabel($resourcesDetailsAction)</button>
+			#end
+			#set($resourcesDetailUtilities = false)
+			#if($moreActions)
+				#foreach($action in $moreActions)
+					#if($action.id != "properties" && $action.id != "info")
+						#set($resourcesDetailUtilities = true)
+					#end
+				#end
+			#end
+			#if($resourcesDetailUtilities)
+			<details class="sakai-overflow-menu sakai-tool-header__more sakai-tool-header__more--persistent">
+				<summary class="sakai-btn sakai-btn-ghost sakai-overflow-menu__toggle" aria-label="$clang.getString('gen.actions')">
+					<span class="si si-three-dots" aria-hidden="true"></span>
+				</summary>
+				<div class="sakai-overflow-menu__panel">
+					#foreach($action in $moreActions)
+						#if($action.id != "properties" && $action.id != "info")
+					<a href="#"
+						onclick="event.preventDefault();document.getElementById('rt_action').value='${action.typeId}${ACTION_DELIMITER}$action.id';document.getElementById('moreForm').submit();">$labeler.getLabel($action)</a>
+						#end
+					#end
+				</div>
+			</details>
+			#end
+		</div>
+	</header>
+	<script>
+		document.querySelectorAll('.sakai-tool-header a').forEach(function(link) {
+			link.href = link.href.replace('/sakai.resource.type.helper.helper', '');
+		});
+	</script>
+	#if ($alertMessage)
+		<div class="sakai-banner sakai-banner--error">$clang.getString("gen.alert") $formattedText.escapeHtml($alertMessage)</div>
+	#end
+	<p class="sakai-resources__path">
+		<span class="visually-hidden">$clang.getString("gen.location")</span>
+		<span class="$contentTypeImageService.getContentTypeImageClass("folder")" aria-hidden="true"></span>
+		#foreach ($i in $item.collectionPath)
+			#if($foreach.count > 1)
+				/
+			#end
+			$formattedText.escapeHtml("$i.name")
+		#end
+	</p>
 
 	#if (!$notExistFlag)
-		<table class="itemSummary" cellspacing="0">
-			<tr> 
-				<th> 
-					$clang.getString("gen.title")
-				</th>
-				<td>
+		<dl class="sakai-resources__detail">
+			<div>
+				<dt>$clang.getString("gen.title")</dt>
+				<dd>
 					#if ($dropboxMode && $homeCollectionId.equals($id))
 						$siteTitle Drop Box
 					#elseif ($item.isFolder())
-						#if ($item.hasCopyrightAlert()) ## if there is a copyright alert, show the alert page first
-							<a href="" onclick="openCopyrightWindow('$item.url','copyrightAlertWindow','scrollbars=yes,menubar=yes,height=600,width=800,resizable=yes,toolbar=yes,location=yes,status=yes');return false;">
-								$formattedText.escapeHtml($item.name)
-							</a>
+						#if ($item.hasCopyrightAlert())
+							<a href="#" onclick="openCopyrightWindow('$item.url','copyrightAlertWindow','scrollbars=yes,menubar=yes,height=600,width=800,resizable=yes,toolbar=yes,location=yes,status=yes');return false;">$formattedText.escapeHtml($item.name)</a>
 							&#169;
 						#else
 							<a href="$item.url" target="_blank">$formattedText.escapeHtml($item.name)</a>
@@ -40,144 +85,96 @@
 					#else
 						$formattedText.escapeHtml($item.name)
 					#end
-				</td>
-			</tr>
-			<tr> 
-				<th> 
-					$clang.getString("gen.description")
-				</th>
-				<td>
-					<span class="chefPre">$formattedText.escapeHtml($item.description)</span>
-				</td>
-			</tr>
+				</dd>
+			</div>
+			<div>
+				<dt>$clang.getString("gen.description")</dt>
+				<dd class="whiteSpacePreLine">$formattedText.escapeHtml($item.description)</dd>
+			</div>
 			#if (! $item.isFolder() && $!copyrightTypes)
-				## don't show copyright info for collection
-				<tr> 
-					<th> 
-						$clang.getString("gen.cpr")
-					</th>
-					<td>
+				<div>
+					<dt>$clang.getString("gen.cpr")</dt>
+					<dd>
 						#if (!$item.copyrightStatus.isEmpty() && $item.copyrightStatus != $publicdomain)
 							#set ($found = false)
 							#foreach ($copyrightType in $copyrightTypes)
 								#if ($item.copyrightStatus == $copyrightType.type)
 									#set ($found = true)
-									<span class="chefPre">$formattedText.escapeHtml($copyrightType.text)</span>
+									$formattedText.escapeHtml($copyrightType.text)
 								#end
 							#end
 							#if (!$found)
-								<span class="chefPre">$clang.getString("copyright.notDefined")</span>
+								$clang.getString("copyright.notDefined")
 							#end
 						#else
-							<span class="chefPre">$clang.getString("copyright.notDefined")</span>
+							$clang.getString("copyright.notDefined")
 						#end
-					</td>
-				</tr>
+					</dd>
+				</div>
 			#end
 			#if (!$dropboxMode)
-				## do not show the access in dropbox 
-				<tr> 
-					<th> 
-						$clang.getString("edit.access1")
-					</th>
-					<td>
-						<span class="chefPre">
-							#if($pubview) 
-								$clang.getString("more.yes") 
-							#else
-								$item.getLongAccessLabel()
-							#end
-						</span>
-					</td>
-				</tr>
+				<div>
+					<dt>$clang.getString("edit.access1")</dt>
+					<dd>
+						#if($pubview)
+							$clang.getString("more.yes")
+						#else
+							$item.getLongAccessLabel()
+						#end
+					</dd>
+				</div>
 			#end
 			#if (!($dropboxMode && $collectionId==$homeCollection))
-				<tr> 
-					<th> 
-						$clang.getString("gen.created")
-					</th>
-					<td> 
-						$formattedText.escapeHtml($item.createdBy)
-					</td>
-				</tr>
+				<div>
+					<dt>$clang.getString("gen.created")</dt>
+					<dd>$formattedText.escapeHtml($item.createdBy)</dd>
+				</div>
 			#end
-			<tr> 
-				<th> 
-					$clang.getString("gen.creatime")
-				</th>
-				<td>
-					$item.createdTime
-				</td>
-			</tr>
-			<tr> 
-				<th> 
-					$clang.getString("gen.lastmod")
-				</th>
-				<td>
-					$item.modifiedTime
-				</td>
-			</tr>
+			<div>
+				<dt>$clang.getString("gen.creatime")</dt>
+				<dd>$item.createdTime</dd>
+			</div>
+			<div>
+				<dt>$clang.getString("gen.lastmod")</dt>
+				<dd>$item.modifiedTime</dd>
+			</div>
 			#if (!($dropboxMode && $collectionId==$homeCollection))
-				<tr> 
-					<th> 
-						$clang.getString("gen.lastby")
-					</th>
-					<td>
-						$formattedText.escapeHtml($item.modifiedBy)
-					</td>
-				</tr>
+				<div>
+					<dt>$clang.getString("gen.lastby")</dt>
+					<dd>$formattedText.escapeHtml($item.modifiedBy)</dd>
+				</div>
 			#end
 			#if(! $item.isUrl() && ! $item.isCollection() && "$!{item.mimetype}" != "")
-				<tr> 
-					<th> 
-						$clang.getString("gen.type")
-					</th>
-					<td>
-						$item.mimetype
-					</td>
-				</tr>
+				<div>
+					<dt>$clang.getString("gen.type")</dt>
+					<dd>$item.mimetype</dd>
+				</div>
 			#end
-			<tr> 
-				<th> 
-					$clang.getString("gen.size")
-				</th>
-				<td>
-					$item.sizzle
-				</td>
-			</tr>
+			<div>
+				<dt>$clang.getString("gen.size")</dt>
+				<dd>$item.sizzle</dd>
+			</div>
 			#if ($item.isUrl())
-				<tr> 
-					<th> 
-						$clang.getString("gen.original")
-					</th>
-					<td>
-						$contentString
-					</td>
-				</tr>
+				<div>
+					<dt>$clang.getString("gen.original")</dt>
+					<dd class="whiteSpacePreLine">$contentString</dd>
+				</div>
 			#end
-			<tr>
-				<th> 
-					$clang.getString("gen.stored")
-				</th>
-				<td>
-					<a href="$item.accessUrl" target="$item.target">
-						$item.accessUrl
-					</a>
-				</td>
-			</tr>
-		</table>
+			<div>
+				<dt>$clang.getString("gen.stored")</dt>
+				<dd><a href="$item.accessUrl" target="$item.target">$item.accessUrl</a></dd>
+			</div>
+		</dl>
 	#end
-  	#parse("/vm/resources/sakai_metadata-display.vm")
-	<form name="moreForm" action="#toolForm("ResourcesAction")" method="post" >
-		<p class="act">
-			<input type="hidden" name="collectionId" value="$formattedText.escapeHtml($collectionId)" />
-			<input type="hidden" name="id" value="$id" />
-			<input type="hidden" name="from" value = "list" />
-			<input type="hidden" name="view" value="general" />
-			<input type="submit" name="eventSubmit_doCancel" value="$clang.getString("more.cancel")" accesskey="x" />
-		</p>
+	#parse("/vm/resources/sakai_metadata-display.vm")
+	<form name="moreForm" id="moreForm" action="#toolForm("ResourcesAction")" method="post">
+		<input type="hidden" name="sakai_action" id="sakai_action" value="doDispatchAction" />
+		<input type="hidden" name="rt_action" id="rt_action" value="" />
+		<input type="hidden" name="selectedItemId" id="selectedItemId" value="$id" />
+		<input type="hidden" name="collectionId" value="$formattedText.escapeHtml($collectionId)" />
 		<input type="hidden" name="sakai_csrf_token" value="$sakai_csrf_token" />
 	</form>
+	
 </div>
 <script type="text/javascript">includeLatestJQuery('chef_resources_more');</script>
 <script type="text/javascript">

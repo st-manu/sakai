@@ -3,15 +3,13 @@
 <!-- this is the reorder template -->
 
 <div class="portletBody specialLink sakai-reorder">
-	#contentMenu("resources")
 	<form name="reorderForm" id="reorderForm" action="#toolForm("ResourcesAction")" method="post">
 		<input name="folderId" id="folderId" value="$folderId" type="hidden" />
 		<input name="sakai_action" id="sakai_action" value="doSaveOrder" type="hidden" />
 		<input name="flow" id="flow" value="save" type="hidden" />
 
-		<div class="page-header">
-			<h1>$clang.getString("sort.title")</h1>
-		</div>
+	#set($resourcesFlowTitle = $clang.getString("sort.title"))
+	#resourcesFlowHeader($resourcesFlowTitle)
 
 		#if($collectionPath)
 			<p class="sakai-reorder-breadcrumb">
@@ -24,18 +22,22 @@
 			</p>
 		#end
 
-		<div class="instruction">
-			$clang.getString("sort.instruction.general")
+		#set($reorderCount = 0)
+		#foreach($root in $this_site)
+			#set($reorderCount = $reorderCount + $root.members.size())
+		#end
+		<p class="sakai-form-help">$clang.getString("sort.instruction.general")
 			<span id="inputKbdMessage" class="visually-hidden">$clang.getString('sort.instruction.general.hidden')</span>
-		</div>
+		</p>
+		<p class="sakai-resources__reorder-count"><strong>$reorderCount</strong> $clang.getString("list.nav.items")</p>
 
 		<div class="sakai-reorder-undo noPrint">
-			<button type="button" class="btn btn-transparent btn-sm" id="undo-last" disabled>
-				<span class="bi bi-arrow-counterclockwise" aria-hidden="true"></span>
+			<button type="button" class="sakai-btn sakai-btn-ghost" id="undo-last" disabled>
+				<span class="si si-arrow-counterclockwise" aria-hidden="true"></span>
 				$clang.getString("sort.undo.last.label")
 			</button>
-			<button type="button" class="btn btn-transparent btn-sm" id="undo-all" disabled>
-				<span class="bi bi-arrow-repeat" aria-hidden="true"></span>
+			<button type="button" class="sakai-btn sakai-btn-ghost" id="undo-all" disabled>
+				<span class="si si-arrow-repeat" aria-hidden="true"></span>
 				$clang.getString("sort.undo.all.label")
 			</button>
 		</div>
@@ -66,7 +68,7 @@
 										#if ($count == 1) disabled="disabled" #end
 										title="$clang.getString('sort.move.up')"
 										aria-label="$clang.getString('sort.move.up')">
-									<span class="bi bi-chevron-up" aria-hidden="true"></span>
+									<span class="si si-chevron-up" aria-hidden="true"></span>
 								</button>
 								<button type="button"
 										class="btn btn-icon"
@@ -74,7 +76,7 @@
 										#if ($count == $membersize) disabled="disabled" #end
 										title="$clang.getString('sort.move.down')"
 										aria-label="$clang.getString('sort.move.down')">
-									<span class="bi bi-chevron-down" aria-hidden="true"></span>
+									<span class="si si-chevron-down" aria-hidden="true"></span>
 								</button>
 							</div>
 
@@ -103,9 +105,9 @@
 		</ul>
 		</sakai-reorderer>
 
-		<div class="act">
-			<input id="save" value="$clang.getString("sort.save")" type="button" class="active btn btn-primary" onclick="submitThis('reorderForm','save');" />
-			<input id="cancel" value="$clang.getString("sort.cancel")" type="button" class="btn btn-secondary" onclick="submitThis('reorderForm','cancel');" />
+		<div class="sakai-actions sakai-resources__reorder-actions">
+			<input id="save" value="$clang.getString("sort.save")" type="button" class="sakai-btn sakai-btn-primary" onclick="submitThis('reorderForm','save');" />
+			<input id="cancel" value="$clang.getString("sort.cancel")" type="button" class="sakai-btn sakai-btn-ghost" onclick="submitThis('reorderForm','cancel');" />
 		</div>
 		<input type="hidden" name="sakai_csrf_token" value="$sakai_csrf_token" />
 	</form>

@@ -16,42 +16,40 @@
 	}
 	//-->
 </script>
-<div class="portletBody specialLink">
-	#contentMenu("dropboxOptions")
+<div class="portletBody specialLink sakai-resources">
+	#set($resourcesFlowTitle = $formattedText.escapeHtml($title))
+	#resourcesFlowHeader($resourcesFlowTitle)
 	<form name="optionsForm" id="optionsForm" action="#toolForm("ResourcesAction")" method="post" >
 		<input type="hidden" name="sakai_action" id="sakai_action" value="doUpdateDropboxOptions" />
 		<input type="hidden" name="siteId" id="siteId" value="$siteId" />
-		######################## ================ Title Bar for Item ================ ########################
-		<div class="page-header">
-			<h1>$title</h1>
-		</div>
 
 		#if ($itemAlertMessage)
-			<div class="sak-banner-error">$tlang.getString("label.alert") $formattedText.escapeHtml($itemAlertMessage)</div>
+			<div class="sakai-banner sakai-banner--error">$tlang.getString("label.alert") $formattedText.escapeHtml($itemAlertMessage)</div>
 		#end
-		<p class="instruction">
-			$tlang.getString("instr.dropbox.options") 
-		</p>
-		
-		<h4>
-			$tlang.getString("receive.confirm.dropbox.email.options")
-		</h4>
-		
-		<p class="checkbox  indnt2">
-			<input type="radio" name="$!name_dropbox_instructor_notifications" id="alwaysnotify" value="$!value_dropbox_instructor_notifications_always" #if($!value_dropbox_instructor_notifications.equals($!value_dropbox_instructor_notifications_always))checked="checked" #end />
-			<label for="alwaysnotify">$tlang.getString('receive.confirm.dropbox.email.always')</label>
-			<br/>
-			<input type="radio" name="$!name_dropbox_instructor_notifications" id="allownotify" value="$!value_dropbox_instructor_notifications_allow" #if($!value_dropbox_instructor_notifications.equals($!value_dropbox_instructor_notifications_allow))checked="checked" #end />
-			<label for="allownotify">$tlang.getString('receive.confirm.dropbox.email.allow')</label>
-			<br/>
-			<input type="radio" name="$!name_dropbox_instructor_notifications" id="nonotify" value="$!value_dropbox_instructor_notifications_none" #if($!value_dropbox_instructor_notifications.equals($!value_dropbox_instructor_notifications_none))checked="checked" #end />
-			<label for="nonotify">$tlang.getString('receive.confirm.dropbox.email.none')</label>
-		</p>
-		
-		<p class="act">
-				<input type="button" class="active" name="savechanges" onclick="submitform('optionsForm');"  value="$tlang.getString("label.update")" accesskey="s" />
-				<input type="button" name="cancel" onclick="document.getElementById('sakai_action').value='doCancelOptions';submitform('optionsForm');"   value="$tlang.getString("label.cancel")" accesskey="x" />
-		</p>
+		<p class="sakai-form-help">$tlang.getString("instr.dropbox.options")</p>
+
+		<div class="sakai-form-field">
+			<span class="sakai-form-label">$tlang.getString("receive.confirm.dropbox.email.options")</span>
+			<div class="sakai-form-choice-group">
+				<label class="sakai-form-choice" for="alwaysnotify">
+					<input type="radio" name="$!name_dropbox_instructor_notifications" id="alwaysnotify" value="$!value_dropbox_instructor_notifications_always" #if($!value_dropbox_instructor_notifications.equals($!value_dropbox_instructor_notifications_always))checked="checked" #end />
+					<span>$tlang.getString('receive.confirm.dropbox.email.always')</span>
+				</label>
+				<label class="sakai-form-choice" for="allownotify">
+					<input type="radio" name="$!name_dropbox_instructor_notifications" id="allownotify" value="$!value_dropbox_instructor_notifications_allow" #if($!value_dropbox_instructor_notifications.equals($!value_dropbox_instructor_notifications_allow))checked="checked" #end />
+					<span>$tlang.getString('receive.confirm.dropbox.email.allow')</span>
+				</label>
+				<label class="sakai-form-choice" for="nonotify">
+					<input type="radio" name="$!name_dropbox_instructor_notifications" id="nonotify" value="$!value_dropbox_instructor_notifications_none" #if($!value_dropbox_instructor_notifications.equals($!value_dropbox_instructor_notifications_none))checked="checked" #end />
+					<span>$tlang.getString('receive.confirm.dropbox.email.none')</span>
+				</label>
+			</div>
+		</div>
+
+		<div class="sakai-actions">
+			<input type="button" class="sakai-btn sakai-btn-primary" name="savechanges" onclick="submitform('optionsForm');" value="$tlang.getString("label.update")" accesskey="s" />
+			<input type="button" class="sakai-btn sakai-btn-ghost" name="cancel" onclick="document.getElementById('sakai_action').value='doCancelOptions';submitform('optionsForm');" value="$tlang.getString("label.cancel")" accesskey="x" />
+		</div>
 		<input type="hidden" name="sakai_csrf_token" value="$sakai_csrf_token" />
 	</form>
 </div>

@@ -1,68 +1,59 @@
 ## version: $Id$
 <!-- chef_resources_cwiz_finish.vm, use with org.sakaiproject.tool.content.ResourcesAction.java -->
-<div class="portletBody specialLink">
-	#contentMenu("resources")
-	<h3>
-		$title 
-	</h3>
+<div class="portletBody specialLink sakai-resources">
+#set($resourcesFlowTitle = $title)
+	#resourcesFlowHeader($resourcesFlowTitle)
 	#if ($alertMessage)
-		<div class="sak-banner-error">$tlang.getString("label.alert") $formattedText.escapeHtml($alertMessage)</div>
+		<div class="sakai-banner sakai-banner--error">$tlang.getString("label.alert") $formattedText.escapeHtml($alertMessage)</div>
 	#end
-	<p class="instruction">
-		$instruction
-		$required
-	</p>
-	
+	<p class="sakai-form-help">$instruction $required</p>
+
 	<form name="$DETAILS_FORM_NAME" id="$DETAILS_FORM_NAME" action="#toolLinkParam("ResourcesAction" "doCompleteCreateWizard" "flow=update")" method="post">
 		<input type="hidden" name="pipe-init-id" id="pipe-init-id" value="$!{pipe-init-id}" />
 		<input type="hidden" name="sakai_action" id="sakai_action" value="doCompleteCreateWizard" />
 		<input type="hidden" name="user_action" id="user_action" value="save" />
-		<input type="hidden" name="user_action" id="user_action" value="save" />
 		#set($model = $item)
 		#set($i = "0")
-		<div id="propertiesDiv${DOT}$i" style="display:block;">
-			<p class="shorttext">
-				<span class="reqStar">*</span>
-				<label for="name${DOT}$i">
-					$tlang.getString("name.file") 
-				</label>
-				<input type="text" size="40" id="displayName${DOT}$i" name="displayName${DOT}$i" value="$formattedText.escapeHtml("$!item.name")" />
-			</p>
-			<p class="instruction">$tlang.getString("instr.title")</p>
+		<div id="propertiesDiv${DOT}$i">
+			<div class="sakai-form-field">
+				<label class="sakai-form-label required" for="displayName${DOT}$i">$tlang.getString("name.file")</label>
+				<input class="sakai-form-control" type="text" id="displayName${DOT}$i" name="displayName${DOT}$i" value="$formattedText.escapeHtml("$!item.name")" aria-required="true" />
+			</div>
+			<p class="sakai-form-help">$tlang.getString("instr.title")</p>
 			#parse("/vm/resources/sakai_properties.vm")
 			<hr class="itemSeparator" />
 		</div>
 
-		<p class="act">
-			<input type="button" class="active" id="finish_button" onclick="document.getElementById('user_action').value='save';submitform('$DETAILS_FORM_NAME');" value="$tlang.getString("label.finish")" accesskey="s" />
-			<input type="button" id="cancel_button" onclick="document.getElementById('user_action').value='cancel';submitform('$DETAILS_FORM_NAME');" value="$tlang.getString("label.cancel")" accesskey="x" />
+		<div class="sakai-actions">
+			<input type="button" class="sakai-btn sakai-btn-primary" id="finish_button" onclick="document.getElementById('user_action').value='save';submitform('$DETAILS_FORM_NAME');" value="$tlang.getString("label.finish")" accesskey="s" />
+			<input type="button" class="sakai-btn sakai-btn-ghost" id="cancel_button" onclick="document.getElementById('user_action').value='cancel';submitform('$DETAILS_FORM_NAME');" value="$tlang.getString("label.cancel")" accesskey="x" />
+		</div>
 
-			#if ($model.resourceTypeDef.hasNotificationDialog())
-				## SAK-18932 show email checkbox only when possible to use it
-				#if($model.isDropbox() && $dropboxNotificationAllowed)
-					<p class="act">
-						<input type="checkbox" name="notify_dropbox" id="notify_dropbox" value="true" />
-						<label for="notify_dropbox">
-							#if($model.isCourseSite())
-								#if($model.userIsMaintainer())
-									$tlang.getString("notify.student")
-								#else
-									$tlang.getString("notify.instructor")
-								#end
+		#if ($model.resourceTypeDef.hasNotificationDialog())
+			## SAK-18932 show email checkbox only when possible to use it
+			#if($model.isDropbox() && $dropboxNotificationAllowed)
+				<label class="sakai-form-choice" for="notify_dropbox">
+					<input type="checkbox" name="notify_dropbox" id="notify_dropbox" value="true" />
+					<span>
+						#if($model.isCourseSite())
+							#if($model.userIsMaintainer())
+								$tlang.getString("notify.student")
 							#else
-								#if($model.userIsMaintainer())
-									$tlang.getString("notify.access")
-								#else
-									$tlang.getString("notify.maintain")
-								#end
+								$tlang.getString("notify.instructor")
 							#end
-						</label>
-					</p>
-				#elseif(!$model.isUserSite())
-					<label for="notify">
-						$tlang.getString("gen.email1")
-					</label>
-					<select name="notify" id="notify" title="$tlang.getString("gen.email.help")" aria-label="$tlang.getString("gen.email.help")">
+						#else
+							#if($model.userIsMaintainer())
+								$tlang.getString("notify.access")
+							#else
+								$tlang.getString("notify.maintain")
+							#end
+						#end
+					</span>
+				</label>
+			#elseif(!$model.isUserSite())
+				<div class="sakai-form-field">
+					<label class="sakai-form-label" for="notify">$tlang.getString("gen.email1")</label>
+					<select class="sakai-form-control" name="notify" id="notify" title="$tlang.getString("gen.email.help")" aria-label="$tlang.getString("gen.email.help")">
 						#if ($noti)
 							<option value="r" #if($noti=="r") selected="selected" #end>$tlang.getString("gen.email2")</option>
 							<option value="o" #if($noti=="o") selected="selected" #end>$tlang.getString("gen.email3")</option>
@@ -73,10 +64,10 @@
 							<option value="n" selected="selected">$tlang.getString("gen.email4")</option>
 						#end
 					</select>
-				#end
+				</div>
 			#end
-		</p>
-		
+		#end
+
 		<input type="hidden" name="sakai_csrf_token" value="$sakai_csrf_token" />
 	</form>
 </div>
@@ -91,4 +82,3 @@
 	}
 	setTimeout(focusOnNameElement, 25);
 </script>
-

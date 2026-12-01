@@ -14,63 +14,63 @@ var sortJSON = function(data, key){
 };
 
 var iconDecider = function(itemType){
-    var path = 'fa fa-';
+    var path = 'si si-';
     switch (itemType) {
         case "application/mac-binhex40":
         case "application/x-tar":
         case "application/zip":
         case "application/x-stuffit":
-            return path + 'file-archive-o';
+            return path + 'file-earmark-zip';
             
         case "application/msword":
         case "application/rtf":
         case "text/rtf":
-            return path + 'file-word-o';
+            return path + 'file-earmark-word';
             
         case "application/vnd.ms-excel":
         case "text/csv":
-            return path + 'file-excel-o';
+            return path + 'file-earmark-excel';
             
         case "image/vnd.adobe.photoshop":
         case "application/x-photoshop":
-            return path + 'file-o';
+            return path + 'file-earmark';
             
         case "image/gif":
         case "image/png":
         case "image/jpeg":
-            return path + 'file-image-o';
+            return path + 'file-image';
             
         case "video/mpeg":
         case "video/quicktime":
         case "video/msvideo":
         case "video/avi":
         case "video/x-msvideo":
-            return path + 'file-video-o';
+            return path + 'file-earmark-video';
             
         case "audio/mpeg":
         case "audio/x-midi":
-            return path + 'file-audio-o';
+            return path + 'file-earmark-audio';
             
         case "application/pdf":
-            return path + 'file-pdf-o';
+            return path + 'file-earmark-pdf';
         case "application/postscript":
-            return path + 'file-o';
+            return path + 'file-earmark';
         case "application/vnd.ms-powerpoint":
-            return path + 'file-powerpoint-o';
+            return path + 'file-earmark-ppt';
         case "application/x-msaccess":
-            return path + 'file-o';
+            return path + 'file-earmark';
         case "application/x-shockwave-flash":
-            return path + 'file-o';
+            return path + 'file-earmark';
         case "audio/x-pn-realaudio":
-            return path + 'file-o';
+            return path + 'file-earmark';
         case "text/html":
-            return path + 'file-code-o';
+            return path + 'file-earmark-code';
         case "text/plain":
-            return path + 'file-text-o';
+            return path + 'file-text';
         case "text/x-java-source":
-            return path + 'file-code-o';
+            return path + 'file-earmark-code';
         default:
-            return path + 'file-o';
+            return path + 'file-earmark';
     }
 };
 
@@ -146,7 +146,7 @@ var renderHierarchyWithJsonTree = function(data){
             itemType = 'folder';
             item.text = item.text;
             itemUrl = pathToFolder;
-            item.icon = (item.numChildren > 0) ? 'fa fa-folder' : 'fa fa-folder-o';
+            item.icon = (item.numChildren > 0) ? 'si si-folder' : 'si si-folder-open';
         }
         else {
             itemType = 'file';
@@ -304,28 +304,17 @@ $(document).ready(function(){
 
 var setupColumnToggle = function(){
 
-    var massageColWidths = function(){
-        if ($('#columnTog :checked').length === 0) {
-            $('.actions2').css({
-                'width': '30%'
-            });
-        }
-        else {
-            $('.actions2').css('width', '18px');
-        }
-    };
-    
     var setupColUI = function(data){
         // hides columns and sets the checkbox values
         $.each(data, function(key, value){
             if (value === 'false' || value === false) {
-                $('.' + key).removeClass('d-md-table-cell').addClass('d-none');
+                $('.' + key).addClass('sakai-resources__col--hidden');
                 $('#' + key + 'Tog').find('input').attr('checked', false);
             }
             else {
+                $('.' + key).removeClass('sakai-resources__col--hidden');
                 $('#' + key + 'Tog').find('input').attr('checked', true);
             }
-            massageColWidths();
         });
     };
     
@@ -415,12 +404,11 @@ var setupColumnToggle = function(){
         var target = $(this).closest('span').attr('id').replace('Tog', '');
         e.stopPropagation();
         if ($(this).prop('checked') === true) {
-            $('.' + target).removeClass('d-none').addClass('d-md-table-cell');
+            $('.' + target).removeClass('sakai-resources__col--hidden');
         }
         else {
-            $('.' + target).removeClass('d-md-table-cell').addClass('d-none');
+            $('.' + target).addClass('sakai-resources__col--hidden');
         }
-        massageColWidths();
     });
     
     $('#columnTog #saveCols').click(function(e){

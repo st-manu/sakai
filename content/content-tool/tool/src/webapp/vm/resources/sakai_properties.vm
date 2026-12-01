@@ -19,7 +19,7 @@
             filterPlaceholder: '$tlang.getString("access.edit.searchgroup")',
             templates: {
                 button: '<button type="button" class="multiselect dropdown-toggle btn-primary" data-bs-toggle="dropdown"><span class="multiselect-selected-text"></span><i class="si si-caret-down-fill ps-2"></i></button>',
-                filter: '<div class="multiselect-filter d-flex align-items-center"><i class="fa fa-sm fa-search text-muted"></i><input type="search" class="multiselect-search form-control" /></div>',
+                filter: '<div class="multiselect-filter d-flex align-items-center"><i class="si si-sm si-search text-muted"></i><input type="search" class="multiselect-search form-control" /></div>',
             },
             enableFiltering: true,
             enableCaseInsensitiveFiltering: true
@@ -34,7 +34,7 @@
                 nSelectedText: ' $tlang.getString("access.edit.groupsselected")',
                 templates: {
                     button: '<button type="button" class="multiselect dropdown-toggle btn-primary" data-bs-toggle="dropdown"><span class="multiselect-selected-text"></span><i class="si si-caret-down-fill ps-2"></i></button>',
-                    filter: '<div class="multiselect-filter d-flex align-items-center"><i class="fa fa-sm fa-search text-muted"></i><input type="search" class="multiselect-search form-control" /></div>',
+                    filter: '<div class="multiselect-filter d-flex align-items-center"><i class="si si-sm si-search text-muted"></i><input type="search" class="multiselect-search form-control" /></div>',
                 },
                 filterPlaceholder: '$tlang.getString("access.edit.searchgroup")',
                 enableFiltering: true,
@@ -201,31 +201,25 @@ button.btn.btn-default.multiselect-clear-filter{
 	</select>
 	
 #end
-<p class="form-group">
-	<label for="description${DOT}$i">
-		$tlang.getString("edit.descr")
-	</label>
-	<textarea id="description${DOT}$i" name="description${DOT}$i" class="form-control" rows="5" wrap="virtual">$!{model.description}</textarea>
-</p>
+<div class="sakai-form-field">
+	<label class="sakai-form-label" for="description${DOT}$i">$tlang.getString("edit.descr")</label>
+	<textarea id="description${DOT}$i" name="description${DOT}$i" class="sakai-form-control" rows="5" wrap="virtual">$!{model.description}</textarea>
+</div>
 
 #if($model.canSetQuota())
-	<div class="form-group">
+	<div class="sakai-form-field">
 		<input type="hidden" name="setQuota${DOT}$i" value="true" />
-		<div class="form-check">
+		<label class="sakai-form-choice" for="hasQuota${DOT}$i">
 			<input type="checkbox" class="form-check-input" name="hasQuota${DOT}$i" id="hasQuota${DOT}$i" aria-controls="quota${DOT}$i" value="true"#if($model.hasQuota()) checked #end />
-			<label class="form-check-label" for="hasQuota${DOT}$i" id="quota-label${DOT}$i">
-				$tlang.getString("edit.quota")
-			</label>
-			<div class="mt-2">
-				<input type="number" class="form-control" min="0" step="any" style="width: 10em; max-width: 100%;" name="quota${DOT}$i" id="quota${DOT}$i" aria-labelledby="quota-label${DOT}$i" value="$formattedText.escapeHtml("$!model.quotaInGigabytes", false)"#if(!$model.hasQuota()) disabled #end />
-			</div>
-		</div>
+			<span id="quota-label${DOT}$i">$tlang.getString("edit.quota")</span>
+		</label>
+		<input type="number" class="sakai-form-control sakai-resources__quota" min="0" step="any" name="quota${DOT}$i" id="quota${DOT}$i" aria-labelledby="quota-label${DOT}$i" value="$formattedText.escapeHtml("$!model.quotaInGigabytes", false)"#if(!$model.hasQuota()) disabled #end />
 	</div>
 #end
 
 #if ($model.isAdmin())
-	<div class="form-group">
-		<div class="form-check">
+	<div class="sakai-form-field">
+		<label class="sakai-form-choice" for="allowHtmlInline${DOT}$i">
 			#if ($model.isAllowHtmlInlineInherited())
 				## if the value of this property is inherited from the collection, we need to display a static value so it doesn't get unintentionally persisted with a new value.
 				<input
@@ -235,12 +229,11 @@ button.btn.btn-default.multiselect-clear-filter{
 					#if ($model.isAllowHtmlInline()) value="true" #else value="false" #end />
 
 				## display a disabled checkbox to indicate to the user that inline html is allowed, but it cannot be changed because it is inherited
-				<input type="checkbox" class="form-check-input" id="allowHtmlInline${DOT}$i" aria-describedby="allow-html-help${DOT}$i" disabled checked />
+				<input type="checkbox" id="allowHtmlInline${DOT}$i" aria-describedby="allow-html-help${DOT}$i" disabled checked />
 
 			#else
 				<input
 					type="checkbox"
-					class="form-check-input"
 					name="allowHtmlInline${DOT}$i"
 					id="allowHtmlInline${DOT}$i"
 					aria-describedby="allow-html-help${DOT}$i"
@@ -248,22 +241,17 @@ button.btn.btn-default.multiselect-clear-filter{
 					#if ($model.isAllowHtmlInline()) checked="checked" #end
 					 />
 			#end
-			<label class="form-check-label" for="allowHtmlInline${DOT}$i">
-				$tlang.getString("edit.renderHtml")
-			</label>
-			<div class="form-text" id="allow-html-help${DOT}$i">$tlang.getString("edit.renderHtml.explanation")</div>
-		</div>
+			<span>$tlang.getString("edit.renderHtml")</span>
+		</label>
+		<div class="form-text" id="allow-html-help${DOT}$i">$tlang.getString("edit.renderHtml.explanation")</div>
 	</div>
 #end
 
 #if($model.resourceTypeDef.hasRightsDialog())
 	#if ($!copyrightTypes.size() > 0)
-		<p class="form-group">
-			<span class="reqStar">*</span>
-			<label for="copyright">
-				$tlang.getString("cright.status")
-			</label><br />
-			<select name="copyright" id ="copyright" class="copyrightStatus">
+		<div class="sakai-form-field">
+			<label class="sakai-form-label required" for="copyright">$tlang.getString("cright.status")</label>
+			<select name="copyright" id="copyright" class="sakai-form-control copyrightStatus" aria-required="true">
 				#set ($noOneSelected=true)
 				#foreach ($copyright in $copyrightTypes)
 					<option value="$copyright.getType()"#if($model.copyrightStatus == $copyright.getType() || $model.copyrightStatus == $copyright.getText()) selected="selected"#end #if ($!copyright.getLicenseUrl()) title="${copyright.getLicenseUrl()}"#end>$copyright.getText()</option>
@@ -278,21 +266,16 @@ button.btn.btn-default.multiselect-clear-filter{
 			<small>
 				(<a href="#" onclick="openMoreInfoCopyrightWindow('copyright');" title="[$tlang.getString('cright.newwin')]"><span class="skip"> [$tlang.getString('cright.newwin')]</span>$tlang.getString('cright.fairuse')</a>)
 			</small>
-		</p>
-		<div id="copyright_status"#if($model.copyrightStatus == $USE_THIS_COPYRIGHT) class="form-group show"#else class="d-none"#end>
-			<p class="shorttext">
-				<span class="reqStar">*</span>
-				<label for="newcopyright">
-					$tlang.getString("cright.info")
-				</label>
-				<textarea class="form-control" name="newcopyright" id="newcopyright" rows="2" wrap="virtual" >$validator.escapeHtmlTextarea("$!model.copyrightInfo")</textarea>
-			</p>
 		</div>
-		<div class="form-group">
-			<label for="copyrightAlert" class="copyrightAlert show">
-				$tlang.getString("cright.alert")
+		<div id="copyright_status"#if($model.copyrightStatus == $USE_THIS_COPYRIGHT) class="sakai-form-field"#else class="sakai-form-field d-none"#end>
+			<label class="sakai-form-label required" for="newcopyright">$tlang.getString("cright.info")</label>
+			<textarea class="sakai-form-control" name="newcopyright" id="newcopyright" rows="2" wrap="virtual">$validator.escapeHtmlTextarea("$!model.copyrightInfo")</textarea>
+		</div>
+		<div class="sakai-form-field">
+			<label class="sakai-form-choice" for="copyrightAlert">
+				<input type="checkbox" class="form-check-input" name="copyrightAlert" id="copyrightAlert" value="true" #if($model.hasCopyrightAlert())checked#end />
+				<span>$tlang.getString("cright.alert")</span>
 			</label>
-			<input type="checkbox" class="form-check-input" name="copyrightAlert" id ="copyrightAlert" value="true" #if($model.hasCopyrightAlert())checked#end />
 			$tlang.getString("cright.display")
 			<small>
 				(<a href="#" onclick="openSampleCopyrightWindow();" title="[$tlang.getString('cright.newwin')]"><span class="skip">[$tlang.getString('cright.newwin')]</span>$tlang.getString("cright.show")</a>)
@@ -302,19 +285,20 @@ button.btn.btn-default.multiselect-clear-filter{
 #end
 
 ########## Begin Accordion Panel ##########
-<div id="properties-accordion" class="panel-group">
+<div id="properties-accordion" class="sakai-resources__sections">
 	######### Begin Access Panel ##########
 	#if(!$model.isDropbox())
-	<div id="access-panel" class="card">
-		<div class="panel-heading container-fluid">
-			<a data-bs-toggle="collapse" data-bs-target="#collapseAccess" href="#collapseAccess">
-				<h4 class="panel-title">$tlang.getString("props.access")</h4>
-            </a>
+	<section id="access-panel" class="sakai-form-section">
+		<div class="sakai-form-section__header">
+			<button type="button" class="sakai-resources__section-toggle" data-bs-toggle="collapse" data-bs-target="#collapseAccess" aria-expanded="true">
+				<span class="si si-chevron-down" aria-hidden="true"></span>
+				<span class="sakai-form-section__title">$tlang.getString("props.access")</span>
+			</button>
 		</div>
-		<div id="collapseAccess" class="panel-collapse collapse in">
-			<div class="card-body">
+		<div id="collapseAccess" class="panel-collapse collapse show">
+			<div class="sakai-form-section__body">
 				#if($availability_is_enabled && !$model.isUserSite())
-					<p class="instruction">
+					<p class="sakai-form-help">
 						#if($model.isCollection())
 							$tlang.getString("instr.access.fldr")
 						#else
@@ -324,7 +308,7 @@ button.btn.btn-default.multiselect-clear-filter{
 					<div class="row">
 						<div class="form-inline">
 							<div class="col-lg-12">
-								<label class="form-check-label" for="hidden_false${DOT}$i">
+								<label class="sakai-form-choice" for="hidden_false${DOT}$i">
 									<input type="radio" name="hidden${DOT}$i" id="hidden_false${DOT}$i" value="false" #if(!$model.isHidden() && (!$model.isCollection() || !$model.isHiddenWithAccessibleContent()))checked="checked" #end/>
 									#if($model.isCollection())
 										$tlang.getString("avail.show2")
@@ -335,9 +319,9 @@ button.btn.btn-default.multiselect-clear-filter{
 								<div class="m-3">
 									<div class="row align-items-center">
 										<div class="col-auto">
-											<input class="form-check-input" type="checkbox" name="use_start_date${DOT}$i" id="use_start_date${DOT}$i" value="true" #if($!model.useReleaseDate())checked #end/>
-											<label class="form-check-label" for="use_start_date${DOT}$i">
-												$tlang.getString("avail.start1")
+											<label class="sakai-form-choice" for="use_start_date${DOT}$i">
+												<input type="checkbox" name="use_start_date${DOT}$i" id="use_start_date${DOT}$i" value="true" #if($!model.useReleaseDate())checked #end/>
+												<span>$tlang.getString("avail.start1")</span>
 											</label>
 										</div>
 										<div class="col">
@@ -370,12 +354,10 @@ button.btn.btn-default.multiselect-clear-filter{
 								
 									<div class="row align-items-center mt-3">
 										<div class="col-auto">
-											<div class="form-check mb-0">
-												<input type="checkbox" class="form-check-input" name="use_end_date${DOT}$i" id="use_end_date${DOT}$i" value="true" #if($model.useRetractDate())checked #end/>
-												<label for="use_end_date${DOT}$i">
-													$tlang.getString("avail.end1")
-												</label>
-											</div>
+											<label class="sakai-form-choice" for="use_end_date${DOT}$i">
+												<input type="checkbox" name="use_end_date${DOT}$i" id="use_end_date${DOT}$i" value="true" #if($model.useRetractDate())checked #end/>
+												<span>$tlang.getString("avail.end1")</span>
+											</label>
 										</div>
 										<div class="col">
 											<div class="input-group">
@@ -411,30 +393,32 @@ button.btn.btn-default.multiselect-clear-filter{
 					#if($model.isCollection())
 					<div class="row">
 						<div class="col-lg-12">
-							<input type="radio" name="hidden${DOT}$i" id="hidden_with_accessible_content_true${DOT}$i" value="hidden_with_accessible_content" #if($model.isHiddenWithAccessibleContent())checked="checked" #end/>
-							<label class="form-check-label" for="hidden_with_accessible_content_true${DOT}$i">
-								$tlang.getString("avail.hide30")
+							<label class="sakai-form-choice" for="hidden_with_accessible_content_true${DOT}$i">
+								<input type="radio" name="hidden${DOT}$i" id="hidden_with_accessible_content_true${DOT}$i" value="hidden_with_accessible_content" #if($model.isHiddenWithAccessibleContent())checked="checked" #end/>
+								<span>$tlang.getString("avail.hide30")</span>
 							</label>
 						</div>
 					</div>
 					#end
 					<div class="row">
 						<div class="col-lg-12">
-							<input type="radio" name="hidden${DOT}$i" id="hidden_true${DOT}$i" value="true" #if($model.isHidden())checked #end/>
-							<label class="form-check-label" for="hidden_true${DOT}$i">
-								#if($model.isCollection())
-									$tlang.getString("avail.hide20")
-								#else
-									$tlang.getString("avail.hide10")
-								#end
+							<label class="sakai-form-choice" for="hidden_true${DOT}$i">
+								<input type="radio" name="hidden${DOT}$i" id="hidden_true${DOT}$i" value="true" #if($model.isHidden())checked #end/>
+								<span>
+									#if($model.isCollection())
+										$tlang.getString("avail.hide20")
+									#else
+										$tlang.getString("avail.hide10")
+									#end
+								</span>
 							</label>
 						</div>
 					</div>
 				#end
 				#if(!$model.isSiteCollection())
-					<p class="text-muted mt-4 mb-2 h5">$model.getAccessInstruction()</p>
+					<p class="sakai-form-help">$model.getAccessInstruction()</p>
 
-					<div class="form-group">
+					<div class="sakai-form-field">
 						#set ($listDisplay="none")
 						#if($model.isSiteOnly())
 							##Site has *NO* groups and public-view is *NOT* enabled on the server (no choices to be made, but we should report the access)
@@ -447,13 +431,13 @@ button.btn.btn-default.multiselect-clear-filter{
 							#set ($listDisplay="block")
 							<div class="row">
 								<div class="col-lg-12">
-									<label for="access_mode_inherited${DOT}$i">
+									<label class="sakai-form-choice" for="access_mode_inherited${DOT}$i">
 										<input type="radio" name="access_mode${DOT}$i" id="access_mode_inherited${DOT}$i" value="inherit" />
 										$tlang.getString("access.inherit")
 									</label>
 								</div>
 								<div class="col-lg-12">
-									<label for="access_mode_groups${DOT}$i">
+									<label class="sakai-form-choice" for="access_mode_groups${DOT}$i">
 										<input type="radio" name="access_mode${DOT}$i" id="access_mode_groups${DOT}$i" value="$GROUP_ACCESS" checked="checked"  />
 										$tlang.getString("access.groups.choice")
 									</label>
@@ -463,13 +447,13 @@ button.btn.btn-default.multiselect-clear-filter{
 							##Grouped access is inherited; parent folder limited to two or more groups (present choice among groups; table shows only groups inherited from parent)
 							<div class="row">
 								<div class="col-lg-12">
-									<label for="access_mode_inherited${DOT}$i">
+									<label class="sakai-form-choice" for="access_mode_inherited${DOT}$i">
 										<input type="radio" name="access_mode${DOT}$i" id="access_mode_inherited${DOT}$i" value="inherited" checked="checked" />
 										$tlang.getString("access.inherit")
 									</label>
 								</div>
 								<div class="col-lg-12">
-									<label for="access_mode_groups${DOT}$i">
+									<label class="sakai-form-choice" for="access_mode_groups${DOT}$i">
 										<input type="radio" name="access_mode${DOT}$i" id="access_mode_groups${DOT}$i" value="$GROUP_ACCESS" />
 										#if($model.isCollection())$tlang.getString("access.groups.fldr")#else$tlang.getString("access.groups.choice")#end
 									</label>
@@ -479,26 +463,26 @@ button.btn.btn-default.multiselect-clear-filter{
 							## Site is possible; group and additional roles (including pubview) may be possible.
 							<div class="row">
 								<div class="col-lg-12">
-									<label for="access_mode_inherited${DOT}$i">
+									<label class="sakai-form-choice" for="access_mode_inherited${DOT}$i">
 										<input type="radio" name="access_mode${DOT}$i" id="access_mode_inherited${DOT}$i" value="inherited" #if("$!model.accessMode" != "$GROUP_ACCESS") checked="checked"#end />
 										#if($model.isCollection())$tlang.getString("access.site.fldr")#else$tlang.getString("access.site.choice")#end
 									</label>
 								</div>
 							</div>
 							#if($model.rolesAreAvailable())
-								<ul style="list-style: none;">
+								<div class="sakai-form-choice-group">
 									#foreach ($roleId in $model.availableRoleIds())
-										<li>
-											<input type="checkbox" class="form-check-input" name="access_roles${DOT}$i" id="access_role_$roleId${DOT}$i" value="$roleId"
+										<label class="sakai-form-choice" for="access_role_$roleId${DOT}$i">
+											<input type="checkbox" name="access_roles${DOT}$i" id="access_role_$roleId${DOT}$i" value="$roleId"
 												#if($model.hasRoleEnabled($roleId) || $model.inheritsRole($roleId)) checked="checked"#end
 												#if($model.inheritsRole($roleId))   disabled="disabled"#end />
-											<label for="access_role_$roleId${DOT}$i">
+											<span>
 												#if($model.inheritsRole($roleId))$tlang.getString("access.inherited")#end
 												#if($model.isCollection())$tlang.getString("access.role${roleId}.fldr")#else$tlang.getString("access.role${roleId}.choice")#end
-											</label>
-										</li>
+											</span>
+										</label>
 									#end
-								</ul>
+								</div>
 							#end
 							#if($model.isGroupPossible())
 								## Group is possible
@@ -509,7 +493,7 @@ button.btn.btn-default.multiselect-clear-filter{
 								#end
 								<div class="row">
 									<div class="col-lg-12">
-										<label for="access_mode_groups${DOT}$i">
+										<label class="sakai-form-choice" for="access_mode_groups${DOT}$i">
 											<input type="radio" name="access_mode${DOT}$i" id="access_mode_groups${DOT}$i" value="$GROUP_ACCESS" #if("$!model.accessMode" == "$GROUP_ACCESS") checked="checked"#end />
 											#if($model.isCollection())$tlang.getString("access.groups.fldr")#else$tlang.getString("access.groups.choice")#end
 										</label>
@@ -519,7 +503,7 @@ button.btn.btn-default.multiselect-clear-filter{
 							#if (!$item.isCollection())
 								<div class="row">
 									<div class="col-lg-12">
-										<label for="allowSecuredAccess${DOT}$i">
+										<label class="sakai-form-choice" for="allowSecuredAccess${DOT}$i">
 											<input type="checkbox"
 												class="form-check-input"
 												name="allowSecuredAccess${DOT}$i"
@@ -538,7 +522,7 @@ button.btn.btn-default.multiselect-clear-filter{
 					
 					#if($model.isGroupPossible())
 						#set($theGroups = $model.possibleGroups)
-						<div id="groupTable${DOT}$i" class="ms-4" style="display:$listDisplay">
+						<div id="groupTable${DOT}$i" class="sakai-resources__group-access" style="display:$listDisplay">
 							<caption class="skip" style="display:none">$tlang.getString("edit.access4")</caption><br/>
 							<select id="access_groups${DOT}$i" name="access_groups${DOT}$i" multiple="multiple">
 								#foreach ($group in $!{theGroups})
@@ -558,34 +542,33 @@ button.btn.btn-default.multiselect-clear-filter{
 						</div>
 					#end
 					#if($model.groupsAreMissing())
-						<div class="labelindnt">
-							<p class="sak-banner-error-inline">
-								$tlang.getString("access.groups.missing")
-							</p>
-						</div>
+						<p class="sakai-banner sakai-banner--error">
+							$tlang.getString("access.groups.missing")
+						</p>
 					#end
 				#end
 			</div>
 		</div>
-	</div>
+	</section>
 	#end
 	######### End Access Panel ##########
 	#if($showItemSummary)
 		######### Begin Summary Panel ##########
-		<div id="summary-panel" class="card">
-			<div class="panel-heading container-fluid">
-                <a data-bs-toggle="collapse" data-bs-target="#collapseSummary" href="#collapseSummary">
-					<h4 class="panel-title">
+		<section id="summary-panel" class="sakai-form-section">
+			<div class="sakai-form-section__header">
+				<button type="button" class="sakai-resources__section-toggle" data-bs-toggle="collapse" data-bs-target="#collapseSummary" aria-expanded="false">
+					<span class="si si-chevron-down" aria-hidden="true"></span>
+					<span class="sakai-form-section__title">
 						#if($item.isCollection())
 							$tlang.getString("props.fldr")
 						#else
 							$tlang.getString("props.file")
 						#end
-					</h4>
-                </a>
+					</span>
+				</button>
 			</div>
 			<div id="collapseSummary" class="panel-collapse collapse">
-				<div class="card-body">
+				<div class="sakai-form-section__body">
 					<table class="itemSummary" border="0" style="clear:both;">
 						#if (!($dropboxMode && $collectionId==$homeCollectionId))
 							<tr>
@@ -626,18 +609,20 @@ button.btn.btn-default.multiselect-clear-filter{
 								$tlang.getString("props.url")
 							</th>
 							<td>
-								<div class="form-group">
+								<div class="sakai-form-field">
 									<a class="textPanelFooter" id="copyToClipboardLink" href="#">$tlang.getString("props.select")</a>
 									<a class="textPanelFooter" href="$model.accessUrl" target ="_blank">$tlang.getString("props.open")</a>
 									#if($shortUrlEnabled)
 										<span class="textPanelFooter">
-											<input type="checkbox" class="form-check-input" id="doShortUrl" onclick="toggleResourcesShortUrlOutput('$model.accessUrl');" />
-											<label class="form-check-label" for="doShortUrl">$tlang.getString("props.shorturl")</label>
+											<label class="sakai-form-choice" for="doShortUrl">
+												<input type="checkbox" id="doShortUrl" onclick="toggleResourcesShortUrlOutput('$model.accessUrl');" />
+												<span>$tlang.getString("props.shorturl")</span>
+											</label>
 										</span>
 										#if("$!TYPE_URL" == "$!{type.id}")<span class="sak-banner-warn-inline">$tlang.getString("props.url.details.warning")</span>#end
 									#end
 								</div>
-								<textarea class="form-control" id="fileURLHolder" rows="3" cols="50" style="overflow:auto">$model.accessUrl</textarea>
+								<textarea class="sakai-form-control" id="fileURLHolder" rows="3" cols="50">$model.accessUrl</textarea>
 							</td>
 						</tr>
 						#if(! $item.isCollection())
@@ -691,7 +676,7 @@ button.btn.btn-default.multiselect-clear-filter{
 					</table>
 				</div>
 			</div>
-		</div>
+		</section>
 		######### End Summary Panel ##########
 	#end
 	######### Metadata Panels are constructed in meta_edit_group.vm ##########

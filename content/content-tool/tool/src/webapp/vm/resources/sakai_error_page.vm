@@ -1,7 +1,5 @@
 <!-- resources/sakai_error_page.vm, use with org.sakaiproject.tool.content.ResourcesHelperAction.java -->
-<div class="portletBody specialLink">
-	#contentMenu("resources")
-	<h3>
-		$tlang.getString("error.site.page")
-	</h3>
+<div class="portletBody specialLink sakai-resources">
+#set($resourcesFlowTitle = $tlang.getString("error.site.page"))
+	#resourcesFlowHeader($resourcesFlowTitle)
 
