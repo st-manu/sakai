@@ -134,44 +134,44 @@
     position: relative;
 }
 
-.feedback-box-header span.fa {
+.feedback-box-header span.si {
     font-size: 18px;
     position: absolute;
     top: 5px;
     float: left;
 }
 
-#feedback-no-panels span.fa {
+#feedback-no-panels span.si {
 /*--adjust as necessary--*/
     color: red;
 }
 
-#feedback-content-problem span.fa {
+#feedback-content-problem span.si {
 /*--adjust as necessary--*/
     color: red;
 }
 
-#feedback-ask-help span.fa {
+#feedback-ask-help span.si {
 /*--adjust as necessary--*/
     color: blue;
 }
 
-#feedback-tech-problem span.fa {
+#feedback-tech-problem span.si {
 /*--adjust as necessary--*/
     color: green;
 }
 
-#feedback-improvement span.fa {
+#feedback-improvement span.si {
 /*--adjust as necessary--*/
     color: orange;
 }
 
-#feedback-supplemental-a span.fa {
+#feedback-supplemental-a span.si {
 /*--adjust as necessary--*/
     color: purple;
 }
 
-#feedback-supplemental-b span.fa {
+#feedback-supplemental-b span.si {
 /*--adjust as necessary--*/
     color: brown;
 }
