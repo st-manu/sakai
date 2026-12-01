@@ -1,102 +1,182 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/common :: head(#{video.training.details})}"></head>
-<body class="Mrphs-toolBody sakai-video-training">
-<div class="Mrphs-sakai-video-training portletBody container-fluid sakai-video-training" th:if="${video}">
-    <div th:replace="~{fragments/common :: menu('list', ${canManage}, ${canAnalytics}, ${canView})}"></div>
+<body class="sakai-video-training">
+<div class="portletBody sakai-tool-body sakai-video-training"
+     th:if="${video}"
+     th:with="isEmbedded=${param.embedded != null and param.embedded[0] == 'true'},
+              status=${video.publicationStatus != null ? video.publicationStatus.name() : 'DRAFT'},
+              moderationEnabledSafe=${moderationEnabled != null ? moderationEnabled : false}">
+    <header class="sakai-tool-header">
+        <a class="sakai-back-link sakai-no-print" th:if="${!isEmbedded}" th:href="@{${returnTo}}">
+            <span class="si si-arrow-left" aria-hidden="true"></span>
+            <span th:text="${parentLabel}">Back to Library</span>
+        </a>
+        <h1 class="sakai-tool-header__title">
+            <span th:text="${video.title}">Video title</span>
+            <span class="sakai-badge vt-title-badge"
+                  th:if="${video.sourceDeleted}"
+                  th:text="#{video.training.source.deleted.badge}">Deleted</span>
+        </h1>
+        <div class="sakai-tool-header__actions sakai-no-print"
+             role="group"
+             th:attr="aria-label=#{video.training.actions}"
+             th:if="${canManage and !isEmbedded}">
+            <a class="sakai-btn sakai-btn-primary" th:href="@{/videos/{id}/edit(id=${video.id})}">
+                <span class="si si-edit" aria-hidden="true"></span>
+                <span th:text="#{video.training.edit}">Edit</span>
+            </a>
+
+            <button type="submit"
+                    class="sakai-btn sakai-btn-secondary vt-header-priority-1"
+                    th:attr="form=${'vt-publish-' + video.id}"
+                    th:if="${status == 'DRAFT' && !moderationEnabledSafe}"
+                    th:text="#{video.training.publish}">Publish</button>
+            <button type="submit"
+                    class="sakai-btn sakai-btn-secondary vt-header-priority-1"
+                    th:attr="form=${'vt-submit-approval-' + video.id}"
+                    th:if="${(status == 'DRAFT' || status == 'WITHDRAWN') && moderationEnabledSafe}"
+                    th:text="#{video.training.submitApproval}">Submit for approval</button>
+            <button type="submit"
+                    class="sakai-btn sakai-btn-secondary vt-header-priority-1"
+                    th:attr="form=${'vt-publish-' + video.id}"
+                    th:if="${status == 'PENDING_APPROVAL' && canApprove}"
+                    th:text="#{video.training.approve}">Approve</button>
+            <button type="submit"
+                    class="sakai-btn sakai-btn-secondary vt-header-priority-1"
+                    th:attr="form=${'vt-publish-' + video.id}"
+                    th:if="${status == 'WITHDRAWN' && !moderationEnabledSafe}"
+                    th:text="#{video.training.publish}">Publish</button>
+
+            <details class="sakai-overflow-menu sakai-tool-header__more sakai-tool-header__more--persistent">
+                <summary class="sakai-btn sakai-btn-ghost sakai-overflow-menu__toggle"
+                         th:attr="aria-label=#{video.training.moreActions}">
+                    <span class="si si-three-dots" aria-hidden="true"></span>
+                </summary>
+                <div class="sakai-overflow-menu__panel">
+                    <button type="submit"
+                            class="sakai-tool-header__priority-1"
+                            data-priority="1"
+                            th:attr="form=${'vt-publish-' + video.id}"
+                            th:if="${status == 'DRAFT' && !moderationEnabledSafe}"
+                            th:text="#{video.training.publish}">Publish</button>
+                    <button type="submit"
+                            class="sakai-tool-header__priority-1"
+                            data-priority="1"
+                            th:attr="form=${'vt-submit-approval-' + video.id}"
+                            th:if="${(status == 'DRAFT' || status == 'WITHDRAWN') && moderationEnabledSafe}"
+                            th:text="#{video.training.submitApproval}">Submit for approval</button>
+                    <button type="submit"
+                            class="sakai-tool-header__priority-1"
+                            data-priority="1"
+                            th:attr="form=${'vt-publish-' + video.id}"
+                            th:if="${status == 'PENDING_APPROVAL' && canApprove}"
+                            th:text="#{video.training.approve}">Approve</button>
+                    <button type="submit"
+                            class="sakai-tool-header__priority-1"
+                            data-priority="1"
+                            th:attr="form=${'vt-publish-' + video.id}"
+                            th:if="${status == 'WITHDRAWN' && !moderationEnabledSafe}"
+                            th:text="#{video.training.publish}">Publish</button>
+
+                    <button type="submit"
+                            th:attr="form=${'vt-reject-approval-' + video.id}"
+                            th:if="${status == 'PENDING_APPROVAL' && canApprove}"
+                            th:text="#{video.training.rejectApproval}">Reject approval</button>
+                    <button type="submit"
+                            th:attr="form=${'vt-withdraw-' + video.id}"
+                            th:if="${status == 'PUBLISHED'}"
+                            th:text="#{video.training.withdraw}">Withdraw</button>
+                    <button type="submit"
+                            th:attr="form=${'vt-archive-' + video.id}"
+                            th:if="${status == 'PUBLISHED'}"
+                            th:text="#{video.training.archive}">Archive</button>
+                    <button type="submit"
+                            th:attr="form=${'vt-restore-draft-' + video.id}"
+                            th:if="${status == 'ARCHIVED'}"
+                            th:text="#{video.training.restoreDraft}">Restore to draft</button>
+
+                    <div class="sakai-overflow-menu__separator" aria-hidden="true"></div>
+                    <button type="submit"
+                            class="vt-menu-danger"
+                            th:attr="form=${'vt-delete-' + video.id}"
+                            th:text="#{video.training.delete}">Delete</button>
+                </div>
+            </details>
+        </div>
+    </header>
+
+    <div th:replace="~{fragments/common :: toolNav(${currentMenu}, ${canView})}"></div>
     <div th:replace="~{fragments/common :: messages(${success}, ${error})}"></div>
 
-    <div class="vt-page-header">
-        <h1 class="h3" th:text="${video.title}">Video title</h1>
-        <div class="vt-video-category-badges" th:if="${video.sourceDeleted}">
-            <span class="badge rounded-pill text-bg-danger" th:text="#{video.training.source.deleted.badge}"></span>
-        </div>
+    <div class="vt-action-forms" hidden th:if="${canManage and !isEmbedded}">
+        <form th:id="${'vt-publish-' + video.id}" method="post" th:action="@{/videos/{id}/publish(id=${video.id})}"></form>
+        <form th:id="${'vt-submit-approval-' + video.id}" method="post" th:action="@{/videos/{id}/submit-approval(id=${video.id})}"></form>
+        <form th:id="${'vt-reject-approval-' + video.id}" method="post" th:action="@{/videos/{id}/reject-approval(id=${video.id})}"></form>
+        <form th:id="${'vt-withdraw-' + video.id}" method="post" th:action="@{/videos/{id}/withdraw(id=${video.id})}"></form>
+        <form th:id="${'vt-archive-' + video.id}" method="post" th:action="@{/videos/{id}/archive(id=${video.id})}"></form>
+        <form th:id="${'vt-restore-draft-' + video.id}" method="post" th:action="@{/videos/{id}/restore-draft(id=${video.id})}"></form>
+        <form th:id="${'vt-delete-' + video.id}" method="post" th:action="@{/videos/{id}/delete(id=${video.id})}"
+              th:attr="data-confirm-message=${#messages.msg('video.training.deleteVideo.confirm', video.title)}"></form>
     </div>
 
-    <div class="vt-player-wrap">
-        <div class="sak-banner-info" role="status" th:if="${isProcessingUpload}" th:text="#{video.training.hls.processing}">The upload is still being processed.</div>
+    <div class="sakai-banner sakai-banner--info" role="status" th:if="${isProcessingUpload}" th:text="#{video.training.hls.processing}">The upload is still being processed.</div>
 
-        <div th:if="${isNativeVideo && !isProcessingUpload}">
-            <video id="vt-main-player"
-                class="vt-player"
-                playsinline
-                controls
-                preload="auto"
-                th:attr="data-playback-url=${nativePlaybackUrl},data-content-type=${nativeContentType},data-portal-url=${portalUrl},data-video-provider=${video.providerType != null ? video.providerType.name() : 'NATIVE'}"
-                th:src="${nativePlaybackUrl}">
-            </video>
-        </div>
+    <div class="vt-player-wrap sakai-no-print" th:if="${!isProcessingUpload}">
+        <video id="vt-main-player"
+            class="vt-player"
+            playsinline
+            controls
+            preload="auto"
+            th:if="${isNativeVideo}"
+            th:attr="data-playback-url=${nativePlaybackUrl},data-content-type=${nativeContentType},data-portal-url=${portalUrl},data-video-provider=${video.providerType != null ? video.providerType.name() : 'NATIVE'},aria-label=#{video.training.player}"
+            th:src="${nativePlaybackUrl}">
+        </video>
 
-        <div class="ratio ratio-16x9" th:if="${!isNativeVideo}">
-            <iframe th:src="${externalEmbedUrl}"
-                    title="Video player"
-                    frameborder="0"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
-                    referrerpolicy="strict-origin-when-cross-origin"
-                    allowfullscreen></iframe>
-        </div>
+        <iframe th:unless="${isNativeVideo}"
+                th:src="${externalEmbedUrl}"
+                th:title="#{video.training.player}"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
+                referrerpolicy="strict-origin-when-cross-origin"
+                allowfullscreen></iframe>
     </div>
 
-    <div class="mb-4 gap-1" th:if="${canManage and !(param.embedded != null and param.embedded[0] == 'true')}" th:with="status=${video.publicationStatus != null ? video.publicationStatus.name() : 'DRAFT'}, moderationEnabledSafe=${moderationEnabled != null ? moderationEnabled : false}">
-        <form class="vt-inline-form" method="post" th:if="${status == 'DRAFT' && (!moderationEnabledSafe || canApprove)}" th:action="@{/videos/{id}/publish(id=${video.id})}">
-            <button class="btn btn-primary" type="submit" th:text="#{video.training.publish}">Publish</button>
-        </form>
-        <form class="vt-inline-form" method="post" th:if="${(status == 'DRAFT' || status == 'WITHDRAWN') && moderationEnabledSafe && !canApprove}" th:action="@{/videos/{id}/submit-approval(id=${video.id})}">
-            <button class="btn btn-primary" type="submit" th:text="#{video.training.submitApproval}">Submit for approval</button>
-        </form>
-        <form class="vt-inline-form" method="post" th:if="${status == 'PENDING_APPROVAL' && canApprove}" th:action="@{/videos/{id}/publish(id=${video.id})}">
-            <button class="btn btn-primary" type="submit" th:text="#{video.training.approve}">Approve</button>
-        </form>
-        <form class="vt-inline-form" method="post" th:if="${status == 'PENDING_APPROVAL' && canApprove}" th:action="@{/videos/{id}/reject-approval(id=${video.id})}">
-            <button class="btn btn-primary" type="submit" th:text="#{video.training.rejectApproval}">Reject</button>
-        </form>
-        <form class="vt-inline-form" method="post" th:if="${status == 'WITHDRAWN' && (!moderationEnabledSafe || canApprove)}" th:action="@{/videos/{id}/publish(id=${video.id})}">
-            <button class="btn btn-primary" type="submit" th:text="#{video.training.publish}">Publish</button>
-        </form>
-        <form class="vt-inline-form" method="post" th:if="${status == 'PUBLISHED'}" th:action="@{/videos/{id}/withdraw(id=${video.id})}">
-            <button class="btn btn-primary" type="submit" th:text="#{video.training.withdraw}">Withdraw</button>
-        </form>
-        <form class="vt-inline-form" method="post" th:if="${status == 'PUBLISHED'}" th:action="@{/videos/{id}/archive(id=${video.id})}">
-            <button class="btn btn-primary" type="submit" th:text="#{video.training.archive}">Archive</button>
-        </form>
-        <form class="vt-inline-form" method="post" th:if="${status == 'ARCHIVED'}" th:action="@{/videos/{id}/restore-draft(id=${video.id})}">
-            <button class="btn btn-primary" type="submit" th:text="#{video.training.restoreDraft}">Restore to draft</button>
-        </form>
-        <a class="btn ms-2" th:href="@{/videos/{id}/edit(id=${video.id})}" th:aria-label="#{video.training.edit}">
-            <span class="bi bi-pencil-fill" aria-hidden="true"></span>
-        </a>
-        <form class="vt-inline-form" method="post" th:action="@{/videos/{id}/delete(id=${video.id})}">
-            <button class="btn" type="submit" th:aria-label="#{video.training.delete}">
-                <span class="bi bi-trash-fill" aria-hidden="true"></span>
-                <span class="visually-hidden" th:text="#{video.training.delete}">Delete</span>
-            </button>
-        </form>
-    </div>
-
-    <dl class="row vt-metadata">
-        <dt class="col-sm-3" th:if="${canManage and !(param.embedded != null and param.embedded[0] == 'true')}" th:text="#{video.training.form.provider}">Provider</dt>
-        <dd class="col-sm-9" th:if="${canManage and !(param.embedded != null and param.embedded[0] == 'true')}" th:text="${video.providerType}">NATIVE</dd>
-        <dt class="col-sm-3" th:if="${canManage and !(param.embedded != null and param.embedded[0] == 'true')}" th:text="#{video.training.form.visibilityScope}">Visibility scope</dt>
-        <dd class="col-sm-9" th:if="${canManage and !(param.embedded != null and param.embedded[0] == 'true')}" th:text="${video.visibilityScope != null ? video.visibilityScope : 'COURSE'}">COURSE</dd>
-        <dt class="col-sm-3" th:if="${canManage and !(param.embedded != null and param.embedded[0] == 'true')}" th:text="#{video.training.form.publicationStatus}">Publication status</dt>
-        <dd class="col-sm-9" th:if="${canManage and !(param.embedded != null and param.embedded[0] == 'true')}" th:text="${video.publicationStatus != null ? video.publicationStatus : 'DRAFT'}">DRAFT</dd>
-        <dt class="col-sm-3" th:if="${canManage and !(param.embedded != null and param.embedded[0] == 'true')}" th:text="#{video.training.form.source}">Source</dt>
-        <dd class="col-sm-9" th:if="${canManage and !(param.embedded != null and param.embedded[0] == 'true')}" th:text="${video.sourceReference}">reference</dd>
-        <dt class="col-sm-3" th:if="${video.sourceDeleted}" th:text="#{video.training.source.state}">Source state</dt>
-        <dd class="col-sm-9" th:if="${video.sourceDeleted}" th:text="#{video.training.source.deleted.title}">Deleted</dd>
-        <dt class="col-sm-3" th:if="${video.releaseDate != null}" th:text="#{video.training.form.releaseDate}">Release date</dt>
-        <dd class="col-sm-9" th:if="${video.releaseDate != null}" th:text="${releaseDateDisplay}">-</dd>
-        <dt class="col-sm-3" th:if="${video.retractDate != null}" th:text="#{video.training.form.retractDate}">Retract date</dt>
-        <dd class="col-sm-9" th:if="${video.retractDate != null}" th:text="${retractDateDisplay}">-</dd>
+    <dl class="vt-metadata">
+        <div class="vt-metadata__row" th:if="${canManage and !isEmbedded}">
+            <dt th:text="#{video.training.form.provider}">Provider</dt>
+            <dd th:text="${video.providerType != null ? #messages.msg('video.training.provider.' + video.providerType.name()) : ''}">External</dd>
+        </div>
+        <div class="vt-metadata__row" th:if="${canManage and !isEmbedded}">
+            <dt th:text="#{video.training.form.visibilityScope}">Visibility scope</dt>
+            <dd th:text="${#messages.msg('video.training.visibility.' + (video.visibilityScope != null ? #strings.toLowerCase(video.visibilityScope.name()) : 'course'))}">Course visibility</dd>
+        </div>
+        <div class="vt-metadata__row" th:if="${canManage and !isEmbedded}">
+            <dt th:text="#{video.training.form.publicationStatus}">Publication status</dt>
+            <dd th:text="${#messages.msg('video.training.status.' + (video.publicationStatus != null ? video.publicationStatus.name() : 'DRAFT'))}">Draft</dd>
+        </div>
+        <div class="vt-metadata__row" th:if="${canManage and !isEmbedded}">
+            <dt th:text="#{video.training.form.source}">Source</dt>
+            <dd th:text="${video.sourceReference}">reference</dd>
+        </div>
+        <div class="vt-metadata__row" th:if="${video.sourceDeleted}">
+            <dt th:text="#{video.training.source.state}">Source state</dt>
+            <dd th:text="#{video.training.source.deleted.title}">Deleted</dd>
+        </div>
+        <div class="vt-metadata__row" th:if="${video.releaseDate != null}">
+            <dt th:text="#{video.training.form.releaseDate}">Release date</dt>
+            <dd th:text="${releaseDateDisplay}">-</dd>
+        </div>
+        <div class="vt-metadata__row" th:if="${video.retractDate != null}">
+            <dt th:text="#{video.training.form.retractDate}">Retract date</dt>
+            <dd th:text="${retractDateDisplay}">-</dd>
+        </div>
     </dl>
 
-    <p class="vt-video-subtitle" th:text="${video.description}">Description</p>
-
-    <a th:unless="${param.embedded != null and param.embedded[0] == 'true'}" class="btn btn-primary" th:href="@{/videos}" th:text="#{video.training.back}">Back</a>
+    <p class="vt-video-description" th:if="${!#strings.isEmpty(video.description)}" th:text="${video.description}">Description</p>
 
     <div id="pip-overlay" class="vt-pip-overlay" aria-hidden="true">
         <div class="vt-pip-overlay-content">
-            <span class="bi bi-box-arrow-up-right vt-pip-overlay-icon" aria-hidden="true"></span>
+            <span class="si si-box-arrow-up-right vt-pip-overlay-icon" aria-hidden="true"></span>
             <p class="vt-pip-overlay-message" th:text="#{video.training.pip.overlay.message}">The platform has opened in a new tab.</p>
             <p class="vt-pip-overlay-warning" th:text="#{video.training.pip.overlay.warning}">Do not close this window to keep the floating video playing. You can continue browsing the platform in the new window.</p>
             <p id="pip-popup-blocked-warning" class="vt-pip-overlay-warning vt-pip-overlay-popup-warning vt-is-hidden" th:text="#{video.training.pip.overlay.popupBlocked}">Your browser blocked the new tab. To keep browsing the platform while PiP is active, allow pop-ups for this site and try again.</p>

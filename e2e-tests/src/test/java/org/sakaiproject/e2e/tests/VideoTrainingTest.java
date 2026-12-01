@@ -10,6 +10,7 @@ import com.microsoft.playwright.options.FilePayload;
 import com.microsoft.playwright.options.FormData;
 import com.microsoft.playwright.options.LoadState;
 import com.microsoft.playwright.options.RequestOptions;
+import com.microsoft.playwright.options.SelectOption;
 import java.net.HttpURLConnection;
 import java.net.URI;
 import java.net.URL;
@@ -147,7 +148,7 @@ class VideoTrainingTest extends SakaiUiTestBase {
         page.locator("#nativeFile").setInputFiles(
             new FilePayload("video.webm", "video/webm", "dummy".getBytes(StandardCharsets.UTF_8)));
         page.locator("button[type=\"submit\"]").first().click(new Locator.ClickOptions().setForce(true));
-        assertThat(page.locator(".sak-banner-success")).isVisible();
+        assertThat(page.locator(".sakai-banner--success")).isVisible();
 
         openCurrentPathWithParams("viewMode=table&q="
                 + URLEncoder.encode(title, StandardCharsets.UTF_8));
@@ -163,7 +164,147 @@ class VideoTrainingTest extends SakaiUiTestBase {
         sakai.gotoPath(sakaiUrl);
         sakai.toolClick("Video Training");
 
-        assertThat(page.locator(".navIntraTool")).not().containsText(Pattern.compile("Analytics", Pattern.CASE_INSENSITIVE));
+        assertThat(page.locator(".navIntraTool")).hasCount(0);
+        assertThat(page.locator(".sakai-tool-nav"))
+            .not().containsText(Pattern.compile("Analytics", Pattern.CASE_INSENSITIVE));
+        assertThat(page.locator(".sakai-tool-nav [aria-current=\"page\"]"))
+            .containsText(Pattern.compile("Library", Pattern.CASE_INSENSITIVE));
+        assertThat(page.locator(".vt-video-card .sakai-overflow-menu")).hasCount(0);
+        assertThat(page.locator(".vt-video-table .sakai-overflow-menu")).hasCount(0);
+    }
+
+    @Test
+    @Order(5)
+    void instructorListUsesToolbarRowMenuAndEmptyState() {
+        Assumptions.assumeTrue(sakaiUrl != null && !sakaiUrl.isBlank(), "Video Training site URL not available");
+
+        sakai.login("instructor1");
+        sakai.gotoPath(sakaiUrl);
+        sakai.toolClick("Video Training");
+        openCurrentPathWithParams("viewMode=table");
+
+        assertThat(page.locator(".sakai-table-toolbar")).isVisible();
+        assertThat(page.locator(".vt-video-table")).hasClass(Pattern.compile("sakai-table"));
+        assertThat(page.locator(".vt-status-label").first()).isVisible();
+        assertThat(page.locator(".vt-status-legend__title")).isVisible();
+
+        page.locator(".sakai-tool-header__actions .sakai-overflow-menu__toggle").first().click();
+        Locator adminMenu = page.locator(".sakai-tool-header__actions .sakai-overflow-menu__panel").first();
+        assertThat(adminMenu).containsText(Pattern.compile("Upload jobs", Pattern.CASE_INSENSITIVE));
+        assertThat(adminMenu).containsText(Pattern.compile("Categories", Pattern.CASE_INSENSITIVE));
+        assertThat(adminMenu).containsText(Pattern.compile("Analytics", Pattern.CASE_INSENSITIVE));
+        page.locator(".sakai-tool-header__actions .sakai-overflow-menu__toggle").first().click();
+
+        Locator row = page.locator(".vt-video-table tbody tr").first();
+        row.hover();
+        row.locator("details.sakai-overflow-menu summary").first().click();
+        Locator menu = row.locator(".sakai-overflow-menu__panel");
+        assertThat(menu).isVisible();
+        assertThat(menu).containsText(Pattern.compile("Edit", Pattern.CASE_INSENSITIVE));
+        assertThat(menu).containsText(Pattern.compile("Delete", Pattern.CASE_INSENSITIVE));
+        page.keyboard().press("Escape");
+
+        openCurrentPathWithParams("q=no-such-video-" + System.currentTimeMillis());
+        assertThat(page.locator(".sakai-empty-state")).isVisible();
+        assertThat(page.locator(".sakai-empty-state .sakai-btn-primary")).isVisible();
+    }
+
+    @Test
+    @Order(6)
+    void instructorCanManageCategoriesThroughNiobeForms() {
+        Assumptions.assumeTrue(sakaiUrl != null && !sakaiUrl.isBlank(), "Video Training site URL not available");
+
+        sakai.login("instructor1");
+        sakai.gotoPath(sakaiUrl);
+        sakai.toolClick("Video Training");
+        page.locator(".sakai-tool-header__actions .sakai-overflow-menu__toggle").first().click();
+        page.locator(".sakai-tool-header__actions .sakai-overflow-menu__panel a[href*='/categories']").first().click();
+        page.waitForLoadState();
+        assertThat(page.locator("input[name='q']")).hasCount(0);
+
+        String name = "Playwright Category " + System.currentTimeMillis();
+        page.locator("#categoryName").fill(name);
+        page.locator(".sakai-actions button[type='submit']").first().click();
+        page.waitForLoadState();
+        assertThat(page.locator(".sakai-banner--success")).isVisible();
+        assertThat(page.locator(".vt-category-sort-tree")).containsText(name);
+
+        Locator row = page.locator(".vt-category-node")
+            .filter(new Locator.FilterOptions().setHasText(name)).first();
+        row.locator("details.sakai-overflow-menu summary").first().click();
+        row.locator("button.vt-category-edit-trigger").first().click();
+        assertThat(page.locator("#vtCategoryModal")).isVisible();
+        assertThat(page.locator("#vt-category-modal-name")).hasValue(name);
+        page.locator("#vtCategoryModal .btn-close").click();
+
+        row.locator("details.sakai-overflow-menu summary").first().click();
+        row.locator(".sakai-overflow-menu__panel a:has-text('Delete')").first().click();
+        page.waitForLoadState();
+        assertThat(page.locator(".sakai-btn-danger")).isVisible();
+        page.locator(".sakai-actions .sakai-btn-danger").click();
+        page.waitForLoadState();
+        assertThat(page.locator(".sakai-banner--success")).isVisible();
+        assertThat(page.locator(".vt-category-sort-tree")).not().containsText(name);
+    }
+
+    @Test
+    @Order(7)
+    void instructorCanReorderCategoriesWithSakaiReorderer() {
+        Assumptions.assumeTrue(sakaiUrl != null && !sakaiUrl.isBlank(), "Video Training site URL not available");
+
+        sakai.login("instructor1");
+        sakai.gotoPath(sakaiUrl);
+        sakai.toolClick("Video Training");
+        page.locator(".sakai-tool-header__actions .sakai-overflow-menu__toggle").first().click();
+        page.locator(".sakai-tool-header__actions .sakai-overflow-menu__panel a[href*='/categories']").first().click();
+        page.waitForLoadState();
+
+        String parent = "Reorder Parent " + System.currentTimeMillis();
+        String first = "Reorder Child A " + System.currentTimeMillis();
+        String second = "Reorder Child B " + System.currentTimeMillis();
+        createCategory(parent, null);
+        createCategory(first, parent);
+        createCategory(second, parent);
+
+        Locator parentRow = page.locator("#vt-category-root-reorderer > ul > li")
+            .filter(new Locator.FilterOptions().setHasText(parent)).first();
+        Locator childList = parentRow.locator(".sakai-reorder-nested .sakai-reorder-list").first();
+        assertThat(childList.locator(":scope > li")).hasCount(2);
+
+        List<String> before = childList.locator(":scope > li .sakai-reorder-title").allTextContents();
+        Locator handle = childList.locator(":scope > li .drag-handle").first();
+        handle.focus();
+        page.waitForResponse(response -> "POST".equals(response.request().method())
+                && response.url().endsWith("/categories/reorder") && response.ok(),
+            () -> handle.press("d"));
+        List<String> after = childList.locator(":scope > li .sakai-reorder-title").allTextContents();
+        org.junit.jupiter.api.Assertions.assertNotEquals(before, after);
+
+        Locator movedRow = childList.locator(":scope > li").nth(1);
+        page.waitForResponse(response -> "POST".equals(response.request().method())
+                && response.url().endsWith("/categories/reorder") && response.ok(),
+            () -> movedRow.locator(".sakai-reorder-move-controls .vt-btn-move-up").first().click());
+        org.junit.jupiter.api.Assertions.assertEquals(before,
+            childList.locator(":scope > li .sakai-reorder-title").allTextContents());
+
+        parentRow.locator("details.sakai-overflow-menu summary").first().click();
+        parentRow.locator(".sakai-overflow-menu__panel a:has-text('Delete')").first().click();
+        page.waitForLoadState();
+        assertThat(page.locator(".sakai-btn-danger")).isVisible();
+        page.locator(".sakai-actions .sakai-btn-danger").click();
+        page.waitForLoadState();
+        assertThat(page.locator(".sakai-banner--success")).isVisible();
+        assertThat(page.locator(".vt-category-sort-tree")).not().containsText(parent);
+    }
+
+    private void createCategory(String name, String parentName) {
+        page.locator("#categoryName").fill(name);
+        if (parentName != null) {
+            page.locator("#parentCategoryId").selectOption(new SelectOption().setLabel(parentName));
+        }
+        page.locator(".sakai-actions button[type='submit']").first().click();
+        page.waitForLoadState();
+        assertThat(page.locator(".sakai-banner--success")).isVisible();
     }
 
     private void grantVideoTrainingPermissions() {
@@ -215,10 +356,30 @@ class VideoTrainingTest extends SakaiUiTestBase {
         sakai.waitForPortalFocus();
         Locator row = videoTableRow(title);
         assertThat(row).isVisible();
+        row.hover();
+        row.locator("details.sakai-overflow-menu summary").first().click();
+
+        Locator publish = row.locator("button[form^='vt-publish-']");
+        if (publish.count() > 0) {
+            clickStatusAction(publish.first());
+        } else {
+            clickStatusAction(row.locator("button[form^='vt-submit-approval-']").first());
+            page.reload();
+            page.waitForLoadState();
+            row = videoTableRow(title);
+            row.hover();
+            row.locator("details.sakai-overflow-menu summary").first().click();
+            clickStatusAction(row.locator("button[form^='vt-publish-']").first());
+        }
+
+        assertThat(videoTableRow(title).locator(".vt-status-label"))
+            .containsText(Pattern.compile("Published", Pattern.CASE_INSENSITIVE));
+    }
+
+    private void clickStatusAction(Locator button) {
         page.waitForResponse(response -> "POST".equals(response.request().method())
                 && response.url().endsWith("/status/ajax") && response.ok(),
-            () -> row.locator("form[action$='/publish'] button[type='submit']").first().click());
-        assertThat(videoTableRow(title).locator("td").nth(2)).containsText(Pattern.compile("PUBLISHED"));
+            button::click);
     }
 
     private Locator videoTableRow(String title) {

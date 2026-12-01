@@ -383,7 +383,7 @@
                     var name = cb.nextElementSibling.textContent;
                     var badge = document.createElement('span');
                     badge.textContent = name;
-                    badge.className = 'badge bg-primary';
+                    badge.className = 'sakai-badge';
                     if (previewContainer) previewContainer.appendChild(badge);
                 }
             });
@@ -408,26 +408,26 @@
 
                     if (rootName.includes(term)) {
                         rowVisible = true;
-                        row.querySelectorAll('.vt-category-children .form-check').forEach(function(child) {
-                            child.style.display = 'block';
+                        row.querySelectorAll('.vt-category-children .sakai-form-choice').forEach(function(child) {
+                            child.hidden = false;
                         });
                     } else {
                         var hasVisibleChild = false;
-                        row.querySelectorAll('.vt-category-children .form-check').forEach(function(child) {
+                        row.querySelectorAll('.vt-category-children .sakai-form-choice').forEach(function(child) {
                             var childSpan = child.querySelector('.category-name');
                             var childName = childSpan ? childSpan.textContent.toLowerCase() : '';
 
                             if (childName.includes(term)) {
-                                child.style.display = 'block';
+                                child.hidden = false;
                                 hasVisibleChild = true;
                             } else {
-                                child.style.display = 'none';
+                                child.hidden = true;
                             }
                         });
                         rowVisible = hasVisibleChild;
                     }
 
-                    row.style.display = rowVisible ? 'block' : 'none';
+                    row.hidden = !rowVisible;
                 });
             });
         }

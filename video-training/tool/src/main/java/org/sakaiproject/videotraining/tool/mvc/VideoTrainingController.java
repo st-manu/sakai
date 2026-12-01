@@ -85,6 +85,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.util.UriComponentsBuilder;
 
 @Controller
 @RequestMapping
@@ -340,6 +341,9 @@ public class VideoTrainingController {
         model.addAttribute("siteId", siteId);
         model.addAttribute("siteRef", siteService.siteReference(siteId));
         model.addAttribute("currentPath", "/videos");
+        model.addAttribute("currentMenu", "library");
+        model.addAttribute("returnToPath", buildListReturnTo("/videos", effectiveViewMode, normalizedQuery,
+                normalizedCategoryId, safeSize, safePage, normalizedSortBy, normalizedSortDir, effectiveAccessMode));
         model.addAttribute("isManageableList", manageableList);
         model.addAttribute("isViewableList", !manageableList);
         model.addAttribute("accessMode", effectiveAccessMode);
@@ -401,6 +405,7 @@ public class VideoTrainingController {
             model.addAttribute("video", new VideoTrainingVideo());
         }
         model.addAttribute("isEdit", false);
+        model.addAttribute("cancelPath", "/videos");
         if (!model.containsAttribute("releaseDateInput")) {
             model.addAttribute("releaseDateInput", "");
         }
@@ -431,13 +436,15 @@ public class VideoTrainingController {
     }
 
     @GetMapping("/credentials")
-    public String adminCredentials(RedirectAttributes redirectAttributes, Locale locale, Model model) {
+    public String adminCredentials(@RequestParam(name = "returnTo", required = false) String returnTo,
+            RedirectAttributes redirectAttributes, Locale locale, Model model) {
         if (!securityService.isSuperUser()) {
             redirectAttributes.addFlashAttribute("error", messageSource.getMessage("video.training.accessDenied", null, locale));
             return "redirect:/videos";
         }
 
         model.addAttribute("isAdmin", true);
+        model.addAttribute("cancelPath", resolveReturnPath(returnTo, "/videos"));
         model.addAttribute("youtubeCredentials", oauthCredentialsService.loadCredentialsForForm(VideoProviderType.YOUTUBE_UPLOAD));
         model.addAttribute("youtubeAuthorizationReady", oauthCredentialsService.isAuthorizationReady(VideoProviderType.YOUTUBE_UPLOAD));
         return "video-training/credentials";
@@ -524,6 +531,7 @@ public class VideoTrainingController {
 
     @GetMapping("/videos/{videoId}/edit")
     public String editVideo(@PathVariable("videoId") String videoId,
+            @RequestParam(name = "returnTo", required = false) String returnTo,
             RedirectAttributes redirectAttributes,
             Locale locale,
             Model model) {
@@ -548,6 +556,7 @@ public class VideoTrainingController {
             model.addAttribute("video", video);
         }
         model.addAttribute("isEdit", true);
+        model.addAttribute("cancelPath", resolveReturnPath(returnTo, "/videos/" + videoId));
         if (!model.containsAttribute("releaseDateInput")) {
             model.addAttribute("releaseDateInput", formatInstantForInput(video.getReleaseDate()));
         }
@@ -1287,6 +1296,7 @@ public class VideoTrainingController {
             RedirectAttributes redirectAttributes,
             Locale locale,
             @RequestParam(name = "lessonPageId", required = false) String lessonPageId,
+            @RequestParam(name = "returnTo", required = false) String returnTo,
             Model model) {
 
         VideoTrainingVideo video = videoTrainingService.getVideoById(videoId).orElse(null);
@@ -1332,7 +1342,11 @@ public class VideoTrainingController {
             videoTrainingService.getUserVideoPreference(video.getSiteId(), videoId, userId)
                 .map(pref -> pref.isWatchLater())
                 .orElse(false));
+        String resolvedReturnTo = resolveReturnPath(returnTo, "/videos");
         model.addAttribute("currentPath", "/videos/" + videoId);
+        model.addAttribute("returnTo", resolvedReturnTo);
+        model.addAttribute("currentMenu", resolveMenuForReturnTo(resolvedReturnTo));
+        model.addAttribute("parentLabel", messageSource.getMessage(resolveParentLabelKey(resolvedReturnTo), null, effectiveLocale));
         model.addAttribute("isGlobalSite", isGlobalSiteId(video.getSiteId()));
         return "video-training/details";
     }
@@ -1457,6 +1471,7 @@ public class VideoTrainingController {
 
     @GetMapping("/analytics")
     public String analytics(@RequestParam(name = "categoryId", required = false) String categoryId,
+            @RequestParam(name = "returnTo", required = false) String returnTo,
             RedirectAttributes redirectAttributes, Locale locale, Model model) {
         String siteId = currentSiteId();
         String userId = currentUserId();
@@ -1492,12 +1507,15 @@ public class VideoTrainingController {
         model.addAttribute("categoryTree", analyticsCategoryTree);
         model.addAttribute("analyticsCategoryRows", flattenCategoryRows(analyticsCategoryTree));
         populateVideoPresentationModel(model, videosForAnalytics, siteId, userId, effectiveLocale, isUserSite);
+        populateParentNavigation(model, returnTo, locale);
+        model.addAttribute("currentMenu", "analytics");
         model.addAttribute("isGlobalSite", isGlobalSiteId(siteId));
         return "video-training/analytics";
     }
 
     @GetMapping("/upload-jobs")
-    public String uploadJobs(RedirectAttributes redirectAttributes, Locale locale, Model model) {
+    public String uploadJobs(@RequestParam(name = "returnTo", required = false) String returnTo,
+            RedirectAttributes redirectAttributes, Locale locale, Model model) {
         String siteId = currentSiteId();
         String userId = currentUserId();
 
@@ -1508,15 +1526,15 @@ public class VideoTrainingController {
 
         populateNavigationFlags(model, siteId, userId);
         model.addAttribute("jobs", buildUploadJobViews(siteId, userId, locale));
+        populateParentNavigation(model, returnTo, locale);
+        model.addAttribute("currentMenu", "upload-jobs");
         model.addAttribute("isGlobalSite", isGlobalSiteId(siteId));
         return "video-training/upload-jobs";
     }
 
     @GetMapping("/categories")
-    public String categories(@RequestParam(name = "q", required = false) String query,
-            @RequestParam(name = "page", required = false, defaultValue = "1") int page,
-            @RequestParam(name = "size", required = false, defaultValue = "15") int size,
-            @RequestParam(name = "editId", required = false) String editId,
+    public String categories(@RequestParam(name = "editId", required = false) String editId,
+            @RequestParam(name = "returnTo", required = false) String returnTo,
             RedirectAttributes redirectAttributes,
             Locale locale,
             Model model) {
@@ -1527,11 +1545,10 @@ public class VideoTrainingController {
             return "redirect:/videos";
         }
 
-        String normalizedQuery = StringUtils.trimToEmpty(query);
-        long totalCount = videoTrainingService.countTopLevelCategoriesForSite(siteId, userId, normalizedQuery);
+        long totalCount = videoTrainingService.countTopLevelCategoriesForSite(siteId, userId, "");
         int safeSize = Math.max(1, (int) Math.min(totalCount > 0 ? totalCount : 1L, Integer.MAX_VALUE));
         int safePage = 1;
-        List<VideoTrainingCategory> categoryTree = videoTrainingService.getCategoryTree(siteId, normalizedQuery, safePage, safeSize);
+        List<VideoTrainingCategory> categoryTree = videoTrainingService.getCategoryTree(siteId, "", safePage, safeSize);
         List<CategoryRowView> categoryRows = flattenCategoryRows(categoryTree);
         VideoTrainingCategory editingCategory = StringUtils.isBlank(editId)
                 ? null
@@ -1542,11 +1559,11 @@ public class VideoTrainingController {
         model.addAttribute("categoryTree", categoryTree);
         model.addAttribute("editingCategory", editingCategory);
         model.addAttribute("parentCategories", buildParentCategoryOptions(categoryTree, editingCategory));
-        model.addAttribute("q", normalizedQuery);
         model.addAttribute("size", safeSize);
         model.addAttribute("page", safePage);
         populatePagerModel(model, safePage, safeSize, totalCount);
         model.addAttribute("currentPath", "/categories");
+        populateParentNavigation(model, returnTo, locale);
         model.addAttribute("currentMenu", "categories");
         model.addAttribute("title", messageSource.getMessage("video.training.categories.title", null, locale));
         model.addAttribute("isGlobalSite", isGlobalSiteId(siteId));
@@ -2065,6 +2082,8 @@ public class VideoTrainingController {
         model.addAttribute("siteRef", siteService.siteReference(siteId));
         model.addAttribute("currentPath", listPath);
         model.addAttribute("listPath", listPath);
+        model.addAttribute("returnToPath", buildListReturnTo(listPath, effectiveViewMode, normalizedQuery,
+                null, safeSize, safePage, normalizedSortBy, normalizedSortDir, null));
         model.addAttribute("currentMenu", menuCurrent);
         model.addAttribute("showManageColumns", true);
         model.addAttribute("showManageButtons", false);
@@ -2158,6 +2177,61 @@ public class VideoTrainingController {
 
     private String enumName(Enum<?> value) {
         return value != null ? value.name() : null;
+    }
+
+    private String buildListReturnTo(String path, String viewMode, String query, String categoryId,
+            int size, int page, String sortBy, String sortDir, String accessMode) {
+        UriComponentsBuilder builder = UriComponentsBuilder.fromPath(path)
+                .queryParam("viewMode", viewMode)
+                .queryParam("size", size)
+                .queryParam("page", page)
+                .queryParam("sortBy", sortBy)
+                .queryParam("sortDir", sortDir);
+        if (StringUtils.isNotBlank(query)) {
+            builder.queryParam("q", query);
+        }
+        if (StringUtils.isNotBlank(categoryId)) {
+            builder.queryParam("categoryId", categoryId);
+        }
+        if (StringUtils.isNotBlank(accessMode)) {
+            builder.queryParam("accessMode", accessMode);
+        }
+        return builder.encode(StandardCharsets.UTF_8).build().toUriString();
+    }
+
+    private String resolveMenuForReturnTo(String returnTo) {
+        if (StringUtils.startsWith(returnTo, "/favorites")) {
+            return "favorites";
+        }
+        if (StringUtils.startsWith(returnTo, "/watch-later")) {
+            return "watch-later";
+        }
+        return "library";
+    }
+
+    private void populateParentNavigation(Model model, String returnTo, Locale locale) {
+        String resolved = resolveReturnPath(returnTo, "/videos");
+        model.addAttribute("parentHref", resolved);
+        model.addAttribute("parentLabel", messageSource.getMessage(resolveParentLabelKey(resolved), null, resolveLocale(locale)));
+    }
+
+    private String resolveParentLabelKey(String returnTo) {
+        if (StringUtils.startsWith(returnTo, "/favorites")) {
+            return "video.training.backToFavorites";
+        }
+        if (StringUtils.startsWith(returnTo, "/watch-later")) {
+            return "video.training.backToWatchLater";
+        }
+        if (StringUtils.startsWith(returnTo, "/analytics")) {
+            return "video.training.backToAnalytics";
+        }
+        if (StringUtils.startsWith(returnTo, "/upload-jobs")) {
+            return "video.training.backToUploadJobs";
+        }
+        if (StringUtils.startsWith(returnTo, "/categories")) {
+            return "video.training.backToCategories";
+        }
+        return "video.training.backToLibrary";
     }
 
     private String resolveReturnPath(String returnTo, String fallback) {

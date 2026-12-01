@@ -2,58 +2,72 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <body>
 <div th:fragment="preferredVideosPage">
-    <div class="portletBody sakai-video-training vt-page-shell">
-        <div th:replace="~{fragments/common :: menu(${currentMenu}, ${canManage}, ${canAnalytics}, ${canView})}"></div>
+    <div class="portletBody sakai-tool-body sakai-video-training">
+        <header class="sakai-tool-header">
+            <h1 class="sakai-tool-header__title" th:text="${title}">Videos</h1>
+        </header>
+
+        <div th:replace="~{fragments/common :: toolNav(${currentMenu}, ${canView})}"></div>
         <div th:replace="~{fragments/common :: messages(${success}, ${error})}"></div>
 
-        <div class="vt-page-header">
-            <h1 class="h3" th:text="${title}">Videos</h1>
-        </div>
+        <div class="sakai-table-toolbar sakai-no-print">
+            <form class="sakai-table-toolbar__filters" method="get" th:action="@{${listPath}}">
+                <div class="sakai-table-searchFilter">
+                    <label class="sakai-form-label" for="q" th:text="#{video.training.search.label}">Search</label>
+                    <div class="sakai-table-searchFilter-inputWrapper">
+                        <input class="sakai-form-control" id="q" name="q" type="search" th:value="${q}" th:placeholder="#{video.training.search.placeholder}">
+                    </div>
+                    <button class="sakai-btn sakai-btn-secondary" type="submit" th:text="#{video.training.search.submit}">Search</button>
+                    <a class="sakai-btn sakai-btn-ghost" th:if="${!#strings.isEmpty(q)}" th:href="@{${listPath}(viewMode=${viewMode},size=${size},sortBy=${sortBy},sortDir=${sortDir})}" th:text="#{video.training.search.clear}">Clear</a>
+                </div>
+                <input type="hidden" name="viewMode" th:value="${viewMode}">
+                <input type="hidden" name="size" th:value="${size}">
+                <input type="hidden" name="sortBy" th:value="${sortBy}">
+                <input type="hidden" name="sortDir" th:value="${sortDir}">
+            </form>
 
-        <form class="vt-search-view-toolbar" method="get" th:action="@{${listPath}}">
-            <div class="vt-search-field">
-                <label class="form-label" for="q" th:text="#{video.training.search.label}">Search</label>
-                <input class="form-control" id="q" name="q" type="search" th:value="${q}" th:placeholder="#{video.training.search.placeholder}">
-            </div>
-            <div class="vt-search-actions">
-                <button class="btn btn-outline-primary" type="submit" th:text="#{video.training.search.submit}">Search</button>
-                <a class="btn btn-outline-secondary" th:if="${!#strings.isEmpty(q)}" th:href="@{${listPath}(viewMode=${viewMode},size=${size},sortBy=${sortBy},sortDir=${sortDir})}" th:text="#{video.training.search.clear}">Clear</a>
-            </div>
-            <input type="hidden" name="viewMode" th:value="${viewMode}">
-            <input type="hidden" name="size" th:value="${size}">
-            <input type="hidden" name="sortBy" th:value="${sortBy}">
-            <input type="hidden" name="sortDir" th:value="${sortDir}">
-        </form>
-
-        <div class="vt-toolbar-secondary" th:if="${!#lists.isEmpty(videos)}">
-            <div class="vt-toolbar-secondary-content">
-                <div class="vt-view-switch" th:if="${!#lists.isEmpty(videos)}">
-                    <form method="get" class="vt-view-toggle-form" th:action="@{${listPath}}">
+            <div class="sakai-table-toolbar__scope vt-list-controls" th:if="${!#lists.isEmpty(videos)}">
+                <div class="vt-view-mode">
+                    <span class="sakai-form-label" id="vt-view-mode-label" th:text="#{video.training.view.label}">View</span>
+                    <form method="get" class="vt-view-toggle-form" th:action="@{${listPath}}" th:attr="aria-labelledby=vt-view-mode-label">
                         <input type="hidden" name="q" th:value="${q}">
                         <input type="hidden" name="size" th:value="${size}">
                         <input type="hidden" name="sortBy" th:value="${sortBy}">
                         <input type="hidden" name="sortDir" th:value="${sortDir}">
-                        <button type="submit" name="viewMode" value="cards" class="btn vt-icon-toggle" th:classappend="${isCardsView} ? 'btn-primary' : 'btn-outline-secondary'" th:title="#{video.training.view.mode.cards}" aria-label="Cards view">
-                            <span class="bi bi-grid"></span>
+                        <button type="submit" name="viewMode" value="cards"
+                                class="sakai-btn sakai-btn-icon"
+                                th:attr="aria-pressed=${isCardsView}"
+                                th:title="#{video.training.view.mode.cards}">
+                            <span class="si si-grid" aria-hidden="true"></span>
+                            <span class="visually-hidden" th:text="#{video.training.view.mode.cards}">Cards view</span>
                         </button>
-                        <button type="submit" name="viewMode" value="table" class="btn vt-icon-toggle" th:classappend="${isTableView} ? 'btn-primary' : 'btn-outline-secondary'" th:title="#{video.training.view.mode.table}" aria-label="Table view">
-                            <span class="bi bi-view-list"></span>
+                        <button type="submit" name="viewMode" value="table"
+                                class="sakai-btn sakai-btn-icon"
+                                th:attr="aria-pressed=${isTableView}"
+                                th:title="#{video.training.view.mode.table}">
+                            <span class="si si-view-list" aria-hidden="true"></span>
+                            <span class="visually-hidden" th:text="#{video.training.view.mode.table}">Table view</span>
                         </button>
                     </form>
                 </div>
             </div>
         </div>
 
-        <div th:replace="~{fragments/video-library :: videoCards}"></div>
-        <div th:replace="~{fragments/video-library :: videoTable}"></div>
+        <section class="vt-list-content">
+            <div th:replace="~{fragments/video-library :: videoCards}"></div>
+            <div th:replace="~{fragments/video-library :: videoTable}"></div>
 
-        <div class="sak-banner-info" role="status" th:if="${#lists.isEmpty(videos)}" th:text="${emptyMessage}">No videos yet.</div>
-
-        <div class="vt-pagination" id="vt-pagination">
-            <div class="vt-pagination-inner">
-                <div th:insert="~{fragments/pager-controls :: pagerControls}"></div>
+            <div class="sakai-empty-state" th:if="${#lists.isEmpty(videos)}">
+                <p class="sakai-empty-state__text" th:text="${emptyMessage}">No videos yet.</p>
+                <a class="sakai-btn sakai-btn-secondary" th:href="@{/videos}" th:text="#{video.training.browseLibrary}">Browse library</a>
             </div>
-        </div>
+
+            <div class="vt-pagination sakai-no-print" id="vt-pagination">
+                <div class="vt-pagination-inner">
+                    <div th:insert="~{fragments/pager-controls :: pagerControls}"></div>
+                </div>
+            </div>
+        </section>
     </div>
 </div>
 </body>

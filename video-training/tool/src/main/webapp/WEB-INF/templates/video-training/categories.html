@@ -1,179 +1,207 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/common :: head(${title})}"></head>
-<body class="Mrphs-toolBody sakai-video-training">
-<div class="Mrphs-sakai-video-training portletBody sakai-video-training vt-page-shell">
-    <div th:replace="~{fragments/common :: menu('categories', ${canManage}, ${canAnalytics}, ${canView})}"></div>
+<body class="sakai-video-training">
+<div class="portletBody sakai-tool-body sakai-video-training">
+    <header class="sakai-tool-header">
+        <a class="sakai-back-link sakai-no-print" th:href="@{${parentHref}}">
+            <span class="si si-arrow-left" aria-hidden="true"></span>
+            <span th:text="${parentLabel}">Back to Library</span>
+        </a>
+        <h1 class="sakai-tool-header__title" th:text="#{video.training.categories.title}">Categories</h1>
+    </header>
+
+    <p class="vt-page-subtitle" th:text="#{video.training.categories.subtitle}">Manage the two-level category tree used by the video library.</p>
     <div th:replace="~{fragments/common :: messages(${success}, ${error})}"></div>
 
-    <div class="vt-page-header">
-        <h1 class="h3" th:text="#{video.training.categories.title}">Categories</h1>
-        <p class="vt-page-subtitle" th:text="#{video.training.categories.subtitle}">Manage the two-level category tree used by the video library.</p>
-    </div>
+    <p class="vt-page-subtitle" th:text="#{video.training.categories.count(${allMsgNumber})}">0 categories</p>
 
-    <form class="vt-search-view-toolbar" method="get">
-        <div class="vt-search-field">
-            <label class="form-label" for="q" th:text="#{video.training.categories.search.label}">Search categories</label>
-            <input class="form-control" id="q" name="q" type="search" th:value="${q}" th:placeholder="#{video.training.categories.search.placeholder}">
-        </div>
-        <div class="vt-search-actions">
-            <button class="btn" type="submit" th:text="#{video.training.search.submit}">Search</button>
-            <a class="btn" th:if="${!#strings.isEmpty(q)}" th:href="@{/categories(page=${page},size=${size})}" th:text="#{video.training.search.clear}">Clear</a>
-        </div>
-        <input type="hidden" name="size" th:value="${size}">
-    </form>
+    <div class="sakai-form-section vt-category-create" th:if="${canManageCategories}">
+        <h2 class="sakai-form-section__title" th:text="#{video.training.categories.add}">Add category</h2>
+        <form method="post" th:action="@{/categories}" class="vt-category-form">
+            <input type="hidden" name="page" th:value="${page}">
+            <input type="hidden" name="size" th:value="${size}">
 
-    <div class="vt-toolbar-secondary">
-        <div class="vt-toolbar-secondary-content">
-            <span class="vt-page-subtitle" th:text="#{video.training.categories.count(${allMsgNumber})}">0 categories</span>
-        </div>
-    </div>
-
-    <div class="card mb-4 vt-category-create-card" th:if="${canManageCategories}">
-        <div class="card-body">
-            <h2 class="h5" th:text="#{video.training.categories.add}">Add category</h2>
-            <form method="post" th:action="@{/categories}" class="vt-category-form">
-                <input type="hidden" name="q" th:value="${q}">
-                <input type="hidden" name="page" th:value="${page}">
-                <input type="hidden" name="size" th:value="${size}">
-
-                <div class="vt-form-grid">
-                    <div class="vt-form-section">
-                        <label class="form-label" for="categoryName" th:text="#{video.training.form.title}">Name</label>
-                        <input class="form-control" id="categoryName" name="name" type="text" required>
-                    </div>
-                    <div class="vt-form-section">
-                        <label class="form-label" for="parentCategoryId" th:text="#{video.training.categories.parent}">Parent category</label>
-                        <select class="form-select" id="parentCategoryId" name="parentCategoryId">
-                            <option value="" th:text="#{video.training.categories.parent.root}">Top level</option>
-                            <option th:each="parent : ${categoryTree}"
-                                    th:value="${parent.id}"
-                                    th:text="${parent.name}">Parent</option>
-                        </select>
-                    </div>
+            <div class="sakai-form-grid">
+                <div class="sakai-form-field">
+                    <label class="sakai-form-label required" for="categoryName" th:text="#{video.training.form.title}">Name</label>
+                    <input class="sakai-form-control" id="categoryName" name="name" type="text" required>
                 </div>
-
-                <div class="vt-form-actions">
-                    <button class="btn btn-primary" type="submit" th:text="#{video.training.form.submit}">Save</button>
+                <div class="sakai-form-field">
+                    <label class="sakai-form-label" for="parentCategoryId" th:text="#{video.training.categories.parent}">Parent category</label>
+                    <select class="sakai-form-control" id="parentCategoryId" name="parentCategoryId">
+                        <option value="" th:text="#{video.training.categories.parent.root}">Top level</option>
+                        <option th:each="parent : ${categoryTree}"
+                                th:value="${parent.id}"
+                                th:text="${parent.name}">Parent</option>
+                    </select>
                 </div>
-            </form>
-        </div>
+            </div>
+
+            <div class="sakai-actions">
+                <button class="sakai-btn sakai-btn-primary" type="submit" th:text="#{video.training.form.submit}">Save</button>
+            </div>
+        </form>
     </div>
 
     <div class="vt-category-sort-tree" id="vt-category-root-body" th:attr="data-reorder-url=@{/categories/reorder}">
-        <div class="text-muted" th:if="${#lists.isEmpty(categoryTree)}" th:text="#{video.training.categories.empty}">No categories are available yet.</div>
+        <div class="sakai-empty-state" th:if="${#lists.isEmpty(categoryTree)}">
+            <p class="sakai-empty-state__text" th:text="#{video.training.categories.empty}">No categories are available yet.</p>
+        </div>
 
-        <div class="vt-category-node" th:each="root : ${categoryTree}" th:attr="data-category-id=${root.id},data-has-children=${!#lists.isEmpty(root.children)}">
-            <div class="vt-category-row">
-                <button class="btn btn-sm btn-link vt-category-drag-handle" type="button" th:aria-label="#{video.training.categories.drag}">
-                    <span class="bi bi-grip-vertical" aria-hidden="true"></span>
-                </button>
-                <div class="vt-category-row-main">
-                    <div class="d-flex align-items-center gap-2 flex-wrap">
-                        <strong class="vt-category-name" th:text="${root.name}">Category</strong>
-                        <span class="badge text-bg-secondary" th:if="${root.videoCount != null}" th:text="${root.videoCount}">0</span>
-                    </div>
-                    <div class="text-muted small">
-                        <span th:text="${root.modifiedBy}">modifiedBy</span>
-                        <span  th:text="${#dates.format(root.modifiedOn)}">modifiedOn</span>
-                    </div>
-                </div>
-                <div class="vt-category-actions btn-group-sm">
-                    <button type="button"
-                            class="btn btn-sm btn-outline-secondary vt-btn-move-up"
-                            th:attr="aria-label=#{video.training.categories.reorder.up}">
-                        <span class="bi bi-chevron-up" aria-hidden="true"></span>
-                    </button>
-                    <button type="button"
-                            class="btn btn-sm btn-outline-secondary vt-btn-move-down me-1"
-                            th:attr="aria-label=#{video.training.categories.reorder.down}">
-                        <span class="bi bi-chevron-down" aria-hidden="true"></span>
-                    </button>
-                    <button type="button"
-                        class="btn btn-sm btn-outline-secondary vt-category-edit-trigger"
-                        data-bs-toggle="modal"
-                        data-bs-target="#vtCategoryModal"
-                        th:attr="data-category-id=${root.id},data-category-name=${root.name},data-category-parent-id=${root.parentCategoryId},aria-label=#{video.training.categories.edit.aria}">
-                        <span class="bi bi-pencil" aria-hidden="true"></span>
-                    </button>
-                    <a class="btn btn-sm btn-outline-danger ms-1" th:href="@{/categories/{id}/delete(id=${root.id},q=${q},page=${page},size=${size})}" th:attr="aria-label=#{video.training.categories.delete.aria}">
-                        <span class="bi bi-trash" aria-hidden="true"></span>
-                    </a>
-                </div>
-            </div>
-            <div class="vt-category-children">
-                <div class="vt-category-node" th:each="child : ${root.children}" th:attr="data-category-id=${child.id},data-has-children=${!#lists.isEmpty(child.children)}">
-                    <div class="vt-category-row">
-                        <button class="btn btn-sm btn-link vt-category-drag-handle" type="button" th:aria-label="#{video.training.categories.drag}">
-                            <span class="bi bi-grip-vertical" aria-hidden="true"></span>
-                        </button>
-                        <div class="vt-category-row-main">
-                            <div class="d-flex align-items-center gap-2 flex-wrap">
-                                <span class="fw-semibold" th:text="${child.name}">Child</span>
-                                <span class="badge text-bg-secondary" th:if="${child.videoCount != null}" th:text="${child.videoCount}">0</span>
-                            </div>
-                            <div class="text-muted small">
-                                <span th:text="${child.modifiedBy}">modifiedBy</span>
-                                <span  th:text="${#dates.format(child.modifiedOn)}">modifiedOn</span>
-                            </div>
-                        </div>
-                        <div class="vt-category-actions btn-group-sm">
-                            <button type="button"
-                                    class="btn btn-sm btn-outline-secondary vt-btn-move-up"
+        <sakai-reorderer id="vt-category-root-reorderer" apply-dom th:if="${!#lists.isEmpty(categoryTree)}">
+            <ul class="sakai-reorder-list" role="list">
+                <li class="sakai-reorder-row vt-category-node"
+                    th:each="root, rootStat : ${categoryTree}"
+                    th:attr="data-reorderable-id=${root.id},data-category-id=${root.id}">
+                    <div class="sakai-reorder-row-main">
+                        <div class="sakai-reorder-move-controls">
+                            <span class="sakai-btn-icon sakai-reorder-drag-handle drag-handle sakai-no-print"
+                                  tabindex="0" role="button"
+                                  th:title="#{video.training.categories.drag}"
+                                  th:attr="aria-label=#{video.training.categories.drag}">
+                                <span class="si si-drag-handle" aria-hidden="true"></span>
+                            </span>
+                            <button type="button" class="sakai-btn-icon vt-btn-move-up" data-action="move-up"
+                                    th:disabled="${rootStat.first}"
+                                    th:title="#{video.training.categories.reorder.up}"
                                     th:attr="aria-label=#{video.training.categories.reorder.up}">
-                                <span class="bi bi-chevron-up" aria-hidden="true"></span>
+                                <span class="si si-chevron-up" aria-hidden="true"></span>
                             </button>
-                            <button type="button"
-                                    class="btn btn-sm btn-outline-secondary vt-btn-move-down me-1"
+                            <button type="button" class="sakai-btn-icon vt-btn-move-down" data-action="move-down"
+                                    th:disabled="${rootStat.last}"
+                                    th:title="#{video.training.categories.reorder.down}"
                                     th:attr="aria-label=#{video.training.categories.reorder.down}">
-                                <span class="bi bi-chevron-down" aria-hidden="true"></span>
+                                <span class="si si-chevron-down" aria-hidden="true"></span>
                             </button>
-                            <button type="button"
-                                class="btn btn-sm btn-outline-secondary vt-category-edit-trigger"
-                                data-bs-toggle="modal"
-                                data-bs-target="#vtCategoryModal"
-                                th:attr="data-category-id=${child.id},data-category-name=${child.name},data-category-parent-id=${child.parentCategoryId},aria-label=#{video.training.categories.edit.aria}">
-                                <span class="bi bi-pencil" aria-hidden="true"></span>
-                            </button>
-                            <a class="btn btn-sm btn-outline-danger ms-1" th:href="@{/categories/{id}/delete(id=${child.id},q=${q},page=${page},size=${size})}" th:attr="aria-label=#{video.training.categories.delete.aria}">
-                                <span class="bi bi-trash" aria-hidden="true"></span>
-                            </a>
+                        </div>
+                        <div class="sakai-reorder-row-content">
+                            <div class="sakai-reorder-title-block">
+                                <div class="sakai-reorder-display">
+                                    <strong class="sakai-reorder-title" th:text="${root.name}">Category</strong>
+                                    <span class="sakai-badge" th:if="${root.videoCount != null}" th:text="${root.videoCount}">0</span>
+                                </div>
+                                <div class="sakai-reorder-meta">
+                                    <span th:text="${root.modifiedBy}">modifiedBy</span>
+                                    <span th:text="${#dates.format(root.modifiedOn)}">modifiedOn</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="sakai-reorder-row-actions">
+                            <details class="sakai-overflow-menu sakai-no-print">
+                                <summary class="sakai-overflow-menu__toggle" th:attr="aria-label=${#messages.msg('video.training.actionsFor', root.name)}">
+                                    <span class="si si-three-dots" aria-hidden="true"></span>
+                                </summary>
+                                <div class="sakai-overflow-menu__panel">
+                                    <button type="button"
+                                            class="vt-category-edit-trigger"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#vtCategoryModal"
+                                            th:attr="data-category-id=${root.id},data-category-name=${root.name},data-category-parent-id=${root.parentCategoryId}">
+                                        <span class="si si-edit" aria-hidden="true"></span>
+                                        <span th:text="#{video.training.categories.edit.aria}">Edit category</span>
+                                    </button>
+                                    <div class="sakai-overflow-menu__separator" aria-hidden="true"></div>
+                                    <a class="vt-menu-danger" th:href="@{/categories/{id}/delete(id=${root.id},page=${page},size=${size})}">
+                                        <span class="si si-trash" aria-hidden="true"></span>
+                                        <span th:text="#{video.training.categories.delete.aria}">Delete category</span>
+                                    </a>
+                                </div>
+                            </details>
                         </div>
                     </div>
-                    <div class="vt-category-children"></div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="vt-pagination" id="vt-pagination">
-        <div class="vt-pagination-inner">
-            <div th:insert="~{fragments/pager-controls :: pagerControls}"></div>
-        </div>
+                    <div class="sakai-reorder-nested" th:if="${!#lists.isEmpty(root.children)}">
+                        <sakai-reorderer th:attr="id=${'vt-category-child-reorderer-' + root.id}" apply-dom>
+                            <ul class="sakai-reorder-list" role="list">
+                                <li class="sakai-reorder-row vt-category-node"
+                                    th:each="child, childStat : ${root.children}"
+                                    th:attr="data-reorderable-id=${child.id},data-category-id=${child.id}">
+                                    <div class="sakai-reorder-row-main">
+                                        <div class="sakai-reorder-move-controls">
+                                            <span class="sakai-btn-icon sakai-reorder-drag-handle drag-handle sakai-no-print"
+                                                  tabindex="0" role="button"
+                                                  th:title="#{video.training.categories.drag}"
+                                                  th:attr="aria-label=#{video.training.categories.drag}">
+                                                <span class="si si-drag-handle" aria-hidden="true"></span>
+                                            </span>
+                                            <button type="button" class="sakai-btn-icon vt-btn-move-up" data-action="move-up"
+                                                    th:disabled="${childStat.first}"
+                                                    th:title="#{video.training.categories.reorder.up}"
+                                                    th:attr="aria-label=#{video.training.categories.reorder.up}">
+                                                <span class="si si-chevron-up" aria-hidden="true"></span>
+                                            </button>
+                                            <button type="button" class="sakai-btn-icon vt-btn-move-down" data-action="move-down"
+                                                    th:disabled="${childStat.last}"
+                                                    th:title="#{video.training.categories.reorder.down}"
+                                                    th:attr="aria-label=#{video.training.categories.reorder.down}">
+                                                <span class="si si-chevron-down" aria-hidden="true"></span>
+                                            </button>
+                                        </div>
+                                        <div class="sakai-reorder-row-content">
+                                            <div class="sakai-reorder-title-block">
+                                                <div class="sakai-reorder-display">
+                                                    <span class="sakai-reorder-title" th:text="${child.name}">Subcategory</span>
+                                                    <span class="sakai-badge" th:if="${child.videoCount != null}" th:text="${child.videoCount}">0</span>
+                                                </div>
+                                                <div class="sakai-reorder-meta">
+                                                    <span th:text="${child.modifiedBy}">modifiedBy</span>
+                                                    <span th:text="${#dates.format(child.modifiedOn)}">modifiedOn</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="sakai-reorder-row-actions">
+                                            <details class="sakai-overflow-menu sakai-no-print">
+                                                <summary class="sakai-overflow-menu__toggle" th:attr="aria-label=${#messages.msg('video.training.actionsFor', child.name)}">
+                                                    <span class="si si-three-dots" aria-hidden="true"></span>
+                                                </summary>
+                                                <div class="sakai-overflow-menu__panel">
+                                                    <button type="button"
+                                                            class="vt-category-edit-trigger"
+                                                            data-bs-toggle="modal"
+                                                            data-bs-target="#vtCategoryModal"
+                                                            th:attr="data-category-id=${child.id},data-category-name=${child.name},data-category-parent-id=${child.parentCategoryId}">
+                                                        <span class="si si-edit" aria-hidden="true"></span>
+                                                        <span th:text="#{video.training.categories.edit.aria}">Edit category</span>
+                                                    </button>
+                                                    <div class="sakai-overflow-menu__separator" aria-hidden="true"></div>
+                                                    <a class="vt-menu-danger" th:href="@{/categories/{id}/delete(id=${child.id},page=${page},size=${size})}">
+                                                        <span class="si si-trash" aria-hidden="true"></span>
+                                                        <span th:text="#{video.training.categories.delete.aria}">Delete category</span>
+                                                    </a>
+                                                </div>
+                                            </details>
+                                        </div>
+                                    </div>
+                                </li>
+                            </ul>
+                        </sakai-reorderer>
+                    </div>
+                </li>
+            </ul>
+        </sakai-reorderer>
     </div>
 
     <div class="modal fade" id="vtCategoryModal" tabindex="-1" aria-labelledby="vtCategoryModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-lg modal-dialog-centered">
-            <div class="modal-content">
+            <div class="modal-content sakai-modal sakai-modal--dialog">
                 <form method="post" th:action="@{/categories}" id="vt-category-modal-form">
-                    <div class="modal-header">
-                        <h2 class="modal-title h5" id="vtCategoryModalLabel" th:text="#{video.training.categories.edit}">Edit category</h2>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" th:aria-label="#{video.training.categories.close}"></button>
+                    <div class="modal-header sakai-modal__header">
+                        <h2 class="modal-title h5 sakai-modal__title" id="vtCategoryModalLabel" th:text="#{video.training.categories.edit}">Edit category</h2>
+                        <button type="button" class="btn-close sakai-modal__close" data-bs-dismiss="modal" th:aria-label="#{video.training.categories.close}"></button>
                     </div>
-                    <div class="modal-body">
+                    <div class="modal-body sakai-modal__body">
                         <input type="hidden" name="id" id="vt-category-modal-id">
-                        <input type="hidden" name="q" th:value="${q}">
-                        <input type="hidden" name="page" th:value="${page}">
+                                    <input type="hidden" name="page" th:value="${page}">
                         <input type="hidden" name="size" th:value="${size}">
 
-                        <div class="vt-form-grid">
-                            <div class="vt-form-section">
-                                <label class="form-label" for="vt-category-modal-name" th:text="#{video.training.form.title}">Name</label>
-                                <input class="form-control" id="vt-category-modal-name" name="name" type="text" required>
+                        <div class="sakai-form-grid">
+                            <div class="sakai-form-field">
+                                <label class="sakai-form-label required" for="vt-category-modal-name" th:text="#{video.training.form.title}">Name</label>
+                                <input class="sakai-form-control" id="vt-category-modal-name" name="name" type="text" required>
                             </div>
-                            <div class="vt-form-section">
-                                <label class="form-label" for="vt-category-modal-parent" th:text="#{video.training.categories.parent}">Parent category</label>
-                                <select class="form-select" id="vt-category-modal-parent" name="parentCategoryId">
+                            <div class="sakai-form-field">
+                                <label class="sakai-form-label" for="vt-category-modal-parent" th:text="#{video.training.categories.parent}">Parent category</label>
+                                <select class="sakai-form-control" id="vt-category-modal-parent" name="parentCategoryId">
                                     <option value="" th:text="#{video.training.categories.parent.root}">Top level</option>
                                     <option th:each="parent : ${categoryTree}"
                                             th:value="${parent.id}"
@@ -182,9 +210,9 @@
                             </div>
                         </div>
                     </div>
-                    <div class="modal-footer">
-                        <button class="btn btn-outline-secondary" type="button" data-bs-dismiss="modal" th:text="#{video.training.cancel}">Cancel</button>
-                        <button class="btn btn-primary" type="submit" th:text="#{video.training.form.submit}">Save</button>
+                    <div class="modal-footer sakai-actions sakai-modal__footer">
+                        <button class="sakai-btn sakai-btn-primary" type="submit" th:text="#{video.training.form.submit}">Save</button>
+                        <button class="sakai-btn sakai-btn-ghost" type="button" data-bs-dismiss="modal" th:text="#{video.training.cancel}">Cancel</button>
                     </div>
                 </form>
             </div>
@@ -192,7 +220,7 @@
     </div>
 </div>
 <div th:replace="~{fragments/common :: jQuery}"></div>
-<script>includeWebjarLibrary('sortablejs');</script>
+<script type="module" src="/webcomponents/bundles/sakai-reorderer.js"></script>
 <script th:src="@{/js/video-training-categories.js}"></script>
 </body>
 </html>

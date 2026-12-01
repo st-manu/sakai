@@ -24,57 +24,56 @@
     </script>
 </div>
 
-<div th:fragment="menu(current, canManage, canAnalytics, canView)" th:unless="${param.embedded != null and param.embedded[0] == 'true'}">
-    <div class="dropdown-toggle dropdown-navIntraTool" th:text="#{video.training.menu.tool.options}">Tool Options</div>
-    <ul class="navIntraTool actionToolBar navIntraToolMobile">
-        <li>
-            <span th:class="${current} == 'list' ? 'current'">
-                <span th:if="${current} == 'list'" th:text="#{video.training.menu.library}">Library</span>
-                <a th:unless="${current} == 'list'" th:href="@{/videos}" th:text="#{video.training.menu.library}">Library</a>
-            </span>
-        </li>
-        <li th:if="${canManage && !isGlobalSite}">
-            <span th:class="${current} == 'add' ? 'current'">
-                <span th:if="${current} == 'add'" th:text="#{video.training.menu.add}">Add video</span>
-                <a th:unless="${current} == 'add'" th:href="@{/videos/new}" th:text="#{video.training.menu.add}">Add video</a>
-            </span>
-        </li>
-        <li th:if="${canManage}">
-            <span th:class="${current} == 'upload-jobs' ? 'current'">
-                <span th:if="${current} == 'upload-jobs'" th:text="#{video.training.menu.uploadJobs}">Upload jobs</span>
-                <a th:unless="${current} == 'upload-jobs'" th:href="@{/upload-jobs}" th:text="#{video.training.menu.uploadJobs}">Upload jobs</a>
-            </span>
-        </li>
-        <li th:if="${canManageCategories}">
-            <span th:class="${current} == 'categories' ? 'current'">
-                <span th:if="${current} == 'categories'" th:text="#{video.training.menu.categories}">Categories</span>
-                <a th:unless="${current} == 'categories'" th:href="@{/categories}" th:text="#{video.training.menu.categories}">Categories</a>
-            </span>
-        </li>
-        <li th:if="${canAnalytics}">
-            <span th:class="${current} == 'analytics' ? 'current'">
-                <span th:if="${current} == 'analytics'" th:text="#{video.training.menu.analytics}">Analytics</span>
-                <a th:unless="${current} == 'analytics'" th:href="@{/analytics}" th:text="#{video.training.menu.analytics}">Analytics</a>
-            </span>
-        </li>
-        <li th:if="${canView}">
-            <span th:class="${current} == 'favorites' ? 'current'">
-                <span th:if="${current} == 'favorites'" th:text="#{video.training.favorites}">Favorites</span>
-                <a th:unless="${current} == 'favorites'" th:href="@{/favorites}" th:text="#{video.training.favorites}">Favorites</a>
-            </span>
-        </li>
-        <li th:if="${canView}">
-            <span th:class="${current} == 'watch-later' ? 'current'">
-                <span th:if="${current} == 'watch-later'" th:text="#{video.training.watchLater}">Watch later</span>
-                <a th:unless="${current} == 'watch-later'" th:href="@{/watch-later}" th:text="#{video.training.watchLater}">Watch later</a>
-            </span>
-        </li>
-    </ul>
+<div th:fragment="toolNav(current, canView)"
+     class="vt-tool-navs sakai-no-print"
+     th:unless="${param.embedded != null and param.embedded[0] == 'true'}">
+    <nav class="sakai-tool-nav" th:attr="aria-label=#{video.training.menu.views}">
+        <a class="sakai-tool-nav__btn"
+           th:classappend="${current == 'library' ? 'is-active' : ''}"
+           th:attr="aria-current=${current == 'library' ? 'page' : null}"
+           th:href="@{/videos}"
+           th:text="#{video.training.menu.library}">Library</a>
+        <a th:if="${canView}"
+           class="sakai-tool-nav__btn"
+           th:classappend="${current == 'favorites' ? 'is-active' : ''}"
+           th:attr="aria-current=${current == 'favorites' ? 'page' : null}"
+           th:href="@{/favorites}"
+           th:text="#{video.training.favorites}">Favorites</a>
+        <a th:if="${canView}"
+           class="sakai-tool-nav__btn"
+           th:classappend="${current == 'watch-later' ? 'is-active' : ''}"
+           th:attr="aria-current=${current == 'watch-later' ? 'page' : null}"
+           th:href="@{/watch-later}"
+           th:text="#{video.training.watchLater}">Watch later</a>
+    </nav>
 </div>
 
+<details th:fragment="adminMenu(canManage, canAnalytics, canManageCategories, returnTo)"
+         class="sakai-overflow-menu sakai-tool-header__more sakai-tool-header__more--persistent"
+         th:if="${canManage or canAnalytics or canManageCategories}">
+    <summary class="sakai-btn sakai-btn-ghost sakai-overflow-menu__toggle"
+             th:attr="aria-label=#{video.training.moreActions}">
+        <span class="si si-three-dots" aria-hidden="true"></span>
+    </summary>
+    <div class="sakai-overflow-menu__panel">
+        <a th:if="${canManage}" th:href="@{/upload-jobs(returnTo=${returnTo})}">
+            <span class="si si-list-check" aria-hidden="true"></span>
+            <span th:text="#{video.training.menu.uploadJobs}">Upload jobs</span>
+        </a>
+        <a th:if="${canManageCategories}" th:href="@{/categories(returnTo=${returnTo})}">
+            <span class="si si-folder" aria-hidden="true"></span>
+            <span th:text="#{video.training.menu.categories}">Categories</span>
+        </a>
+        <a th:if="${canAnalytics}" th:href="@{/analytics(returnTo=${returnTo})}">
+            <span class="si si-graph-up" aria-hidden="true"></span>
+            <span th:text="#{video.training.menu.analytics}">Analytics</span>
+        </a>
+    </div>
+</details>
+
 <div th:fragment="messages(success, error)">
-    <div class="sak-banner-success" role="status" th:if="${success}" th:text="${success}">Saved</div>
-    <div class="sak-banner-error" role="alert" th:if="${error}" th:text="${error}">Error</div>
+    <div class="sakai-banner sakai-banner--success" role="status" th:if="${success}" th:text="${success}">Saved</div>
+    <div class="sakai-banner sakai-banner--error" role="alert" th:if="${error}" th:text="${error}">Error</div>
 </div>
 </body>
 </html>

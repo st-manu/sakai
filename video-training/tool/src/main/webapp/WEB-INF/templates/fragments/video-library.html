@@ -7,98 +7,135 @@
              isWatchLater=${isWatchLaterById != null and #maps.containsKey(isWatchLaterById, video.id) ? isWatchLaterById[video.id] : false}">
     <form class="vt-inline-form" method="post" th:action="@{/videos/{id}/favorite(id=${video.id})}">
         <input type="hidden" name="favorite" th:value="${isFavorite} ? 'false' : 'true'">
-        <input type="hidden" name="returnTo" th:value="${currentPath}">
-        <button class="btn btn-sm btn-transparent vt-icon-btn" type="submit"
+        <input type="hidden" name="returnTo" th:value="${returnToPath}">
+        <button class="sakai-btn sakai-btn-icon vt-icon-btn" type="submit"
             data-bs-toggle="tooltip"
             data-bs-placement="top"
             th:title="${isFavorite} ? #{video.training.favorites.remove} : #{video.training.favorites.add}"
-            th:attr="aria-label=${isFavorite} ? #{video.training.favorites.remove} : #{video.training.favorites.add}"
+            th:attr="aria-label=${isFavorite ? #messages.msg('video.training.favorites.remove') : #messages.msg('video.training.favorites.add')},aria-pressed=${isFavorite}"
             th:attrappend="data-add-text=#{video.training.favorites.add}, data-remove-text=#{video.training.favorites.remove}">
-            <span class="vt-icon-default bi bi-heart" data-role="fav-off-default" th:attr="hidden=${isFavorite} ? 'hidden' : null" aria-hidden="true"></span>
-            <span class="vt-icon-hover bi bi-heart-fill" data-role="fav-off-hover" th:attr="hidden=${isFavorite} ? 'hidden' : null" aria-hidden="true"></span>
-            <span class="vt-icon-default bi bi-heart-fill" data-role="fav-on-default" th:attr="hidden=${isFavorite} ? null : 'hidden'" aria-hidden="true"></span>
-            <span class="vt-icon-hover bi bi-heartbreak-fill" data-role="fav-on-hover" th:attr="hidden=${isFavorite} ? null : 'hidden'" aria-hidden="true"></span>
+            <span class="vt-icon-default si si-heart" data-role="fav-off-default" th:attr="hidden=${isFavorite} ? 'hidden' : null" aria-hidden="true"></span>
+            <span class="vt-icon-hover si si-heart-fill" data-role="fav-off-hover" th:attr="hidden=${isFavorite} ? 'hidden' : null" aria-hidden="true"></span>
+            <span class="vt-icon-default si si-heart-fill" data-role="fav-on-default" th:attr="hidden=${isFavorite} ? null : 'hidden'" aria-hidden="true"></span>
+            <span class="vt-icon-hover si si-heartbreak-fill" data-role="fav-on-hover" th:attr="hidden=${isFavorite} ? null : 'hidden'" aria-hidden="true"></span>
             <span class="visually-hidden" th:text="${isFavorite} ? #{video.training.favorites.remove} : #{video.training.favorites.add}">Favorite</span>
         </button>
     </form>
     <form class="vt-inline-form" method="post" th:action="@{/videos/{id}/watch-later(id=${video.id})}">
         <input type="hidden" name="watchLater" th:value="${isWatchLater} ? 'false' : 'true'">
-        <input type="hidden" name="returnTo" th:value="${currentPath}">
-        <button class="btn btn-sm btn-transparent vt-icon-btn" type="submit"
+        <input type="hidden" name="returnTo" th:value="${returnToPath}">
+        <button class="sakai-btn sakai-btn-icon vt-icon-btn" type="submit"
             data-bs-toggle="tooltip"
             data-bs-placement="top"
             th:title="${isWatchLater} ? #{video.training.watchLater.remove} : #{video.training.watchLater.add}"
-            th:attr="aria-label=${isWatchLater} ? #{video.training.watchLater.remove} : #{video.training.watchLater.add}"
+            th:attr="aria-label=${isWatchLater ? #messages.msg('video.training.watchLater.remove') : #messages.msg('video.training.watchLater.add')},aria-pressed=${isWatchLater}"
             th:attrappend="data-add-text=#{video.training.watchLater.add}, data-remove-text=#{video.training.watchLater.remove}">
-            <span class="vt-icon-default bi bi-collection-play" data-role="wl-off-default" th:attr="hidden=${isWatchLater} ? 'hidden' : null" aria-hidden="true"></span>
-            <span class="vt-icon-hover bi bi-smartwatch" data-role="wl-off-hover" th:attr="hidden=${isWatchLater} ? 'hidden' : null" aria-hidden="true"></span>
-            <span class="vt-icon-default bi bi-collection-play-fill" data-role="wl-on-default" th:attr="hidden=${isWatchLater} ? null : 'hidden'" aria-hidden="true"></span>
-            <span class="vt-icon-hover bi bi-collection-play" data-role="wl-on-hover" th:attr="hidden=${isWatchLater} ? null : 'hidden'" aria-hidden="true"></span>
+            <span class="vt-icon-default si si-collection-play" data-role="wl-off-default" th:attr="hidden=${isWatchLater} ? 'hidden' : null" aria-hidden="true"></span>
+            <span class="vt-icon-hover si si-smartwatch" data-role="wl-off-hover" th:attr="hidden=${isWatchLater} ? 'hidden' : null" aria-hidden="true"></span>
+            <span class="vt-icon-default si si-collection-play-fill" data-role="wl-on-default" th:attr="hidden=${isWatchLater} ? null : 'hidden'" aria-hidden="true"></span>
+            <span class="vt-icon-hover si si-collection-play" data-role="wl-on-hover" th:attr="hidden=${isWatchLater} ? null : 'hidden'" aria-hidden="true"></span>
             <span class="visually-hidden" th:text="${isWatchLater} ? #{video.training.watchLater.remove} : #{video.training.watchLater.add}">Watch later</span>
         </button>
     </form>
 </div>
 
+<th:block th:fragment="actionForms(video)">
+    <div class="vt-row-action-forms" hidden>
+        <form class="vt-inline-form" th:id="${'vt-publish-' + video.id}" method="post" th:action="@{/videos/{id}/publish(id=${video.id})}"></form>
+        <form class="vt-inline-form" th:id="${'vt-submit-approval-' + video.id}" method="post" th:action="@{/videos/{id}/submit-approval(id=${video.id})}"></form>
+        <form class="vt-inline-form" th:id="${'vt-reject-approval-' + video.id}" method="post" th:action="@{/videos/{id}/reject-approval(id=${video.id})}"></form>
+        <form class="vt-inline-form" th:id="${'vt-withdraw-' + video.id}" method="post" th:action="@{/videos/{id}/withdraw(id=${video.id})}"></form>
+        <form class="vt-inline-form" th:id="${'vt-archive-' + video.id}" method="post" th:action="@{/videos/{id}/archive(id=${video.id})}"></form>
+        <form class="vt-inline-form" th:id="${'vt-restore-draft-' + video.id}" method="post" th:action="@{/videos/{id}/restore-draft(id=${video.id})}"></form>
+        <form class="vt-inline-form" th:id="${'vt-delete-' + video.id}" method="post" th:action="@{/videos/{id}/delete(id=${video.id})}"
+              th:attr="data-confirm-message=${#messages.msg('video.training.deleteVideo.confirm', video.title)}"></form>
+    </div>
+</th:block>
+
+<th:block th:fragment="managerMenu(video, returnToPath)"
+    th:with="status=${video.publicationStatus != null ? video.publicationStatus.name() : 'DRAFT'},
+             moderationEnabledSafe=${moderationEnabled != null ? moderationEnabled : false}">
+    <details class="sakai-overflow-menu">
+        <summary class="sakai-overflow-menu__toggle"
+                 th:attr="aria-label=${#messages.msg('video.training.actionsFor', video.title)}">
+            <span class="si si-three-dots" aria-hidden="true"></span>
+        </summary>
+        <div class="sakai-overflow-menu__panel">
+            <a th:href="@{/videos/{id}/edit(id=${video.id}, returnTo=${returnToPath})}">
+                <span class="si si-edit" aria-hidden="true"></span>
+                <span th:text="#{video.training.edit}">Edit</span>
+            </a>
+            <button type="submit"
+                    th:attr="form=${'vt-publish-' + video.id}"
+                    th:if="${status == 'DRAFT' && !moderationEnabledSafe}"
+                    th:text="#{video.training.publish}">Publish</button>
+            <button type="submit"
+                    th:attr="form=${'vt-submit-approval-' + video.id}"
+                    th:if="${(status == 'DRAFT' || status == 'WITHDRAWN') && moderationEnabledSafe}"
+                    th:text="#{video.training.submitApproval}">Submit for approval</button>
+            <button type="submit"
+                    th:attr="form=${'vt-publish-' + video.id}"
+                    th:if="${status == 'PENDING_APPROVAL' && canApprove}"
+                    th:text="#{video.training.approve}">Approve</button>
+            <button type="submit"
+                    th:attr="form=${'vt-publish-' + video.id}"
+                    th:if="${status == 'WITHDRAWN' && !moderationEnabledSafe}"
+                    th:text="#{video.training.publish}">Publish</button>
+            <button type="submit"
+                    th:attr="form=${'vt-reject-approval-' + video.id}"
+                    th:if="${status == 'PENDING_APPROVAL' && canApprove}"
+                    th:text="#{video.training.rejectApproval}">Reject approval</button>
+            <button type="submit"
+                    th:attr="form=${'vt-withdraw-' + video.id}"
+                    th:if="${status == 'PUBLISHED'}"
+                    th:text="#{video.training.withdraw}">Withdraw</button>
+            <button type="submit"
+                    th:attr="form=${'vt-archive-' + video.id}"
+                    th:if="${status == 'PUBLISHED'}"
+                    th:text="#{video.training.archive}">Archive</button>
+            <button type="submit"
+                    th:attr="form=${'vt-restore-draft-' + video.id}"
+                    th:if="${status == 'ARCHIVED'}"
+                    th:text="#{video.training.restoreDraft}">Restore to draft</button>
+            <div class="sakai-overflow-menu__separator" aria-hidden="true"></div>
+            <button type="submit"
+                    class="vt-menu-danger"
+                    th:attr="form=${'vt-delete-' + video.id}"
+                    th:text="#{video.training.delete}">Delete</button>
+        </div>
+    </details>
+</th:block>
+
 <div id="vt-video-grid" class="vt-video-grid" th:fragment="videoCards" th:if="${!#lists.isEmpty(videos) && isCardsView}"
     th:with="showManageColumns=${showManageColumns != null ? showManageColumns : (canManage and (isManageableList != null ? isManageableList : false))},
              showManageButtons=${showManageButtons != null ? showManageButtons : (canManage and (isManageableList != null ? isManageableList : false))}">
-    <article class="vt-video-card" th:each="video : ${videos}">
-        <a class="vt-video-card-link" th:href="@{/videos/{id}(id=${video.id})}">
+    <article class="vt-video-card" th:each="video : ${videos}"
+        th:with="status=${video.publicationStatus != null ? video.publicationStatus.name() : 'DRAFT'},
+                 scopeKey=${video.visibilityScope != null ? #strings.toLowerCase(video.visibilityScope.name()) : 'course'}"
+        th:attr="data-video-id=${video.id}">
+        <a class="vt-video-card-link" th:href="@{/videos/{id}(id=${video.id}, returnTo=${returnToPath})}">
             <div class="vt-video-thumb-wrap">
                 <div class="vt-card-badges" th:if="${showManageColumns}">
-                    <span class="vt-card-badge"
-                        th:if="${video.visibilityScope != null && video.visibilityScope.name() == 'GLOBAL'}"
-                        data-bs-toggle="tooltip"
-                        data-bs-placement="left"
-                        th:title="#{video.training.visibility.global}">
-                        <span class="bi bi-globe" aria-hidden="true"></span>
-                    </span>
-                    <span class="vt-card-badge"
-                        th:if="${video.visibilityScope != null && video.visibilityScope.name() == 'LESSON'}"
-                        data-bs-toggle="tooltip"
-                        data-bs-placement="left"
-                        th:title="#{video.training.visibility.lesson}">
-                        <span class="bi bi-file-text" aria-hidden="true"></span>
-                    </span>
-                    <span class="vt-card-badge"
-                        th:if="${video.visibilityScope == null || video.visibilityScope.name() == 'COURSE'}"
-                        data-bs-toggle="tooltip"
-                        data-bs-placement="left"
-                        th:title="#{video.training.visibility.course}">
-                        <span class="bi bi-journals" aria-hidden="true"></span>
-                    </span>
-                    <span class="vt-card-badge" data-role="status-DRAFT" data-bs-toggle="tooltip" data-bs-placement="left"
-                        th:attr="hidden=${video.publicationStatus != null and video.publicationStatus.name() != 'DRAFT' ? 'hidden' : (video.publicationStatus == null ? null : null)}"
-                        th:title="#{video.training.status.DRAFT}">
-                        <span class="bi bi-pen" aria-hidden="true"></span>
-                    </span>
-                    <span class="vt-card-badge" data-role="status-PENDING_APPROVAL" data-bs-toggle="tooltip" data-bs-placement="left"
-                        th:attr="hidden=${video.publicationStatus == null or video.publicationStatus.name() != 'PENDING_APPROVAL' ? 'hidden' : null}"
-                        th:title="#{video.training.status.PENDING_APPROVAL}">
-                        <span class="bi bi-hourglass-split" aria-hidden="true"></span>
-                    </span>
-                    <span class="vt-card-badge" data-role="status-PUBLISHED" data-bs-toggle="tooltip" data-bs-placement="left"
-                        th:attr="hidden=${video.publicationStatus == null or video.publicationStatus.name() != 'PUBLISHED' ? 'hidden' : null}"
-                        th:title="#{video.training.status.PUBLISHED}">
-                        <span class="bi bi-patch-check" aria-hidden="true"></span>
-                    </span>
-                    <span class="vt-card-badge" data-role="status-WITHDRAWN" data-bs-toggle="tooltip" data-bs-placement="left"
-                        th:attr="hidden=${video.publicationStatus == null or video.publicationStatus.name() != 'WITHDRAWN' ? 'hidden' : null}"
-                        th:title="#{video.training.status.WITHDRAWN}">
-                        <span class="bi bi-eye-slash" aria-hidden="true"></span>
-                    </span>
-                    <span class="vt-card-badge" data-role="status-ARCHIVED" data-bs-toggle="tooltip" data-bs-placement="left"
-                        th:attr="hidden=${video.publicationStatus == null or video.publicationStatus.name() != 'ARCHIVED' ? 'hidden' : null}"
-                        th:title="#{video.training.status.ARCHIVED}">
-                        <span class="bi bi-archive" aria-hidden="true"></span>
-                    </span>
-                    <span class="vt-card-badge"
-                        th:if="${video.sourceDeleted}"
-                        data-bs-toggle="tooltip"
-                        data-bs-placement="left"
-                        th:title="#{video.training.source.deleted.title}">
-                        <span class="bi bi-trash3" aria-hidden="true"></span>
-                    </span>
+                    <span class="sakai-badge"
+                          th:text="${#messages.msg('video.training.visibility.' + scopeKey + '.short')}">Course visibility</span>
+                    <span class="sakai-badge vt-card-status" data-role="status-DRAFT"
+                          th:hidden="${status != 'DRAFT'}"
+                          th:text="${#messages.msg('video.training.status.DRAFT')}">Draft</span>
+                    <span class="sakai-badge vt-card-status" data-role="status-PENDING_APPROVAL"
+                          th:hidden="${status != 'PENDING_APPROVAL'}"
+                          th:text="${#messages.msg('video.training.status.PENDING_APPROVAL')}">Pending Approval</span>
+                    <span class="sakai-badge vt-card-status" data-role="status-PUBLISHED"
+                          th:hidden="${status != 'PUBLISHED'}"
+                          th:text="${#messages.msg('video.training.status.PUBLISHED')}">Published</span>
+                    <span class="sakai-badge vt-card-status" data-role="status-WITHDRAWN"
+                          th:hidden="${status != 'WITHDRAWN'}"
+                          th:text="${#messages.msg('video.training.status.WITHDRAWN')}">Withdrawn</span>
+                    <span class="sakai-badge vt-card-status" data-role="status-ARCHIVED"
+                          th:hidden="${status != 'ARCHIVED'}"
+                          th:text="${#messages.msg('video.training.status.ARCHIVED')}">Archived</span>
+                    <span class="sakai-badge"
+                          th:if="${video.sourceDeleted}"
+                          th:text="#{video.training.source.deleted.badge}">Deleted</span>
                 </div>
 
                 <video class="vt-video-thumb"
@@ -122,70 +159,56 @@
             </div>
             <div class="vt-video-card-title">
                 <h2 class="h6 vt-text-truncate" th:text="${video.title}">Video title</h2>
-                <div th:if="${canView}" th:replace="~{fragments/video-library :: preferenceButtons(${video}, false)}"></div>
             </div>
             <div class="vt-video-category-badges" th:if="${videoCategoryNamesById != null and !#lists.isEmpty(videoCategoryNamesById[video.id])}">
-                <span class="badge rounded-pill text-bg-secondary me-1" th:each="categoryName : ${videoCategoryNamesById[video.id]}" th:text="${categoryName}">Category</span>
+                <span class="sakai-badge" th:each="categoryName : ${videoCategoryNamesById[video.id]}" th:text="${categoryName}">Category</span>
             </div>
             <p class="vt-video-card-meta" th:if="${isUserSite}" th:text="${siteNameBySiteId[video.siteId]}">Site name</p>
             <p class="vt-video-card-meta" th:if="${!isUserSite && !#strings.isEmpty(retractDisplayById[video.id]) && retractDisplayById[video.id] != '-'}"><span th:text="#{video.training.form.retractDate}">Retract</span>: <span th:text="${retractDisplayById[video.id]}">date</span></p>
         </a>
-        <div class="vt-card-actions btn-group-sm" th:if="${showManageButtons}" th:with="status=${video.publicationStatus != null ? video.publicationStatus.name() : 'DRAFT'}, moderationEnabledSafe=${moderationEnabled != null ? moderationEnabled : false}, moderationRequired=${moderationEnabledSafe && video.visibilityScope != null && video.visibilityScope.name() == 'GLOBAL'}">
-            <a class="btn btn-sm" th:href="@{/videos/{id}/edit(id=${video.id})}" th:aria-label="#{video.training.edit}">
-                <span class="bi bi-pencil-fill" aria-hidden="true"></span>
-            </a>
-            <form class="vt-inline-form" method="post" th:action="@{/videos/{id}/delete(id=${video.id})}">
-                <button class="btn btn-sm" type="submit" th:aria-label="#{video.training.delete}">
-                    <span class="bi bi-trash-fill" aria-hidden="true"></span>
-                    <span class="visually-hidden" th:text="#{video.training.delete}">Delete</span>
-                </button>
-            </form>
-            <form class="vt-inline-form" method="post" th:if="${status == 'DRAFT' && (!moderationEnabledSafe || canApprove)}" th:action="@{/videos/{id}/publish(id=${video.id})}">
-                <button class="btn btn-sm" type="submit" th:text="#{video.training.publish}">Publish</button>
-            </form>
-            <form class="vt-inline-form" method="post" th:if="${(status == 'DRAFT' || status == 'WITHDRAWN') && moderationEnabledSafe && !canApprove}" th:action="@{/videos/{id}/submit-approval(id=${video.id})}">
-                <button class="btn btn-sm" type="submit" th:text="#{video.training.submitApproval}">Submit for approval</button>
-            </form>
-            <form class="vt-inline-form" method="post" th:if="${status == 'PENDING_APPROVAL' && canApprove}" th:action="@{/videos/{id}/publish(id=${video.id})}">
-                <button class="btn btn-sm" type="submit" th:text="#{video.training.approve}">Approve</button>
-            </form>
-            <form class="vt-inline-form" method="post" th:if="${status == 'PENDING_APPROVAL' && canApprove}" th:action="@{/videos/{id}/reject-approval(id=${video.id})}">
-                <button class="btn btn-sm" type="submit" th:text="#{video.training.rejectApproval}">Reject</button>
-            </form>
-            <form class="vt-inline-form" method="post" th:if="${status == 'WITHDRAWN' && (!moderationEnabledSafe || canApprove)}" th:action="@{/videos/{id}/publish(id=${video.id})}">
-                <button class="btn btn-sm" type="submit" th:text="#{video.training.publish}">Publish</button>
-            </form>
-            <form class="vt-inline-form" method="post" th:if="${status == 'PUBLISHED'}" th:action="@{/videos/{id}/withdraw(id=${video.id})}">
-                <button class="btn btn-sm" type="submit" th:text="#{video.training.withdraw}">Withdraw</button>
-            </form>
-            <form class="vt-inline-form" method="post" th:if="${status == 'PUBLISHED'}" th:action="@{/videos/{id}/archive(id=${video.id})}">
-                <button class="btn btn-sm" type="submit" th:text="#{video.training.archive}">Archive</button>
-            </form>
-            <form class="vt-inline-form" method="post" th:if="${status == 'ARCHIVED'}" th:action="@{/videos/{id}/restore-draft(id=${video.id})}">
-                <button class="btn btn-sm" type="submit" th:text="#{video.training.restoreDraft}">Restore to draft</button>
-            </form>
+        <div class="vt-card-actions sakai-no-print">
+            <th:block th:if="${canView}">
+                <th:block th:replace="~{fragments/video-library :: preferenceButtons(${video}, false)}"></th:block>
+            </th:block>
+            <th:block th:if="${showManageButtons}">
+                <th:block th:replace="~{fragments/video-library :: managerMenu(${video}, ${returnToPath})}"></th:block>
+            </th:block>
         </div>
+        <th:block th:if="${showManageButtons}">
+            <th:block th:replace="~{fragments/video-library :: actionForms(${video})}"></th:block>
+        </th:block>
     </article>
 </div>
 
-<div class="table-responsive" th:fragment="videoTable" th:if="${!#lists.isEmpty(videos) && isTableView}"
+<div class="sakai-table-wrap" th:fragment="videoTable" th:if="${!#lists.isEmpty(videos) && isTableView}"
     th:with="showManageColumns=${showManageColumns != null ? showManageColumns : (canManage and (isManageableList != null ? isManageableList : false))},
              showManageButtons=${showManageButtons != null ? showManageButtons : (canManage and (isManageableList != null ? isManageableList : false))}">
     <table id="vt-video-table"
-        class="table table-striped table-hover align-middle vt-video-table"
+        class="sakai-table sakai-table--hover sakai-table--stack vt-video-table"
         th:attr="data-sort-by=${sortBy},data-sort-dir=${sortDir},data-size=${size},data-view-mode=${viewMode},data-query=${q}">
     <thead>
     <tr>
-        <th scope="col" th:text="#{video.training.form.title}">Title</th>
-        <th scope="col" th:if="${showManageColumns}" th:text="#{video.training.form.visibilityScope}">Visibility scope</th>
-        <th scope="col" th:if="${showManageColumns}" th:text="#{video.training.form.publicationStatus}">Publication status</th>
-        <th scope="col" th:text="#{video.training.form.releaseDate}">Release date</th>
-        <th scope="col" th:text="#{video.training.form.retractDate}">Retract date</th>
+        <th scope="col" class="sakai-table__primary" th:text="#{video.training.form.title}">Title</th>
+        <th scope="col" th:if="${showManageColumns}" th:text="#{video.training.list.visibility}">Visibility</th>
+        <th scope="col" th:if="${showManageColumns}" th:text="#{video.training.list.status}">Status</th>
+        <th scope="col" class="sakai-table__nowrap" th:text="#{video.training.form.releaseDate}">Release date</th>
+        <th scope="col" class="sakai-table__nowrap" th:text="#{video.training.form.retractDate}">Retract date</th>
+        <th scope="col" class="sakai-table__actions sakai-no-print no-sort" data-orderable="false">
+            <span class="visually-hidden" th:text="#{video.training.actions}">Actions</span>
+        </th>
     </tr>
     </thead>
     <tbody id="vt-video-table-body">
-    <tr th:each="video : ${videos}">
-        <td>
+    <tr th:each="video : ${videos}"
+        th:with="status=${video.publicationStatus != null ? video.publicationStatus.name() : 'DRAFT'},
+                 scopeKey=${video.visibilityScope != null ? #strings.toLowerCase(video.visibilityScope.name()) : 'course'}"
+        th:attr="data-video-id=${video.id},
+                 data-status-draft=${#messages.msg('video.training.status.DRAFT')},
+                 data-status-pending_approval=${#messages.msg('video.training.status.PENDING_APPROVAL')},
+                 data-status-published=${#messages.msg('video.training.status.PUBLISHED')},
+                 data-status-withdrawn=${#messages.msg('video.training.status.WITHDRAWN')},
+                 data-status-archived=${#messages.msg('video.training.status.ARCHIVED')}">
+        <td class="sakai-table__primary" th:attr="data-label=#{video.training.form.title}">
             <div class="vt-title-cell">
                 <div class="vt-table-thumb-wrap" aria-hidden="true">
                     <video class="vt-table-thumb"
@@ -203,64 +226,43 @@
                         alt="Video thumbnail">
                     <div class="vt-table-thumb-placeholder"
                         th:classappend="${!#strings.isEmpty(thumbnailUrlById[video.id]) && !video.sourceDeleted} ? ' vt-is-hidden' : ''">
-                        <span class="bi bi-play-btn" aria-hidden="true"></span>
+                        <span class="si si-play-btn" aria-hidden="true"></span>
                     </div>
                 </div>
                 <div class="vt-title-content">
-                    <div class="d-flex">
-                        <a class="fw-bold me-2 vt-text-truncate" th:href="@{/videos/{id}(id=${video.id})}" th:text="${video.title}">Video title</a>
-                        <div th:if="${canView}" th:replace="~{fragments/video-library :: preferenceButtons(${video}, false)}"></div>
-                    </div>
+                    <a class="fw-bold vt-text-truncate" th:href="@{/videos/{id}(id=${video.id}, returnTo=${returnToPath})}" th:text="${video.title}">Video title</a>
                     <div class="vt-video-category-badges" th:if="${videoCategoryNamesById != null and !#lists.isEmpty(videoCategoryNamesById[video.id])}">
-                        <span class="badge rounded-pill text-bg-secondary me-1" th:each="categoryName : ${videoCategoryNamesById[video.id]}" th:text="${categoryName}">Category</span>
+                        <span class="sakai-badge" th:each="categoryName : ${videoCategoryNamesById[video.id]}" th:text="${categoryName}">Category</span>
                     </div>
                     <div class="vt-video-category-badges" th:if="${video.sourceDeleted}">
-                        <span class="badge rounded-pill text-bg-danger" th:text="#{video.training.source.deleted.badge}"></span>
-                    </div>
-                    <div th:if="${showManageButtons}" class="vt-actions-row btn-group-sm" th:with="status=${video.publicationStatus != null ? video.publicationStatus.name() : 'DRAFT'}, moderationEnabledSafe=${moderationEnabled != null ? moderationEnabled : false}, visibilityScopeName=${video.visibilityScope != null ? video.visibilityScope.name() : null}, moderationRequired=${moderationEnabledSafe && visibilityScopeName == 'GLOBAL'}">
-                        <a class="btn btn-sm" th:href="@{/videos/{id}/edit(id=${video.id})}" th:aria-label="#{video.training.edit}">
-                            <span class="bi bi-pencil-fill" aria-hidden="true"></span>
-                        </a>
-                        <form class="vt-inline-form" method="post" th:action="@{/videos/{id}/delete(id=${video.id})}">
-                            <button class="btn btn-sm" type="submit" th:aria-label="#{video.training.delete}">
-                                <span class="bi bi-trash-fill" aria-hidden="true"></span>
-                                <span class="visually-hidden" th:text="#{video.training.delete}">Delete</span>
-                            </button>
-                        </form>
-                        <form class="vt-inline-form" method="post" th:if="${status == 'DRAFT' && (!moderationEnabledSafe || canApprove)}" th:action="@{/videos/{id}/publish(id=${video.id})}">
-                            <button class="btn btn-sm" type="submit" th:text="#{video.training.publish}">Publish</button>
-                        </form>
-                        <form class="vt-inline-form" method="post" th:if="${(status == 'DRAFT' || status == 'WITHDRAWN') && moderationEnabledSafe && !canApprove}" th:action="@{/videos/{id}/submit-approval(id=${video.id})}">
-                            <button class="btn btn-sm" type="submit" th:text="#{video.training.submitApproval}">Submit for approval</button>
-                        </form>
-                        <form class="vt-inline-form" method="post" th:if="${status == 'PENDING_APPROVAL' && canApprove}" th:action="@{/videos/{id}/publish(id=${video.id})}">
-                            <button class="btn btn-sm" type="submit" th:text="#{video.training.approve}">Approve</button>
-                        </form>
-                        <form class="vt-inline-form" method="post" th:if="${status == 'PENDING_APPROVAL' && canApprove}" th:action="@{/videos/{id}/reject-approval(id=${video.id})}">
-                            <button class="btn btn-sm" type="submit" th:text="#{video.training.rejectApproval}">Reject</button>
-                        </form>
-                        <form class="vt-inline-form" method="post" th:if="${status == 'WITHDRAWN' && (!moderationEnabledSafe || canApprove)}" th:action="@{/videos/{id}/publish(id=${video.id})}">
-                            <button class="btn btn-sm" type="submit" th:text="#{video.training.publish}">Publish</button>
-                        </form>
-                        <form class="vt-inline-form" method="post" th:if="${status == 'PUBLISHED'}" th:action="@{/videos/{id}/withdraw(id=${video.id})}">
-                            <button class="btn btn-sm" type="submit" th:text="#{video.training.withdraw}">Withdraw</button>
-                        </form>
-                        <form class="vt-inline-form" method="post" th:if="${status == 'PUBLISHED'}" th:action="@{/videos/{id}/archive(id=${video.id})}">
-                            <button class="btn btn-sm" type="submit" th:text="#{video.training.archive}">Archive</button>
-                        </form>
-                        <form class="vt-inline-form" method="post" th:if="${status == 'ARCHIVED'}" th:action="@{/videos/{id}/restore-draft(id=${video.id})}">
-                            <button class="btn btn-sm" type="submit" th:text="#{video.training.restoreDraft}">Restore to draft</button>
-                        </form>
+                        <span class="sakai-badge" th:text="#{video.training.source.deleted.badge}">Deleted</span>
                     </div>
                 </div>
             </div>
         </td>
-        <td th:if="${showManageColumns}" th:text="${video.visibilityScope != null ? video.visibilityScope : 'COURSE'}">COURSE</td>
-        <td th:if="${showManageColumns}"
-            th:title="${video.publicationStatus != null && video.publicationStatus.name() == 'PENDING_APPROVAL'} ? #{video.training.status.PENDING_APPROVAL} : (${video.publicationStatus != null && video.publicationStatus.name() == 'PUBLISHED'} ? #{video.training.status.PUBLISHED} : (${video.publicationStatus != null && video.publicationStatus.name() == 'WITHDRAWN'} ? #{video.training.status.WITHDRAWN} : (${video.publicationStatus != null && video.publicationStatus.name() == 'ARCHIVED'} ? #{video.training.status.ARCHIVED} : #{video.training.status.DRAFT})))"
-            th:text="${video.publicationStatus != null ? video.publicationStatus : 'DRAFT'}">DRAFT</td>
-        <td th:text="${releaseDisplayById[video.id]}">-</td>
-        <td th:text="${retractDisplayById[video.id]}">-</td>
+        <td th:if="${showManageColumns}" th:attr="data-label=#{video.training.form.visibilityScope}">
+            <span th:text="${#messages.msg('video.training.visibility.' + scopeKey + '.short')}">Course visibility</span>
+        </td>
+        <td th:if="${showManageColumns}" th:attr="data-label=#{video.training.form.publicationStatus}">
+            <span class="sakai-badge vt-status-label"
+                  th:attr="data-status-current=${status}"
+                  th:text="${#messages.msg('video.training.status.' + status)}">Draft</span>
+        </td>
+        <td class="vt-date-cell" th:attr="data-label=#{video.training.form.releaseDate}" th:text="${releaseDisplayById[video.id]}">-</td>
+        <td class="vt-date-cell" th:attr="data-label=#{video.training.form.retractDate}" th:text="${retractDisplayById[video.id]}">-</td>
+        <td class="sakai-table__actions sakai-no-print">
+            <div class="sakai-row-actions">
+                <th:block th:if="${canView}">
+                    <th:block th:replace="~{fragments/video-library :: preferenceButtons(${video}, true)}"></th:block>
+                </th:block>
+                <th:block th:if="${showManageButtons}">
+                    <th:block th:replace="~{fragments/video-library :: managerMenu(${video}, ${returnToPath})}"></th:block>
+                </th:block>
+            </div>
+            <th:block th:if="${showManageButtons}">
+                <th:block th:replace="~{fragments/video-library :: actionForms(${video})}"></th:block>
+            </th:block>
+        </td>
     </tr>
     </tbody>
 </table>

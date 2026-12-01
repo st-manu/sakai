@@ -16,24 +16,28 @@
 
     function buildOrderPayload() {
         const payload = [];
-        const roots = Array.from(rootBody.children).filter(node => node.classList.contains('vt-category-node'));
+        const rootList = rootBody.querySelector(':scope > sakai-reorderer > ul.sakai-reorder-list');
+        if (!rootList) return payload;
 
-        roots.forEach(function (rootNode, rootIndex) {
-            const rootId = rootNode.dataset.categoryId;
-            if (!rootId) return;
+        Array.from(rootList.children)
+            .filter(node => node.matches('li[data-reorderable-id]'))
+            .forEach(function (rootNode, rootIndex) {
+                const rootId = rootNode.dataset.reorderableId;
+                if (!rootId) return;
 
-            payload.push({ id: rootId, parentCategoryId: null, sortOrder: rootIndex });
+                payload.push({ id: rootId, parentCategoryId: null, sortOrder: rootIndex });
 
-            const childContainer = rootNode.querySelector(':scope > .vt-category-children');
-            if (!childContainer) return;
+                const childList = rootNode.querySelector(':scope > .sakai-reorder-nested > sakai-reorderer > ul.sakai-reorder-list');
+                if (!childList) return;
 
-            const children = Array.from(childContainer.children).filter(node => node.classList.contains('vt-category-node'));
-            children.forEach(function (childNode, childIndex) {
-                const childId = childNode.dataset.categoryId;
-                if (!childId) return;
-                payload.push({ id: childId, parentCategoryId: rootId, sortOrder: childIndex });
+                Array.from(childList.children)
+                    .filter(node => node.matches('li[data-reorderable-id]'))
+                    .forEach(function (childNode, childIndex) {
+                        const childId = childNode.dataset.reorderableId;
+                        if (!childId) return;
+                        payload.push({ id: childId, parentCategoryId: rootId, sortOrder: childIndex });
+                    });
             });
-        });
 
         return payload;
     }
@@ -65,48 +69,16 @@
         });
     }
 
-    function canDropNodeIntoContainer(node, container) {
-        if (!node || !container) return false;
-
-        const hasChildren = String(node.dataset.hasChildren) === 'true';
-        const isChildContainer = container.classList.contains('vt-category-children');
-        if (isChildContainer && hasChildren) return false;
-
-        return true;
-    }
-
-    function markForbidden(dropEl, forbidden) {
-        if (!dropEl) return;
-        dropEl.classList.toggle('vt-drop-forbidden', forbidden);
-    }
-
-    function updateVisualClasses() {
-        const nodes = rootBody.querySelectorAll('.vt-category-node');
-        nodes.forEach(function (node) {
-            const isRoot = node.parentElement === rootBody;
-
-            node.classList.toggle('vt-is-root', isRoot);
-            node.classList.toggle('vt-is-child', !isRoot);
-
-            const childContainer = node.querySelector(':scope > .vt-category-children');
-            const hasChildren = !!(childContainer && childContainer.querySelector(':scope > .vt-category-node'));
-
-            node.dataset.hasChildren = hasChildren ? 'true' : 'false';
-            node.classList.toggle('vt-has-children', hasChildren);
-            node.classList.toggle('vt-is-empty', !hasChildren);
-        });
-    }
-
-    function setupSortable(container, options) {
-        if (!window.Sortable || !container) return null;
-        return window.Sortable.create(container, options);
-    }
-
     function resetModalParentOptions() {
         modalParentSelect.querySelectorAll('option').forEach(option => option.disabled = false);
     }
 
     function openEditModal(trigger) {
+        const menu = trigger.closest('details.sakai-overflow-menu');
+        if (menu) {
+            menu.open = false;
+        }
+
         const categoryId = trigger.dataset.categoryId || '';
         const categoryName = trigger.dataset.categoryName || '';
         const parentCategoryId = trigger.dataset.categoryParentId || '';
@@ -133,134 +105,61 @@
         modalTitle.textContent = modalTitle.dataset.defaultLabel || modalTitle.textContent;
     });
 
-    const rootSortable = setupSortable(rootBody, {
-        animation: 150,
-        handle: '.vt-category-drag-handle',
-        draggable: '.vt-category-node',
-        group: {
-            name: 'vt-categories',
-            pull: true,
-            put: (to, from, dragEl) => canDropNodeIntoContainer(dragEl, to.el)
-        },
-        onMove: function (evt) {
-            const forbidden = !canDropNodeIntoContainer(evt.dragged, evt.to);
-            markForbidden(evt.to, forbidden);
-            return !forbidden;
-        },
-        onEnd: function (evt) {
-            markForbidden(evt.to, false);
-            markForbidden(evt.from, false);
-            updateVisualClasses();
-            saveOrder();
-        }
-    });
-
-    
-
-    const initialChildContainers = rootBody.querySelectorAll('.vt-category-children');
-    initialChildContainers.forEach(function (container) {
-        setupSortable(container, {
-            animation: 150,
-            handle: '.vt-category-drag-handle',
-            draggable: '.vt-category-node',
-            group: rootSortable ? rootSortable.options.group : { name: 'vt-categories', pull: true, put: true },
-            onMove: function (evt) {
-                const forbidden = !canDropNodeIntoContainer(evt.dragged, evt.to);
-                markForbidden(evt.to, forbidden);
-                return !forbidden;
-            },
-            onEnd: function (evt) {
-                markForbidden(evt.to, false);
-                markForbidden(evt.from, false);
-                updateVisualClasses();
-                saveOrder();
-            }
+    function updateMoveControls() {
+        rootBody.querySelectorAll('ul.sakai-reorder-list').forEach(function (list) {
+            const rows = Array.from(list.children).filter(row => row.matches('li[data-reorderable-id]'));
+            rows.forEach(function (row, index) {
+                row.querySelectorAll('.vt-btn-move-up').forEach(button => button.disabled = index === 0);
+                row.querySelectorAll('.vt-btn-move-down').forEach(button => button.disabled = index === rows.length - 1);
+            });
         });
-    });
-
-    function moveCategoryNode(node, direction) {
-        if (!node) return;
-        const parent = node.parentElement;
-        const isRoot = parent === rootBody;
-
-        if (direction === 'down') {
-            if (isRoot) {
-                const nextRoot = node.nextElementSibling;
-                if (!nextRoot || !nextRoot.classList.contains('vt-category-node')) return;
-
-                const nodeHasChildren = String(node.dataset.hasChildren) === 'true';
-                const nextChildContainer = nextRoot.querySelector(':scope > .vt-category-children');
-
-                // Move inside the adjacent root node if empty to prevent depth > 2
-                if (!nodeHasChildren && nextChildContainer) {
-                    nextChildContainer.insertBefore(node, nextChildContainer.firstChild);
-                } else {
-                    // Swap root positions if node already has children
-                    rootBody.insertBefore(nextRoot, node);
-                }
-            } else {
-                const nextChild = node.nextElementSibling;
-                if (nextChild && nextChild.classList.contains('vt-category-node')) {
-                    // Reorder within the same child container
-                    parent.insertBefore(node, nextChild.nextElementSibling);
-                } else {
-                    // Promote to root level after the parent node
-                    const parentNode = parent.closest('.vt-category-node');
-                    if (parentNode) {
-                        rootBody.insertBefore(node, parentNode.nextElementSibling);
-                    }
-                }
-            }
-        } else if (direction === 'up') {
-            if (isRoot) {
-                const prevRoot = node.previousElementSibling;
-                if (!prevRoot || !prevRoot.classList.contains('vt-category-node')) return;
-
-                const nodeHasChildren = String(node.dataset.hasChildren) === 'true';
-                const prevChildContainer = prevRoot.querySelector(':scope > .vt-category-children');
-
-                // Move as last child of previous root node if empty
-                if (!nodeHasChildren && prevChildContainer) {
-                    prevChildContainer.appendChild(node);
-                } else {
-                    // Swap root positions if node already has children
-                    rootBody.insertBefore(node, prevRoot);
-                }
-            } else {
-                const prevChild = node.previousElementSibling;
-                if (prevChild && prevChild.classList.contains('vt-category-node')) {
-                    // Reorder within the same child container
-                    parent.insertBefore(node, prevChild);
-                } else {
-                    // Promote to root level before the parent node
-                    const parentNode = parent.closest('.vt-category-node');
-                    if (parentNode) {
-                        rootBody.insertBefore(node, parentNode);
-                    }
-                }
-            }
-        }
-
-        updateVisualClasses();
-        saveOrder();
     }
 
-    document.addEventListener('click', function (evt) {
-        const btnUp = evt.target.closest('.vt-btn-move-up');
-        const btnDown = evt.target.closest('.vt-btn-move-down');
+    function moveRow(button, direction) {
+        const row = button.closest('li[data-reorderable-id]');
+        if (!row) return;
 
-        if (btnUp) {
-            evt.preventDefault();
-            const node = btnUp.closest('.vt-category-node');
-            moveCategoryNode(node, 'up');
-            btnUp.focus();
-        } else if (btnDown) {
-            evt.preventDefault();
-            const node = btnDown.closest('.vt-category-node');
-            moveCategoryNode(node, 'down');
-            btnDown.focus();
+        const list = row.parentElement;
+        const sibling = direction === 'up' ? row.previousElementSibling : row.nextElementSibling;
+        if (!sibling || !sibling.matches('li[data-reorderable-id]')) return;
+
+        if (direction === 'up') {
+            list.insertBefore(row, sibling);
+        } else {
+            list.insertBefore(sibling, row);
+        }
+
+        list.closest('sakai-reorderer')?.refresh?.();
+
+        const menu = button.closest('details.sakai-overflow-menu');
+        if (menu) menu.open = false;
+
+        updateMoveControls();
+        saveOrder();
+
+        const handle = row.querySelector('.drag-handle');
+        (handle || row).focus();
+    }
+
+    document.addEventListener('click', function (event) {
+        const up = event.target.closest('.vt-btn-move-up');
+        const down = event.target.closest('.vt-btn-move-down');
+
+        if (up) {
+            event.preventDefault();
+            moveRow(up, 'up');
+        } else if (down) {
+            event.preventDefault();
+            moveRow(down, 'down');
         }
     });
 
-    updateVisualClasses();
+    updateMoveControls();
+
+    customElements.whenDefined('sakai-reorderer').then(function () {
+        rootBody.addEventListener('reordered', function () {
+            updateMoveControls();
+            saveOrder();
+        });
+    });
 })();
