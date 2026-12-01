@@ -58,7 +58,7 @@
 <th:block th:if="${siteSynchronizations.size() > 0}" >
 	<div id="table-container" class="admin-table container-fluid">
 		<div class="row table-space table-row index-background"
-		th:with="icon=(${sortOrder} == 'DESC' ? 'fa fa-sort-down' : 'fa fa-sort-up')">
+		th:with="icon=(${sortOrder} == 'DESC' ? 'si-sort-down' : 'si-sort-up')">
 			<!-- Sakai Site Title -->
 			<div class="col-lg-2" role="button" onclick="loadBody('siteTitle')" th:aria-label="#{site}">
 				<span class="site-title-margin text-bold" th:text="#{site}" tabindex="0"></span>
@@ -149,7 +149,7 @@
 									<a  tabindex="0"
 										role="button"
 										th:attr="data-content=#{filter.site_property_info}"
-										class="my-info-class fa fa-info-circle"
+										class="si my-info-class si-info"
 										data-trigger="focus"
 										data-toggle="popover"
 										data-placement="top"

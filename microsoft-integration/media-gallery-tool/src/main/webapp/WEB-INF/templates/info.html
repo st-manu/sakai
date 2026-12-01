@@ -10,8 +10,8 @@
 							<div class="thumbnail-container">
 								<img th:if="${item.thumbnail}" th:src="${item.thumbnail}" />
 								<th:block th:if="${item.thumbnail == null}">
-									<span th:if="${item.mimeType.contains(T(org.sakaiproject.microsoft.api.data.MicrosoftDriveItemFilter).VIDEO_CONTENT_TYPE)}" class="fa fa-file-video-o"></span>
-									<span th:if="${item.mimeType.contains(T(org.sakaiproject.microsoft.api.data.MicrosoftDriveItemFilter).AUDIO_CONTENT_TYPE)}" class="fa fa-file-audio-o"></span>
+									<span th:if="${item.mimeType.contains(T(org.sakaiproject.microsoft.api.data.MicrosoftDriveItemFilter).VIDEO_CONTENT_TYPE)}" class="si si-file-earmark-video"></span>
+									<span th:if="${item.mimeType.contains(T(org.sakaiproject.microsoft.api.data.MicrosoftDriveItemFilter).AUDIO_CONTENT_TYPE)}" class="si si-file-earmark-audio"></span>
 								</th:block>
 							</div>
 						</div>

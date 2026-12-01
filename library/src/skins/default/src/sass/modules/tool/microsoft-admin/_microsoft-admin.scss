@@ -4,7 +4,7 @@
 	$background-color_1: var(--sakai-color-gray--lighter-7);
 
 	.microsoft-search{
-		font-family:Arial, FontAwesome;
+		font-family: Arial;
 		margin-bottom: 15px;
 	}
 
@@ -140,7 +140,7 @@
 			padding: 0px;
 			margin: auto;
 		}
-		.fa-exclamation-circle {
+		.si-alert {
 			color: red;
 		}
 	}
@@ -156,7 +156,7 @@
 		}
 	}
 
-	i.fa.fa-solid.fa-trash {
+	i.si.si-trash {
 		font-size: 20px;
 	}
 

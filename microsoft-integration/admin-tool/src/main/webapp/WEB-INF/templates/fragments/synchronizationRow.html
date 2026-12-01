@@ -3,7 +3,7 @@
 	<div class="col-lg-2">
 		<th:block th:if="${row.groupSynchronizationsList?.size() > 0 && teamsMap[row.teamId] != null}">
 			<div role="button" th:title="#{site.id(${row.siteId})}" th:onclick="toggleGroupRow([[${row.id}]])" tabindex="0">
-				<i th:id="|toggleIcon_${row.id}|" class="fa fa-caret-right"></i>
+				<i th:id="|toggleIcon_${row.id}|" class="si si-caret-right-fill"></i>
 				<span th:text="${row?.site?.title} ?: '???'"></span>
 			</div>
 		</th:block>
@@ -17,11 +17,11 @@
 				<div th:switch="${row.creationStatus}" th:title="${row.creationStatus}">
 					<div  th:case="${T(org.sakaiproject.microsoft.api.data.CreationStatus).KO}">
 						<span th:text="#{error.general_failure}"></span>
-						<i class="fa fa-solid fa-exclamation-triangle" style="color: #b53d3d;" th:title="#{error.general_failure}"></i>
+						<i class="si si-warning" style="color: #b53d3d;" th:title="#{error.general_failure}"></i>
 					</div>
 					<div  th:case="${T(org.sakaiproject.microsoft.api.data.CreationStatus).PARTIAL_OK}">
 						<span th:text="${teamsMap[row.teamId]?.name}" ></span>
-						<i class="fa fa-solid fa-exclamation-triangle" style="color: #a89e03;" th:title="#{error.channel_number_limit_reached}"></i>
+						<i class="si si-warning" style="color: #a89e03;" th:title="#{error.channel_number_limit_reached}"></i>
 					</div>
 					<div  th:case="*"><span th:text="${teamsMap[row.teamId]?.name}"></span></div>
 				</div>
@@ -31,7 +31,7 @@
 			th:if="${teamsMap[row.teamId]?.fullyCreated == false}"
 			th:title="#{team.id(${row.teamId})}"
 			th:attr="data-bs-content=#{team.partially_created}"
-			class="my-info-class fa fa-info-circle"
+			class="si my-info-class si-info"
 			data-bs-trigger="focus"
 			data-bs-toggle="popover"
 			data-bs-placement="top"
@@ -52,7 +52,7 @@
 		<div style="color: green;" th:case="${T(org.sakaiproject.microsoft.api.data.SynchronizationStatus).OK}" th:text="#{status.OK}" />
 		<div style="flex-direction: row; position: relative; display: flex;align-items: center;gap: 4px;" th:case="${T(org.sakaiproject.microsoft.api.data.SynchronizationStatus).PARTIAL_OK}">
 			<div style="color: orange;" th:text="#{status.PARTIAL_OK}"/>
-			<i th:if="${errorMembers != null && errorMembers[row.teamId] != null}" class="fa fa-info-circle" style="color: #a89e03; cursor: pointer;" th:onclick="toggleErrorsDropdown('dropdown-' +[[${row.teamId}]])"></i>
+			<i th:if="${errorMembers != null && errorMembers[row.teamId] != null}" class="si si-info" style="color: #a89e03; cursor: pointer;" th:onclick="toggleErrorsDropdown('dropdown-' +[[${row.teamId}]])"></i>
 			<div th:id="'dropdown-' + ${row.teamId}" class="dropdown-content" style="display: none; position: absolute; background-color: #f9f9f9; overflow: auto; width: 425px; height: 180px; box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2); z-index: 1; align-items: center;padding: 10px; top: 35px;">
 				<div th:each="member : ${errorMembers}">
 					<ul th:if="${member.key == row.teamId}" style="margin: 0;padding: 0;">
@@ -81,21 +81,21 @@
 	<div class="col-lg-1 multi-button" th:if="${row.teamId != null && row.teamId != ''}">
 		<!-- Run -->
 		<a href="#" onclick="doRun(this)" class="run-button" th:classappend="(${today.isBefore(row.syncDateFrom)} or ${today.isAfter(row.syncDateTo)}) ? 'hidden' : (${teamsMap[row.teamId]} == null ? 'hidden' : '')">
-			<i class="fa fa-play" tabindex="0" th:title="#{index.run}"></i>
+			<i class="si si-play" tabindex="0" th:title="#{index.run}"></i>
 		</a>
-		<i class="run-button-disabled fa fa-play" th:classappend="(${today.isAfter(row.syncDateFrom)} and ${today.isBefore(row.syncDateTo)}) ? 'hidden'" th:title="#{index.run.disabled}"></i>
+		<i class="si run-button-disabled si-play" th:classappend="(${today.isAfter(row.syncDateFrom)} and ${today.isBefore(row.syncDateTo)}) ? 'hidden'" th:title="#{index.run.disabled}"></i>
 		<!-- Sync -->
 		<a href="#" onclick="refreshSite(this)">
-			<i class="fa fa-refresh" th:title="#{index.refresh}"></i>
+			<i class="si si-refresh" th:title="#{index.refresh}"></i>
 		</a>
 		<!-- Edit Groups -->
 		<a th:href="@{/editGroupSynchronization/{id}(id=${row.id})}" th:title="#{index.edit_groups}" th:classappend="${teamsMap[row.teamId]} == null ? 'hidden'" >
-			<i class="fa fa-users"></i>
+			<i class="si si-people"></i>
 		</a>
 		<!-- Disable/Enable -->
 		<a href="#" onclick="toggleDisabled(this); return false;" th:title="${row.disabled} ? #{index.enable} : #{index.disable}"
 			th:aria-label="${row.disabled} ? #{index.enable} : #{index.disable}">
-			<i th:class="${row.disabled} ? 'fa fa-toggle-off' : 'fa fa-toggle-on'"></i>
+			<i th:class="${row.disabled} ? 'si-toggle-off' : 'si-toggle-on'"></i>
 			<span class="sr-only" th:text="${row.disabled} ? #{index.enable} : #{index.disable}"></span>
 		</a>
 	</div>
@@ -115,7 +115,7 @@
 				 style="background-color: #ffffcc; color: #a89e03; border: 1px solid #a89e03; padding: 10px; border-radius: 5px; margin-bottom: 10px; align-items: center;"
 				 class="yellow-box-alert">
 				<span th:text="#{group_synch.limit_reach}"></span>
-				<i class="fa fa-users"></i>
+				<i class="si si-people"></i>
 			</div>
 			<div class="row table-space">
 				<div class="col-sm-4">
@@ -132,7 +132,7 @@
 				<div class="col-lg-4"  th:title="#{group.id(${grouprow.groupId})}" style="display: flex;justify-content: center; gap: 3px;">
 					<span th:text="${groupsMap[grouprow.groupId]?.title} ?: '???'" th:aria-label="#{group.id(${grouprow.groupId})}"></span>
 					<div th:if="${T(org.sakaiproject.microsoft.api.data.SynchronizationStatus).ERROR == grouprow.status}" style="position: relative;">
-						<i class="fa fa-info" style="color: red;" role="button" th:aria-label="#{error.user_synchronization}" th:onclick="toggleErrorsDropdown('dropdown-' +[[${grouprow.groupId}]])"></i>
+						<i class="si si-info" style="color: red;" role="button" th:aria-label="#{error.user_synchronization}" th:onclick="toggleErrorsDropdown('dropdown-' +[[${grouprow.groupId}]])"></i>
 						<div th:id="'dropdown-' + ${grouprow.groupId}" class="dropdown-content" style="display: none; position: absolute; background-color: #f9f9f9; overflow: auto; width: 340px; height: 165px; box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2); z-index: 1; align-items: center;padding: 10px; left: 20px;">
 							<div th:each="errorGroup : ${errorGroupMembers}">
 								<ul th:if="${errorGroup.key == grouprow.groupId}" style="margin: 0;padding: 0;">

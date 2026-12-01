@@ -40,18 +40,18 @@
 	<th:block th:if="${!item.isFolder()}">
 		<div class="video-content text-center">
 			<div class="thumb-overlay">
-				<a th:if="${item.linkURL}" th:href="${item.linkURL}" target='_blank' class="fa fa-play-circle play-icon" th:title="#{play}" role="button" tabindex="-1"></a>
-				<span th:if="${item.linkURL == null}" th:attr="data-elemid=${item.id}" onclick="openLink(this)" class="fa fa-play-circle play-icon" th:title="#{play}" role="button" tabindex="-1"></span>
+				<a th:if="${item.linkURL}" th:href="${item.linkURL}" target='_blank' class="si si-play-circle play-icon" th:title="#{play}" role="button" tabindex="-1"></a>
+				<span th:if="${item.linkURL == null}" th:attr="data-elemid=${item.id}" onclick="openLink(this)" class="si si-play-circle play-icon" th:title="#{play}" role="button" tabindex="-1"></span>
 			</div>
-			<span th:attr="onclick=|loadInfo('${item.id}', '${item.name}')|" class="fa fa-info-circle info-icon" th:title="#{info}" role="button" tabindex="-1"></span>
+			<span th:attr="onclick=|loadInfo('${item.id}', '${item.name}')|" class="si si-info info-icon" th:title="#{info}" role="button" tabindex="-1"></span>
 			<div 
 				th:attr="data-elemid=${item.id}"
 				class="thumbnail-container"
 				th:classappend="${item.thumbnail == null and item.mimeType.contains(T(org.sakaiproject.microsoft.api.data.MicrosoftDriveItemFilter).VIDEO_CONTENT_TYPE)} ? 'empty-thumbnail' : ''"
 			>
 				<th:block th:if="${item.thumbnail == null or #strings.isEmpty(item.thumbnail)}">
-					<span th:if="${item.mimeType.contains(T(org.sakaiproject.microsoft.api.data.MicrosoftDriveItemFilter).VIDEO_CONTENT_TYPE)}" class="fa fa-file-video-o"></span>
-					<span th:if="${item.mimeType.contains(T(org.sakaiproject.microsoft.api.data.MicrosoftDriveItemFilter).AUDIO_CONTENT_TYPE)}" class="fa fa-file-audio-o"></span>
+					<span th:if="${item.mimeType.contains(T(org.sakaiproject.microsoft.api.data.MicrosoftDriveItemFilter).VIDEO_CONTENT_TYPE)}" class="si si-file-earmark-video"></span>
+					<span th:if="${item.mimeType.contains(T(org.sakaiproject.microsoft.api.data.MicrosoftDriveItemFilter).AUDIO_CONTENT_TYPE)}" class="si si-file-earmark-audio"></span>
 				</th:block>
 				<img th:if="${item.thumbnail}" th:src="${item.thumbnail}" />
 			</div>
@@ -62,9 +62,9 @@
 	<th:block th:if="${item.isFolder()}">
 		<div class="folder-content text-center">
 			<a th:if="${item.hasChildren()}" aria-expanded="true" th:attr="onclick=|toggleFolder('${typeKey}', 'f_${item.id}')|" role="button">
-				<span class="folder-item fa fa-folder"></span>
+				<span class="si folder-item si-folder"></span>
 			</a>
-			<span th:if="${!item.hasChildren()}" class="fa fa-folder-o"></span>
+			<span th:if="${!item.hasChildren()}" class="si si-folder"></span>
 		</div>
 		<div class="text-center text-break video-title" th:text="${item.name}"></div>
 	</th:block>

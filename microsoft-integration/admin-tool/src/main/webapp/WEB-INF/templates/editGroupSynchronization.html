@@ -69,7 +69,7 @@
 								<div class="col-sm-2 text-center">
 									<i role="button"
 									   th:id="|btn_add_new-sync|"
-									   class="fa fa-solid fa-plus"
+									   class="si si-add"
 									   tabindex="0"
 									   th:aria-label="#{group_synch.new_title}"
 									   th:data-url="@{/add-groupSynchronization/{id}(id=${siteSynchronizationId})}"
@@ -85,7 +85,7 @@
 								<div th:if="${entry.channelId != ''}" class="col-sm-2 text-center" >
 									<i role="button"
 									   th:id="|btn_${entry.id}|"
-									   class="fa fa-solid fa-minus"
+									   class="si si-dash"
 									   tabindex="0"
 									   th:data-url="@{/delete-groupSynchronization/{id}(id=${entry.id})}"
 									   th:aria-label="#{group_synch.remove_title}"
@@ -116,8 +116,8 @@
 			        	}
 
 			        	const classes = btn.classList;
-			        	classes.remove('fa-minus');
-			        	classes.add('fa-spinner', 'fa-spin');
+			        	classes.remove('si-dash');
+			        	classes.add('si-spinner', 'si-spin');
 
 			        	var formBody = [];
 			        	for (var property in update) {
@@ -138,16 +138,16 @@
 			        	if (response.status < 300)
 			        		location = response.url
 
-			        	classes.add('fa-minus');
-			        	classes.remove('fa-spinner', 'fa-spin');
+			        	classes.add('si-dash');
+			        	classes.remove('si-spinner', 'si-spin');
 			        }
 
                    async function deleteGroupSynchronization(btn, url) {
                        const row_id = btn.id.replace('btn_', 'row_');
 
                        const classes = btn.classList;
-                       classes.remove('fa-minus');
-                       classes.add('fa-spinner', 'fa-spin');
+                       classes.remove('si-dash');
+                       classes.add('si-spinner', 'si-spin');
 
                        let response = await fetch(url);
                        let data = await response.json();
@@ -170,8 +170,8 @@
                            showError();
                        }
 
-                       classes.remove('fa-spinner', 'fa-spin');
-                       !uniqueRelation && classes.add('fa-minus');
+                       classes.remove('si-spinner', 'si-spin');
+                       !uniqueRelation && classes.add('si-dash');
                    }
 
                    function checkNewChannel(id) {

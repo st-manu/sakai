@@ -72,23 +72,23 @@ async function getThumbnail(elem){
 }
 
 async function openLink(elem){
-	if(!elem.classList.contains("fa-spinner")) {
+	if(!elem.classList.contains("si-spinner")) {
 		let baseURL = [[@{/link/}]];
 		let url = baseURL + elem.dataset.elemid;
 		
-		elem.classList.remove('fa-play-circle');
-		elem.classList.add('fa-spinner', 'fa-spin');
+		elem.classList.remove('si-play-circle');
+		elem.classList.add('si-spinner', 'si-spin');
 		
 		let response = await fetch(url);
 		if(!response.ok){
 			showError('[(#{error.link})]');
-			elem.classList.remove('fa-spinner', 'fa-spin');
-			elem.classList.add('fa-play-circle');
+			elem.classList.remove('si-spinner', 'si-spin');
+			elem.classList.add('si-play-circle');
 			return;
 		}
 		let link = await response.text();
-		elem.classList.remove('fa-spinner', 'fa-spin');
-		elem.classList.add('fa-play-circle');
+		elem.classList.remove('si-spinner', 'si-spin');
+		elem.classList.add('si-play-circle');
 		window.open(link, "_blank");
 	}
 }
