@@ -50,7 +50,7 @@ export class SakaiItemDelete extends RubricsElement {
           title="${this.tr("remove", [ this.item.title ])}"
           aria-label="${this.tr("remove", [ this.item.title ])}"
           @click=${this._stopPropagation}>
-        <span class="fa fa-times pe-none" style="pointer-events: none;"></span>
+        <span class="si si-close pe-none" style="pointer-events: none;"></span>
       </button>
 
       <div id="delete-${this.type}-${this.item.id}"

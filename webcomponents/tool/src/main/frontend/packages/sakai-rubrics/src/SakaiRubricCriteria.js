@@ -351,7 +351,7 @@ export class SakaiRubricCriteria extends RubricsElement {
           title="${this.tr("add_rating")} ${c.title}"
           @click=${this.addRating}
           data-rating-pos="${pos}">
-        <span class="fa fa-plus"></span>
+        <span class="si si-add"></span>
       </button>
     `;
   }
@@ -392,7 +392,7 @@ export class SakaiRubricCriteria extends RubricsElement {
               <div class="criterion-actions">
                 ${!this.isLocked ? html`
                   <button type="button" data-criterion-id="${c.id}" title="${this.tr("copy")} ${c.title}" aria-label="${this.tr("copy")} ${c.title}" class="btn btn-sm clone" @click="${this.cloneCriterion}">
-                    <span class="fa fa-copy" aria-hidden="true"></span>
+                    <span class="si si-copy" aria-hidden="true"></span>
                   </button>
                   <sakai-item-delete criterion-id="${c.id}" site-id="${this.siteId}" .criterion=${c} rubric-id="${this.rubricId}" @delete-item=${this.deleteCriterion}></sakai-item-delete>
                 ` : nothing }
@@ -522,7 +522,7 @@ export class SakaiRubricCriteria extends RubricsElement {
                     data-criterion-id="${c.id}" 
                     title="${this.tr("copy")} ${c.title}" 
                     aria-label="${this.tr("copy")} ${c.title}" 
-                    class="btn clone fa fa-copy"
+                    class="si btn clone si-copy"
                     @keyup="${this.openEditWithKeyboard}" 
                     @click="${this.cloneCriterion}">
                   </button>
@@ -559,16 +559,16 @@ export class SakaiRubricCriteria extends RubricsElement {
                 @click="${this.saveWeights}"
                 aria-describedby=${ifDefined(!this.isDraft && !this.validWeight ? `weight-save-help-${this.rubricId}` : undefined)}
                 ?disabled=${this._savingWeights || (!this.isDraft && !this.validWeight)}>
-              <span class="add fa fa-save" aria-hidden="true"></span>
+              <span class="si add si-save" aria-hidden="true"></span>
               ${this._i18n.save_weights}
             </button>
           ` : nothing }
           <button class="btn-link add-criterion" @click="${this.createCriterion}">
-            <span class="add fa fa-plus" aria-hidden="true"></span>
+            <span class="si add si-add" aria-hidden="true"></span>
             ${this._i18n.add_criterion}
           </button>
           <button class="btn-link add-empty-criterion" @click="${event => this.createCriterion(event, true)}">
-            <span class="add fa fa-plus" aria-hidden="true"></span>
+            <span class="si add si-add" aria-hidden="true"></span>
             ${this._i18n.add_criterion_group}
           </button>
         </div>

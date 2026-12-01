@@ -30,21 +30,21 @@ export class SakaiRubricsManager extends RubricsElement {
     const siteRubricsBlock = this.querySelector("#site_rubrics");
 
     siteRubricsBlock.addEventListener("show.bs.collapse", () => {
-      this.querySelector("#site-rubrics-toggle span.fa").classList.replace("fa-chevron-right", "fa-chevron-down");
+      this.querySelector("#site-rubrics-toggle span.si").classList.replace("si-chevron-right", "si-chevron-down");
     });
 
     siteRubricsBlock.addEventListener("hide.bs.collapse", () => {
-      this.querySelector("#site-rubrics-toggle span.fa").classList.replace("fa-chevron-down", "fa-chevron-right");
+      this.querySelector("#site-rubrics-toggle span.si").classList.replace("si-chevron-down", "si-chevron-right");
     });
 
     const sharedRubricsBlock = this.querySelector("#shared_rubrics");
 
     sharedRubricsBlock.addEventListener("show.bs.collapse", () => {
-      this.querySelector("#shared-rubrics-toggle span.fa").classList.replace("fa-chevron-right", "fa-chevron-down");
+      this.querySelector("#shared-rubrics-toggle span.si").classList.replace("si-chevron-right", "si-chevron-down");
     });
 
     sharedRubricsBlock.addEventListener("hide.bs.collapse", () => {
-      this.querySelector("#shared-rubrics-toggle span.fa").classList.replace("fa-chevron-down", "fa-chevron-right");
+      this.querySelector("#shared-rubrics-toggle span.si").classList.replace("si-chevron-down", "si-chevron-right");
     });
   }
 
@@ -65,7 +65,7 @@ export class SakaiRubricsManager extends RubricsElement {
             <input type="text" role="searchbox" id="rubrics-search-bar" name="rubrics-search-bar" class="form-control" @input=${this.filterRubrics}>
             ${this._searchTerm ? html`
               <button type="button" class="btn btn-outline-secondary" @click=${this.clearSearch} aria-label=${this.tr("clear_search")}>
-                <span class="fa fa-times" aria-hidden="true"></span>
+                <span class="si si-close" aria-hidden="true"></span>
               </button>
             ` : nothing}
           </div>
@@ -82,7 +82,7 @@ export class SakaiRubricsManager extends RubricsElement {
               title="${this.tr("toggle_site_rubrics")}"
               aria-label="${this.tr("toggle_site_rubrics")}"
               aria-controls="site_rubrics">
-            <span class="collpase-icon fa fa-chevron-down" aria-hidden="true"></span>
+            <span class="si collpase-icon si-chevron-down" aria-hidden="true"></span>
           </button>
           <span class="fw-bold">${this.tr("site_rubrics")}</span>
         </div>
@@ -94,7 +94,7 @@ export class SakaiRubricsManager extends RubricsElement {
                   @click=${this.sortRubrics}
                   data-key="site-name">
                 ${this.tr("site_name")}
-                <span class="collpase-icon fa fa-chevron-up site-name sort-element-site" aria-hidden="true"></span>
+                <span class="si collpase-icon si-chevron-up site-name sort-element-site" aria-hidden="true"></span>
               </button>
             </div>
             <div>
@@ -102,7 +102,7 @@ export class SakaiRubricsManager extends RubricsElement {
                   @click=${this.sortRubrics}
                   data-key="site-title">
                 ${this.tr("site_title")}
-                <span class="collpase-icon fa fa-chevron-up site-title sort-element-site" aria-hidden="true"></span>
+                <span class="si collpase-icon si-chevron-up site-title sort-element-site" aria-hidden="true"></span>
               </button>
             </div>
             <div>
@@ -110,7 +110,7 @@ export class SakaiRubricsManager extends RubricsElement {
                   @click=${this.sortRubrics}
                   data-key="site-creator">
                 ${this.tr("creator_name")}
-                <span class="collpase-icon fa fa-chevron-up site-creator sort-element-site" aria-hidden="true"></span>
+                <span class="si collpase-icon si-chevron-up site-creator sort-element-site" aria-hidden="true"></span>
               </button>
             </div>
             <div>${this.tr("last_modified_by")}</div>
@@ -119,7 +119,7 @@ export class SakaiRubricsManager extends RubricsElement {
                   @click=${this.sortRubrics}
                   data-key="site-modified">
                 ${this.tr("modified")}
-                <span class="collpase-icon fa fa-chevron-up site-modified sort-element-site" aria-hidden="true"></span>
+                <span class="si collpase-icon si-chevron-up site-modified sort-element-site" aria-hidden="true"></span>
               </button>
             </div>
             <div class="actions">${this.tr("actions")}</div>
@@ -144,7 +144,7 @@ export class SakaiRubricsManager extends RubricsElement {
               title="${this.tr("toggle_shared_rubrics")}"
               aria-label="${this.tr("toggle_shared_rubrics")}"
               aria-controls="shared_rubrics">
-            <span class="collpase-icon fa fa-chevron-right" aria-hidden="true"></span>
+            <span class="si collpase-icon si-chevron-right" aria-hidden="true"></span>
           </button>
           <span class="fw-bold">${this.tr("shared_rubrics")}</span>
         </div>
@@ -157,7 +157,7 @@ export class SakaiRubricsManager extends RubricsElement {
                     @click=${this.sortRubrics}
                     data-key="shared-name">
                   ${this.tr("site_name")}
-                  <span class="collpase-icon fa fa-chevron-up shared-name sort-element-shared" aria-hidden="true"></span>
+                  <span class="si collpase-icon si-chevron-up shared-name sort-element-shared" aria-hidden="true"></span>
                 </button>
               </div>
               <div>
@@ -165,7 +165,7 @@ export class SakaiRubricsManager extends RubricsElement {
                     @click=${this.sortRubrics}
                     data-key="shared-title">
                   ${this.tr("site_title")}
-                  <span class="collpase-icon fa shared-title sort-element-shared" aria-hidden="true"></span>
+                  <span class="si collpase-icon shared-title sort-element-shared" aria-hidden="true"></span>
                 </button>
               </div>
               <div>
@@ -173,7 +173,7 @@ export class SakaiRubricsManager extends RubricsElement {
                     @click=${this.sortRubrics}
                     data-key="shared-creator">
                   ${this.tr("creator_name")}
-                  <span class="collpase-icon fa shared-creator sort-element-shared" aria-hidden="true"></span>
+                  <span class="si collpase-icon shared-creator sort-element-shared" aria-hidden="true"></span>
                 </button>
               </div>
               <div>${this.tr("last_modified_by")}</div>
@@ -182,7 +182,7 @@ export class SakaiRubricsManager extends RubricsElement {
                     @click=${this.sortRubrics}
                     data-key="shared-modified">
                   ${this.tr("modified")}
-                  <span class="collpase-icon fa shared-modified sort-element-shared" aria-hidden="true"></span>
+                  <span class="si collpase-icon shared-modified sort-element-shared" aria-hidden="true"></span>
                 </button>
               </div>
               <div class="actions">${this.tr("actions")}</div>
@@ -235,8 +235,8 @@ export class SakaiRubricsManager extends RubricsElement {
 
     const [ rubricClass, rubricType ] = sortInput.split("-");
 
-    const arrowUpIcon = "fa-chevron-up";
-    const arrowDownIcon = "fa-chevron-down";
+    const arrowUpIcon = "si-chevron-up";
+    const arrowDownIcon = "si-chevron-down";
     const selector = `.sort-element-${rubricClass}`;
     let ascending = event.currentTarget.querySelector(selector).classList.contains(arrowUpIcon);
     this.querySelectorAll(selector).forEach(item => {
