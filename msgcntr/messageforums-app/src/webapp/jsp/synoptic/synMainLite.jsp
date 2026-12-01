@@ -144,9 +144,6 @@ function mySetMainFrameHeightViewCell(id)
 </script> 
 
 <script src="/messageforums-tool/js/synopticLite.js"></script>
-<link rel="stylesheet" type="text/css" href="css/TableSorter.css" />
-<link rel="stylesheet" type="text/css" href="css/msgcntr.css" />
-
 	<h:form id="synopticForm">
 		
 		<%-- ===== Display when in MyWorkspace ===== --%>
@@ -211,7 +208,7 @@ function mySetMainFrameHeightViewCell(id)
 							
 							<h:outputText value="  " rendered="#{eachSite.newMessagesCount > 0}" />
 		
-				 			<h:outputText styleClass="bi bi-envelope" value="" rendered="#{eachSite.newMessagesCount > 0}" escape="false" role="none" />
+							<h:outputText styleClass="si si-envelope" value="" rendered="#{eachSite.newMessagesCount > 0}" escape="false" role="none" />
 							<%--<h:outputText value="  "/>	
 									
 							<h:graphicImage url="#{mfSynopticBeanLite.serverUrl}/library/image/sakai/information_sm.png" title="#{msgs.syn_date_heading}: #{eachSite.messagesFormattedDate}"/> --%>
@@ -227,7 +224,7 @@ function mySetMainFrameHeightViewCell(id)
 							<h:outputText value="#{msgs.syn_no_messages}" rendered="#{eachSite.newMessagesCount == 0}"/>
 							<h:outputText value="#{eachSite.newMessagesCount}" rendered="#{eachSite.newMessagesCount > 0}"/>
 							<h:outputText value="  " rendered="#{eachSite.newMessagesCount > 0}" />
-				 			<h:outputText styleClass="bi bi-envelope" value="" rendered="#{eachSite.newMessagesCount > 0}" escape="false" role="none" />
+							<h:outputText styleClass="si si-envelope" value="" rendered="#{eachSite.newMessagesCount > 0}" escape="false" role="none" />
 						</h:panelGroup>
 					</t:column>
 					<t:column rendered="#{mfSynopticBeanLite.performance != '2' && !mfSynopticBeanLite.disableForums}" headerstyleClass="forumsHeader">
@@ -248,7 +245,7 @@ function mySetMainFrameHeightViewCell(id)
 
 							<h:outputText value="  " rendered="#{eachSite.newForumCount > 0}" />
 
-							<h:outputText styleClass="bi bi-envelope" value="" rendered="#{eachSite.newForumCount > 0}" escape="false" role="none" />
+							<h:outputText styleClass="si si-envelope" value="" rendered="#{eachSite.newForumCount > 0}" escape="false" role="none" />
 							<%--<h:outputText value="  "/>
 							<h:graphicImage url="#{mfSynopticBeanLite.serverUrl}/library/image/sakai/information_sm.png" title="#{msgs.syn_date_heading}: #{eachSite.forumFormattedDate}"/> --%>
 						</h:panelGroup>
@@ -262,7 +259,7 @@ function mySetMainFrameHeightViewCell(id)
 							<h:outputText value="#{msgs.syn_no_messages}" rendered="#{eachSite.newForumCount == 0}"/>
 							<h:outputText value="#{eachSite.newForumCount}" rendered="#{eachSite.newForumCount > 0}"/>
 							<h:outputText value="  " rendered="#{eachSite.newForumCount > 0}" />
-			 				<h:outputText styleClass="bi bi-envelope" value="" rendered="#{eachSite.newForumCount > 0}" escape="false" role="none" />
+							<h:outputText styleClass="si si-envelope" value="" rendered="#{eachSite.newForumCount > 0}" escape="false" role="none" />
 						</h:panelGroup>
 					</t:column>
 					<t:column headerstyleClass="siteHeader">
@@ -276,7 +273,7 @@ function mySetMainFrameHeightViewCell(id)
 		 	</t:div>
 		 	
 			<f:verbatim>
-				<div class="act optionsTable" style="display: none;">
+				<div class="sakai-actions optionsTable" style="display: none;">
 			</f:verbatim>
 			<h:commandButton id="update" value="#{msgs.syn_update}" action="#{mfSynopticBeanLite.proccessActionSaveChanges}" styleClass="active" />
 	 		<f:verbatim>
@@ -312,7 +309,7 @@ function mySetMainFrameHeightViewCell(id)
 							escape="false" title="#{msgs.syn_goto_messages}" rendered="#{mfSynopticBeanLite.siteHomepageContent.newMessagesCount > 0}" />
 					<h:outputText value="  " rendered="true" />
 					<h:outputText value="  " rendered="#{mfSynopticBeanLite.siteHomepageContent.newMessagesCount > 0}" />
-		 			<h:outputText styleClass="bi bi-envelope" value="" rendered="#{mfSynopticBeanLite.siteHomepageContent.newMessagesCount > 0}" escape="false" role="none" />
+					<h:outputText styleClass="si si-envelope" value="" rendered="#{mfSynopticBeanLite.siteHomepageContent.newMessagesCount > 0}" escape="false" role="none" />
 					</h:panelGroup>
 
 					<%--<h:outputText value="  "/>
@@ -332,7 +329,7 @@ function mySetMainFrameHeightViewCell(id)
 			
 					<h:outputText value="  " rendered="#{mfSynopticBeanLite.siteHomepageContent.newForumCount > 0}" />
 
-					<h:outputText styleClass="bi bi-envelope" value="" rendered="#{mfSynopticBeanLite.siteHomepageContent.newForumCount > 0}" escape="false" role="none" />
+					<h:outputText styleClass="si si-envelope" value="" rendered="#{mfSynopticBeanLite.siteHomepageContent.newForumCount > 0}" escape="false" role="none" />
 					
 					<%--			<h:outputText value="  "/>
 					
