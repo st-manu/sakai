@@ -56,7 +56,7 @@
   .email-link:before,
   .facebook:before,
   .linkedin:before  {
-    @extend .fa;
+    @extend .si;
     margin-right: $standard-space-2x;
   }
   @mixin mimic_button() {
@@ -69,37 +69,37 @@
   }
 
   .locked {
-    @extend .fa-lock;
+    @extend .si-locked;
   }
 
   .unlocked {
-    @extend .fa-unlock;
+    @extend .si-unlocked;
   }
 
   .profile {
-    @extend .fa-address-card;
+    @extend .si-address-card;
     @include mimic_button();
   }
 
   .picture {
-    @extend .fa-picture-o;
+    @extend .si-picture;
   }
 
   .preferences {
-    @extend .fa-cog;
+    @extend .si-settings;
   }
 
   .facebook {
-    @extend .fa-facebook;
+    @extend .si-facebook;
   }
 
   .linkedin {
-    @extend .fa-linkedin;
+    @extend .si-linkedin;
   }
 
   .recordIcon {
-    @extend .fa;
-    @extend .fa-microphone;
+    @extend .si;
+    @extend .si-microphone;
     width: 11px;
     height: 15px;
     display: inline-block;
@@ -108,7 +108,7 @@
   }
 
   .infoIcon {
-    @extend .fa, .fa-info-circle;
+    @extend .si, .si-info;
   }
 
   /* mainSection styles */
