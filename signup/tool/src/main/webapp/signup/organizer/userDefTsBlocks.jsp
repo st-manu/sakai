@@ -176,11 +176,11 @@
 											<h:outputText value="&nbsp;" escape="false"/>
 									</f:facet>
 										<h:commandLink action="#{UserDefineTimeslotBean.deleteTSblock}" rendered="#{tsWrapper.newlyAddedTS || UserDefineTimeslotBean.placeOrderBean == UserDefineTimeslotBean.copyBeanOrderName}" actionListener="#{UserDefineTimeslotBean.validateTimeslots}">
-											<i class="bi bi-plus-circle-fill" aria-label="new"></i>
-							        		<i class="bi bi-trash" aria-label="delete"></i>
+											<i class="si si-add" aria-label="new"></i>
+									<i class="si si-trash" aria-label="delete"></i>
 							        	</h:commandLink>
 							        	<h:commandLink action="#{UserDefineTimeslotBean.deleteTSblock}" rendered="#{!tsWrapper.newlyAddedTS && UserDefineTimeslotBean.placeOrderBean != UserDefineTimeslotBean.copyBeanOrderName }" actionListener="#{UserDefineTimeslotBean.validateTimeslots}" onclick="return confirm('#{msgs.confirm_cancel}');">
-							        		<i class="bi bi-trash" aria-label="delete"></i>
+									<i class="si si-trash" aria-label="delete"></i>
 							        	</h:commandLink>
 								</t:column>
 						    	<t:column rendered="#{!tsWrapper.deleted}">
@@ -220,7 +220,7 @@
 					    <h:outputText id="addMoreTS_1" value ="&nbsp;" escape="false" styleClass="titleText" />
 					    <h:panelGrid columns="1" id="addMoreTS_2">
 					    	<h:commandLink id="cmdlnk90" onclick="SPNR.disableControlsAndSpin(this, null);" action="#{UserDefineTimeslotBean.addOneTSBlock}" styleClass="activeTag" actionListener="#{UserDefineTimeslotBean.validateTimeslots}">
-					    		<span class="fa fa-plus" aria-hidden="true"></span>
+					    		<span class="si si-add" aria-hidden="true"></span>
 					    	 	<h:outputLabel value="#{msgs.add_more_ts}" styleClass="activeTag"/>
 					    	 </h:commandLink>					    	  
 					    </h:panelGrid>					    

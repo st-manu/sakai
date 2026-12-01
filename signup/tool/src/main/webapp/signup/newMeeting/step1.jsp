@@ -138,11 +138,11 @@
                         </h:inputText>
                         
                         <h:commandLink id="customLocationLabel" styleClass="btn btn-link btn-sm ps-3" onclick="handleDropDownAndInput('meeting:customLocationLabel','meeting:customLocationLabel_undo','meeting:customLocation','meeting:selectedLocation'); return false;" rendered="#{!NewSignupMeetingBean.allLocationsEmpty}">
-                            <span class="fa fa-plus me-1" aria-hidden="true"></span>
+                            <span class="si si-add me-1" aria-hidden="true"></span>
                             <h:outputText value="#{msgs.tab_event_location_custom}" escape="false" style="vertical-align: middle;"/>
                         </h:commandLink>
                         <h:commandLink id="customLocationLabel_undo" styleClass="btn btn-link btn-sm ps-3" style="display:none" onclick="handleDropDownAndInput('meeting:customLocationLabel','meeting:customLocationLabel_undo','meeting:customLocation','meeting:selectedLocation'); return false;" rendered="#{!NewSignupMeetingBean.allLocationsEmpty}">
-                            <span class="fa fa-minus me-1" aria-hidden="true"></span>
+                            <span class="si si-dash me-1" aria-hidden="true"></span>
                             <h:outputText value="#{msgs.event_custom_undo}" escape="false" style="vertical-align: middle;"/>
                         </h:commandLink>
 
@@ -165,11 +165,11 @@
                         </h:inputText>
                         
                         <h:commandLink id="customCategoryLabel" styleClass="btn btn-link btn-sm ps-3" onclick="handleDropDownAndInput('meeting:customCategoryLabel','meeting:customCategoryLabel_undo','meeting:customCategory','meeting:selectedCategory'); return false;" rendered="#{NewSignupMeetingBean.categoriesExist}">
-                            <span class="fa fa-plus me-1" aria-hidden="true"></span>
+                            <span class="si si-add me-1" aria-hidden="true"></span>
                             <h:outputText value="#{msgs.event_category_custom}" escape="false" style="vertical-align: middle;"/>
                         </h:commandLink>
                         <h:commandLink id="customCategoryLabel_undo" styleClass="btn btn-link btn-sm ps-3" style="display:none" onclick="handleDropDownAndInput('meeting:customCategoryLabel','meeting:customCategoryLabel_undo','meeting:customCategory','meeting:selectedCategory'); return false;" rendered="#{NewSignupMeetingBean.categoriesExist}">
-                            <span class="fa fa-minus me-1" aria-hidden="true"></span>
+                            <span class="si si-dash me-1" aria-hidden="true"></span>
                             <h:outputText value="#{msgs.event_custom_undo}" escape="false" style="vertical-align: middle;"/>
                         </h:commandLink>
 
@@ -347,12 +347,12 @@
                         <h:panelGroup rendered="#{NewSignupMeetingBean.otherSitesAvailability}">
                             <span id="imageOpen_otherSites" style="display:none">
                                 <h:commandLink styleClass="btn btn-link btn-sm" onclick="showDetails('imageOpen_otherSites','imageClose_otherSites','otherSites'); return false;">
-                                    <span class="fa fa-minus" aria-hidden="true"></span>
+                                    <span class="si si-dash" aria-hidden="true"></span>
                                 </h:commandLink>
                             </span>
                             <span id="imageClose_otherSites">
                                 <h:commandLink styleClass="btn btn-link btn-sm" onclick="showDetails('imageOpen_otherSites','imageClose_otherSites','otherSites'); return false;">
-                                    <span class="fa fa-plus" aria-hidden="true"></span>
+                                    <span class="si si-add" aria-hidden="true"></span>
                                 </h:commandLink>
                             </span>
                             <h:commandLink styleClass="btn btn-link btn-sm" style="font-weight:bold;" onclick="showDetails('imageOpen_otherSites','imageClose_otherSites','otherSites'); return false;">
@@ -459,12 +459,12 @@
                             </h:panelGroup>
                             <h:panelGroup id="createEditTS" style="display:none;padding-left:35px;">
                                 <h:commandLink id="createTS" action="#{NewSignupMeetingBean.createUserDefTimeSlots}" rendered="#{!NewSignupMeetingBean.userDefineTimeslotBean.userEverCreateCTS}">
-                                    <i class="bi bi-calendar-plus openCloseImageIcon" style="border:none;cursor:pointer; padding-right:5px;" aria-label="Calendar"></i>
+                                    <i class="si si-calendar-plus openCloseImageIcon" style="border:none;cursor:pointer; padding-right:5px;" aria-label="Calendar"></i>
                                     <h:outputText value="#{msgs.label_create_timeslots}" escape="false" styleClass="activeTag"/>
                                 </h:commandLink>
                                 <h:panelGroup rendered="#{NewSignupMeetingBean.userDefineTimeslotBean.userEverCreateCTS}">
                                     <h:commandLink action="#{NewSignupMeetingBean.editUserDefTimeSlots}" >
-                                        <span class="fa fa-plus" aria-hidden="true" style="padding-right:5px;"></span>
+                                        <span class="si si-add" aria-hidden="true" style="padding-right:5px;"></span>
                                         <h:outputText value="#{msgs.label_edit_timeslots}" escape="false"/>
                                     </h:commandLink>
                                 </h:panelGroup>
