@@ -16,15 +16,15 @@
 --%>
 <h:panelGroup>
   <button class="button" id="expandLink" onclick="return false;">
-    <span class="fa fa-expand" aria-hidden="true"></span>
+    <span class="si si-expand" aria-hidden="true"></span>
     <h:outputText value="#{msgs.expandAll}"/>
   </button>
   <button class="button" id="collapseLink" onclick="return false;" style="display:none;">
-    <span class="fa fa-compress" aria-hidden="true"></span>
+    <span class="si si-compress" aria-hidden="true"></span>
     <h:outputText value="#{msgs.collapseAll}"/>
   </button>
   <h:outputLink styleClass="button" id="print" value="javascript:printFriendly('#{SyllabusTool.printFriendlyUrl}');">
-    <span class="fa fa-print" aria-hidden="true"></span>
+    <span class="si si-print" aria-hidden="true"></span>
     <h:outputText value="#{msgs.printView}"/>
   </h:outputLink>
 </h:panelGroup>

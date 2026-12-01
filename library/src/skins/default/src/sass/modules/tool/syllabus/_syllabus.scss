@@ -7,8 +7,8 @@
     cursor: pointer;
 
     &:before {
-      @extend .fa;
-      @extend .fa-pencil;
+      @extend .si;
+      @extend .si-edit;
 
       color: var(--link-color);
 
@@ -103,11 +103,11 @@
           .edit-actions {
             float: right;
 
-            .fa {
+            .si {
               color: var(--sakai-text-color-1) !important;
             }
           }
-          .fa.fa-arrows {
+          .si.si-arrows {
             color: var(--sakai-text-color-1) !important;
           }
 
@@ -143,7 +143,7 @@
         padding: 8px;
         text-align: center;
     }
-    .fa-times {
+    .si-close {
       color: var(--errorBanner-color);
       
     }

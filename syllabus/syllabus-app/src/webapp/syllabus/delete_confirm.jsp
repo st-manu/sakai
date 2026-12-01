@@ -75,7 +75,7 @@
 							<h:outputText  value="#{msgs.delConfHeaderRemove}" />
 						</f:facet>
 						<f:subview id="deleteImg" rendered="#{eachEntry.selected}">
-							<f:verbatim><div class="remove"><span class="fa fa-times" onclick="$('.datInputStart').focus();"></span></div></f:verbatim>
+							<f:verbatim><div class="remove"><span class="si si-close" onclick="$('.datInputStart').focus();"></span></div></f:verbatim>
 						</f:subview>
 					</h:column>
 				</h:dataTable>

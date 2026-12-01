@@ -41,7 +41,7 @@
         <h:outputLabel for="urlValue" styleClass="input-group-text"><h:outputText value="#{msgs.syllabus_url}"/></h:outputLabel>
         <h:inputText id="urlValue" value="#{SyllabusTool.currentRediredUrl}" styleClass="form-control" />
         <button class="btn btn-outline-secondary position-absolute top-0 end-0 clear-input-btn" type="button" onclick="clearRedirectInput()">
-          <span class="fa fa-times-circle-o" aria-hidden="true"></span>
+          <span class="si si-cancel" aria-hidden="true"></span>
         </button>
       </div>
     </div>
