@@ -11,8 +11,8 @@
 	<body class="portalBody Mrphs-portalBody">
 		<div id="Mrphs-choice" class="Mrphs-portalWrapper">
 			<fieldset>
-				<h1 th:if="${googledriveConfigured == true}" th:text=" #{googledrive_configured}" class="fa fa-google" aria-hidden="true">GOOGLE_DRIVE_INTEGRATED</h1>
-				<h1 th:if="${googledriveConfigured == false}" th:text=" #{googledrive_error}" class="fa fa-google" aria-hidden="true">GOOGLE_DRIVE_ERROR</h1>
+				<h1 th:if="${googledriveConfigured == true}" th:text=" #{googledrive_configured}" class="si si-google" aria-hidden="true">GOOGLE_DRIVE_INTEGRATED</h1>
+				<h1 th:if="${googledriveConfigured == false}" th:text=" #{googledrive_error}" class="si si-google" aria-hidden="true">GOOGLE_DRIVE_ERROR</h1>
 				<p class="buttons">
 					<span th:text="#{googledrive_button_msg}">BACK_BUTTON_MESSAGE</span>
 					<a th:text="#{googledrive_back}" th:href="${pickerRedirectUrl}" th:title="#{googledrive_button_msg}"></a>
