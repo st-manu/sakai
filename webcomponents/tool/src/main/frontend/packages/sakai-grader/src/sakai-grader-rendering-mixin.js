@@ -251,14 +251,14 @@ export const graderRenderingMixin = Base => class extends Base {
 
   _renderSaved() {
 
-    return html`<span class="saved fa fa-check-circle ${this._saveSucceeded ? "d-inline" : "d-none"} text-success"
+    return html`<span class="si saved si-check-circle ${this._saveSucceeded ? "d-inline" : "d-none"} text-success"
                   title="${this._i18n.saved_successfully}">
                 </span>`;
   }
 
   _renderFailed() {
 
-    return html`<span class="saved failed fa fa-times-circle ${this._saveFailed ? "d-inline" : "d-none"} text-danger"
+    return html`<span class="si saved failed si-cancel ${this._saveFailed ? "d-inline" : "d-none"} text-danger"
                   title="${this._i18n.failed_save}">
                 </span>`;
   }
@@ -314,7 +314,7 @@ export const graderRenderingMixin = Base => class extends Base {
               data-bs-container="body"
               data-bs-placement="auto"
               data-bs-content="${this._i18n["peerassessment.peerGradeInfo"]}">
-            <span class="fa fa-info-circle"></span>
+            <span class="si si-info"></span>
           </button>
         ` : nothing }
       ` : nothing }
@@ -829,7 +829,7 @@ export const graderRenderingMixin = Base => class extends Base {
               <div class="submitted-time ${this._submission.draft ? "draft-time" : ""}">${this._submission.submittedTime}</div>
               ${this._submission.late ? html`<div class="grader-late ms-2">${this._i18n["grades.lateness.late"]}</div>` : ""}
               ${this._submission.returned ? html`
-                <div class="ms-2"><span class="grader-returned fa fa-eye" title="${this._i18n.returned_tooltip}"></span></div>
+                <div class="ms-2"><span class="si grader-returned si-visible" title="${this._i18n.returned_tooltip}"></span></div>
               ` : nothing }
             </div>
             ${this._submission.groupId && this._submission.hasSubmittedDate ? html`<div class="grader-group-members">${this._submission.groupMembers}</div>` : nothing }
