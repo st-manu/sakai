@@ -142,7 +142,7 @@
 
                         <h:panelGroup rendered="#{not empty takeable.alternativeDeliveryUrl}">
                             <a href="<h:outputText value="#{takeable.alternativeDeliveryUrl}" escape="false" />" title="Proctored Assessment Link">
-                              <span class="fa fa-user-circle-o" title="Proctored Assessment Link"></span>
+                              <span class="si si-person-circle" title="Proctored Assessment Link"></span>
                               <h:outputText value="#{takeable.assessmentTitle}" escape="false" />
                             </a>
                         </h:panelGroup>

@@ -36,7 +36,7 @@ should be included in file searchPreview
     <h:column>
       <h:dataTable value="#{itemText.answerArraySorted}" var="answer">
         <h:column>
-          <h:panelGroup id="image2" styleClass="samigo-inline-radio fa fa-circle-o"></h:panelGroup>
+          <h:panelGroup id="image2" styleClass="samigo-inline-radio si-empty-circle"></h:panelGroup>
           <h:outputText escape="false" value="#{answer.text}" >
           	<f:converter converterId="org.sakaiproject.tool.assessment.jsf.convert.AnswerSurveyConverter" /> 
           </h:outputText>

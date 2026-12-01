@@ -18,38 +18,38 @@
 **********************************************************************************/
 --%>
 <%-- Application Extensions --%>
-<h:panelGroup rendered="#{attach.mimeType == 'application/mac-binhex40'}" styleClass="fa fa-file-o"></h:panelGroup>
-<h:panelGroup rendered="#{attach.mimeType == 'application/mathematica'}" styleClass="fa fa-file-o"></h:panelGroup>
-<h:panelGroup rendered="#{attach.mimeType == 'application/postscript'}" styleClass="fa fa-file-o"></h:panelGroup>
-<h:panelGroup rendered="#{attach.mimeType == 'application/x-stuffit'}" styleClass="fa fa-file-o"></h:panelGroup>
-<h:panelGroup rendered="#{attach.mimeType == 'application/octet-stream'}" styleClass="fa fa-file-o"></h:panelGroup>
-<h:panelGroup rendered="#{attach.mimeType == 'application/pdf'}" styleClass="fa fa-file-pdf-o"></h:panelGroup>
-<h:panelGroup rendered="#{attach.mimeType == 'application/msword'}" styleClass="fa fa-file-word-o"></h:panelGroup>
-<h:panelGroup rendered="#{attach.mimeType == 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}" styleClass="fa fa-file-word-o"></h:panelGroup>
-<h:panelGroup rendered="#{attach.mimeType == 'application/vnd.ms-excel'}" styleClass="fa fa-file-excel-o"></h:panelGroup>
-<h:panelGroup rendered="#{attach.mimeType == 'application/vnd.ms-powerpoint'}" styleClass="fa fa-file-powerpoint-o"></h:panelGroup>
-<h:panelGroup rendered="#{attach.mimeType == 'application/xhtml+xml'}" styleClass="fa fa-file-code-o"></h:panelGroup>
-<h:panelGroup rendered="#{attach.mimeType == 'application/xml'}" styleClass="fa fa-file-code-o"></h:panelGroup>
-<h:panelGroup rendered="#{attach.mimeType == 'application/xml-dtd'}" styleClass="fa fa-file-code-o"></h:panelGroup>
-<h:panelGroup rendered="#{attach.mimeType == 'application/zip'}" styleClass="fa fa-file-archive-o"></h:panelGroup>
+<h:panelGroup rendered="#{attach.mimeType == 'application/mac-binhex40'}" styleClass="si-file-earmark"></h:panelGroup>
+<h:panelGroup rendered="#{attach.mimeType == 'application/mathematica'}" styleClass="si-file-earmark"></h:panelGroup>
+<h:panelGroup rendered="#{attach.mimeType == 'application/postscript'}" styleClass="si-file-earmark"></h:panelGroup>
+<h:panelGroup rendered="#{attach.mimeType == 'application/x-stuffit'}" styleClass="si-file-earmark"></h:panelGroup>
+<h:panelGroup rendered="#{attach.mimeType == 'application/octet-stream'}" styleClass="si-file-earmark"></h:panelGroup>
+<h:panelGroup rendered="#{attach.mimeType == 'application/pdf'}" styleClass="si-file-earmark-pdf"></h:panelGroup>
+<h:panelGroup rendered="#{attach.mimeType == 'application/msword'}" styleClass="si-file-earmark-word"></h:panelGroup>
+<h:panelGroup rendered="#{attach.mimeType == 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}" styleClass="si-file-earmark-word"></h:panelGroup>
+<h:panelGroup rendered="#{attach.mimeType == 'application/vnd.ms-excel'}" styleClass="si-file-earmark-excel"></h:panelGroup>
+<h:panelGroup rendered="#{attach.mimeType == 'application/vnd.ms-powerpoint'}" styleClass="si-file-earmark-ppt"></h:panelGroup>
+<h:panelGroup rendered="#{attach.mimeType == 'application/xhtml+xml'}" styleClass="si-file-earmark-code"></h:panelGroup>
+<h:panelGroup rendered="#{attach.mimeType == 'application/xml'}" styleClass="si-file-earmark-code"></h:panelGroup>
+<h:panelGroup rendered="#{attach.mimeType == 'application/xml-dtd'}" styleClass="si-file-earmark-code"></h:panelGroup>
+<h:panelGroup rendered="#{attach.mimeType == 'application/zip'}" styleClass="si-file-earmark-zip"></h:panelGroup>
 <%-- Audio Extensions --%>
-<h:panelGroup rendered="#{attach.mimeType == 'audio/basic'}" styleClass="fa fa-file-audio-o"></h:panelGroup>
-<h:panelGroup rendered="#{attach.mimeType == 'audio/mpeg'}" styleClass="fa fa-file-audio-o"></h:panelGroup>
-<h:panelGroup rendered="#{attach.mimeType == 'audio/x-wav'}" styleClass="fa fa-file-audio-o"></h:panelGroup>
-<h:panelGroup rendered="#{attach.mimeType == 'audio/x-mpegurl'}" styleClass="fa fa-file-audio-o"></h:panelGroup>
+<h:panelGroup rendered="#{attach.mimeType == 'audio/basic'}" styleClass="si-file-earmark-audio"></h:panelGroup>
+<h:panelGroup rendered="#{attach.mimeType == 'audio/mpeg'}" styleClass="si-file-earmark-audio"></h:panelGroup>
+<h:panelGroup rendered="#{attach.mimeType == 'audio/x-wav'}" styleClass="si-file-earmark-audio"></h:panelGroup>
+<h:panelGroup rendered="#{attach.mimeType == 'audio/x-mpegurl'}" styleClass="si-file-earmark-audio"></h:panelGroup>
 <%-- Image Extensions --%>
-<h:panelGroup rendered="#{attach.mimeType == 'image/vnd.djvu'}" styleClass="fa fa-file-image-o"></h:panelGroup>
-<h:panelGroup rendered="#{attach.mimeType == 'image/bmp'}" styleClass="fa fa-file-image-o"></h:panelGroup>
-<h:panelGroup rendered="#{attach.mimeType == 'image/gif'}" styleClass="fa fa-file-image-o"></h:panelGroup>
-<h:panelGroup rendered="#{attach.mimeType == 'image/jpeg'}" styleClass="fa fa-file-image-o"></h:panelGroup>
-<h:panelGroup rendered="#{attach.mimeType == 'image/tiff'}" styleClass="fa fa-file-image-o"></h:panelGroup>
-<h:panelGroup rendered="#{attach.mimeType == 'image/png'}" styleClass="fa fa-file-image-o"></h:panelGroup>
+<h:panelGroup rendered="#{attach.mimeType == 'image/vnd.djvu'}" styleClass="si-file-image"></h:panelGroup>
+<h:panelGroup rendered="#{attach.mimeType == 'image/bmp'}" styleClass="si-file-image"></h:panelGroup>
+<h:panelGroup rendered="#{attach.mimeType == 'image/gif'}" styleClass="si-file-image"></h:panelGroup>
+<h:panelGroup rendered="#{attach.mimeType == 'image/jpeg'}" styleClass="si-file-image"></h:panelGroup>
+<h:panelGroup rendered="#{attach.mimeType == 'image/tiff'}" styleClass="si-file-image"></h:panelGroup>
+<h:panelGroup rendered="#{attach.mimeType == 'image/png'}" styleClass="si-file-image"></h:panelGroup>
 <%-- Text Extensions --%>
-<h:panelGroup rendered="#{attach.mimeType == 'text/html'}" styleClass="fa fa-file-code-o"></h:panelGroup>
-<h:panelGroup rendered="#{attach.mimeType == 'text/url'}" styleClass="fa fa-file-code-o"></h:panelGroup>
-<h:panelGroup rendered="#{attach.mimeType == 'text/plain'}" styleClass="fa fa-file-text-o"></h:panelGroup>
-<h:panelGroup rendered="#{attach.mimeType == 'text/xml'}" styleClass="fa fa-file-text-o"></h:panelGroup>
+<h:panelGroup rendered="#{attach.mimeType == 'text/html'}" styleClass="si-file-earmark-code"></h:panelGroup>
+<h:panelGroup rendered="#{attach.mimeType == 'text/url'}" styleClass="si-file-earmark-code"></h:panelGroup>
+<h:panelGroup rendered="#{attach.mimeType == 'text/plain'}" styleClass="si-file-text"></h:panelGroup>
+<h:panelGroup rendered="#{attach.mimeType == 'text/xml'}" styleClass="si-file-text"></h:panelGroup>
 <%-- Video Extensions --%>
-<h:panelGroup rendered="#{attach.mimeType == 'video/mpeg'}" styleClass="fa fa-file-video-o"></h:panelGroup>
-<h:panelGroup rendered="#{attach.mimeType == 'video/quicktime'}" styleClass="fa fa-file-video-o"></h:panelGroup>
+<h:panelGroup rendered="#{attach.mimeType == 'video/mpeg'}" styleClass="si-file-earmark-video"></h:panelGroup>
+<h:panelGroup rendered="#{attach.mimeType == 'video/quicktime'}" styleClass="si-file-earmark-video"></h:panelGroup>
 

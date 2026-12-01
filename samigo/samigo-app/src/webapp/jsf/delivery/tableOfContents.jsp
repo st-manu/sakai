@@ -171,7 +171,7 @@ function saveTime()
                     <h:outputText value="#{part.nonDefaultText} - " />
                     <h:outputText value="#{part.questions-part.unansweredQuestions}/#{part.questions} #{deliveryMessages.ans_q}, " />
                     <h:outputText value="#{part.pointsDisplayString}#{deliveryMessages.splash}#{part.roundedMaxPoints} #{deliveryMessages.pt}" />
-                    <h:outputText escape="false" rendered="#{part.timedSection}" value=" <i title='#{authorMessages.timed}' class='fa fa-clock-o'></i>" />
+                    <h:outputText escape="false" rendered="#{part.timedSection}" value=" <i title='#{authorMessages.timed}' class='si si-clock'></i>" />
                 </label>
                 <f:param name="partnumber" value="#{part.number}" />
                 <f:param name="questionnumber" value="1" />
@@ -202,7 +202,7 @@ function saveTime()
                   <h:outputText escape="false" value=" (#{question.pointsDisplayString}#{deliveryMessages.splash}#{question.roundedMaxPointsToDisplay} #{deliveryMessages.pt})" rendered="#{(delivery.settings.displayScoreDuringAssessments != '2' && question.itemData.scoreDisplayFlag) || question.pointsDisplayString!=''}">
                     <f:convertNumber maxFractionDigits="2" groupingUsed="false"/>
                   </h:outputText>
-                  <h:outputText escape="false" rendered="#{question.timedQuestion}" value=" <i title='#{authorMessages.timed}' class='fa fa-clock-o'></i>" />
+                  <h:outputText escape="false" rendered="#{question.timedQuestion}" value=" <i title='#{authorMessages.timed}' class='si si-clock'></i>" />
                   </label>
                   <f:param name="partnumber" value="#{part.number}" />
                   <f:param name="questionnumber" value="#{question.number}" />

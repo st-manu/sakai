@@ -312,7 +312,7 @@
                         </h:panelGroup>
 
                         <h:panelGroup rendered="#{assessment['class'].simpleName == 'PublishedAssessmentFacade' and assessment.status == 3}">
-                            <h:outputText styleClass="highlight fa fa-fw fa-exclamation-circle" title="#{authorFrontDoorMessages.retracted_for_edit}" />
+                            <h:outputText styleClass="highlight si-fw si-alert" title="#{authorFrontDoorMessages.retracted_for_edit}" />
                         </h:panelGroup>
 
                         <h:outputText styleClass="spanValue" value="#{assessment.title}" />

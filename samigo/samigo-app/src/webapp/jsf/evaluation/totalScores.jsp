@@ -287,7 +287,7 @@ function showLoadingMessage() {
 
        <h:commandLink styleClass="sam-scoretable-deleteattempt" title="#{commonMessages.delete_attempt}" action="totalScores" immediate="true" rendered="true" >
          <h:panelGroup rendered="#{description.assessmentGradingId ne '-1'}">
-	     <span class="fa fa-trash" aria-hidden="true"></span>
+	     <span class="si si-trash" aria-hidden="true"></span>
 	     <span class="sr-only"><h:outputText value="#{commonMessages.delete}" /></span>
          </h:panelGroup>
          <f:actionListener  type="org.sakaiproject.tool.assessment.ui.listener.evaluation.GrantSubmissionListener" />
@@ -341,10 +341,10 @@ function showLoadingMessage() {
      <span class="itemAction">
        <h:panelGroup rendered="#{description.email != null && description.email != ''}">
          <h:outputText value="<a href=\"mailto:#{description.email}?subject=#{totalScores.assessmentName} #{commonMessages.feedback}\">" escape="false" />
-         <h:outputText value="<span class=\"fa fa-envelope\" aria-hidden=\"true\"></span><span class=\"sr-only\">#{evaluationMessages.email}</span></a> " escape="false" />
+         <h:outputText value="<span class=\"si-envelope\" aria-hidden=\"true\"></span><span class=\"sr-only\">#{evaluationMessages.email}</span></a> " escape="false" />
        </h:panelGroup>
        <h:panelGroup rendered="#{not empty description.alternativeInstructorReviewUrl}">
-         <h:outputText value="<a target=\"blank\" href=\"#{description.alternativeInstructorReviewUrl}\"><span class=\"fa fa-video-camera\" aria-hidden=\"true\"></span><span class=\"sr-only\">#{evaluationMessages.instructor_review}</span></a>" escape="false" />
+         <h:outputText value="<a target=\"blank\" href=\"#{description.alternativeInstructorReviewUrl}\"><span class=\"si-video-camera\" aria-hidden=\"true\"></span><span class=\"sr-only\">#{evaluationMessages.instructor_review}</span></a>" escape="false" />
        </h:panelGroup>
      </span>
     </h:column>
@@ -387,10 +387,10 @@ function showLoadingMessage() {
      <span class="itemAction">
        <h:panelGroup rendered="#{description.email != null && description.email != ''}">
          <h:outputText value="<a href=\"mailto:#{description.email}?subject=#{totalScores.assessmentName} #{commonMessages.feedback}\">" escape="false" />
-         <h:outputText value="<span class=\"fa fa-envelope\" aria-hidden=\"true\"></span><span class=\"sr-only\">#{evaluationMessages.email}</span></a> " escape="false" />
+         <h:outputText value="<span class=\"si-envelope\" aria-hidden=\"true\"></span><span class=\"sr-only\">#{evaluationMessages.email}</span></a> " escape="false" />
        </h:panelGroup>
        <h:panelGroup rendered="#{not empty description.alternativeInstructorReviewUrl}">
-         <h:outputText value="<a target=\"_blank\" href=\"#{description.alternativeInstructorReviewUrl}\"><span class=\"fa fa-video-camera\" aria-hidden=\"true\"></span><span class=\"sr-only\">#{evaluationMessages.instructor_review}</span></a>" escape="false" />
+         <h:outputText value="<a target=\"_blank\" href=\"#{description.alternativeInstructorReviewUrl}\"><span class=\"si-video-camera\" aria-hidden=\"true\"></span><span class=\"sr-only\">#{evaluationMessages.instructor_review}</span></a>" escape="false" />
        </h:panelGroup>
 	 </span>
 
