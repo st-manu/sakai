@@ -1,0 +1,118 @@
+.sakai-modal {
+  display: flex;
+  flex-direction: column;
+  width: min(36rem, 95vw);
+  max-height: min(90vh, 56rem);
+  max-width: 95vw;
+  overflow: hidden;
+  border: var(--sakai-border-width) solid var(--sakai-border-subtle);
+  border-radius: var(--sakai-radius-xl);
+  background: var(--sakai-surface-raised);
+  box-shadow: var(--sakai-elevation-modal);
+  color: var(--sakai-text-primary);
+}
+
+/* Bootstrap modal content: the dialog owns the width, so the content fills it. */
+.modal-content.sakai-modal.sakai-modal--dialog {
+  width: 100%;
+  max-width: 100%;
+  max-height: none;
+  border: 0;
+  border-radius: var(--sakai-radius-xl);
+  box-shadow: none;
+  background: var(--sakai-surface-raised);
+  color: var(--sakai-text-primary);
+}
+
+.sakai-modal.sakai-modal--dialog .sakai-modal__header,
+.sakai-modal .sakai-modal__header,
+.sakai-modal > .sakai-modal__header {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sakai-space-3);
+  padding: var(--sakai-space-3) var(--sakai-space-4);
+  border-bottom: var(--sakai-border-width) solid var(--sakai-border-subtle);
+  background: var(--sakai-surface-sunken);
+  color: var(--sakai-text-primary);
+}
+
+.sakai-modal.sakai-modal--dialog .sakai-modal__title,
+.sakai-modal .sakai-modal__title,
+.sakai-modal > .sakai-modal__header .sakai-modal__title {
+  margin: 0;
+  font-family: var(--sakai-font-family-heading);
+  font-size: var(--sakai-text-h3);
+  font-weight: var(--sakai-text-h3-weight);
+  line-height: var(--sakai-text-h3-line);
+  color: var(--sakai-text-primary);
+}
+
+.sakai-modal.sakai-modal--dialog .sakai-modal__header .sakai-modal__close,
+.sakai-modal.sakai-modal--dialog .sakai-modal__close,
+.sakai-modal .sakai-modal__header .sakai-modal__close,
+.sakai-modal .sakai-modal__close,
+.sakai-modal > .sakai-modal__header .sakai-modal__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: var(--sakai-touch-target);
+  height: var(--sakai-touch-target);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background-color: transparent;
+  color: var(--sakai-text-primary);
+  opacity: 1;
+  text-decoration: none;
+  cursor: pointer;
+
+  &:hover,
+  &:focus {
+    background-color: var(--sakai-surface-card);
+    color: var(--sakai-text-primary);
+    opacity: 1;
+    text-decoration: none;
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--sakai-focus-ring);
+  }
+}
+
+.sakai-modal .sakai-modal__body,
+.sakai-modal > .sakai-modal__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: var(--sakai-space-4);
+  overflow: auto;
+}
+
+.sakai-modal .sakai-modal__footer,
+.sakai-modal > .sakai-modal__footer {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sakai-space-2);
+  padding: var(--sakai-space-3) var(--sakai-space-4);
+  margin: 0;
+  border-top: var(--sakai-border-width) solid var(--sakai-border-subtle);
+  background: var(--sakai-surface-sunken);
+}
+
+.sakai-modal .sakai-modal__footer.sakai-actions {
+  justify-content: flex-start;
+}
+
+@container sakai-tool (max-width: 35.999rem) {
+  .sakai-modal {
+    width: 100vw;
+    max-width: 100vw;
+    max-height: 100dvh;
+    border-radius: 0;
+  }
+}
