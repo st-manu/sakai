@@ -11,16 +11,17 @@ $fa-font-path: "./fonts";
  * This mixin should never be called directly as its only use is to output css for icons.
  * In $defaultIcons icon classnames are mapped to existing classnames:
  * For example sakai-acadtermmanage : bi-calendar-plus, will assign the bi-calendar-plus icon
- * to the si-sakai-acadtermmanage class
+ * to the si-sakai-acadtermmanage class. Front-end markup consumes only si-* classes; bi-* names
+ * live in this map and nowhere else.
  * The resulting icon classes should be used together with the si base class, like:
  * si si-sakai-acadtermmanage
  * For skin customization, this icon map can be extended by assigning a similar icon map to
- * the $customIcons varuable
+ * the $customIcons variable
  */
 
 @mixin sakai-icons($customIcons) {
 
-  $iconBaseClass: si;  
+  $iconBaseClass: si;
 
   $defaultIcons: (
     // sakai native tools
@@ -119,79 +120,256 @@ $fa-font-path: "./fonts";
     sakai-scorm-singlepackage-tool : bi-file-zip,
     sakai-scorm-tool : bi-file-zip,
     // other icons
-    add : bi-plus,
-    filter : bi-funnel,
-    save : bi-floppy,
-    arrow-clockwise : bi-arrow-clockwise,
-    attachment : bi-paperclip,
-    check : bi-check,
-    //delete : bi-x,
-    //help : bi-question-circle,
-    //home : bi-bank,
-    //pdf : bi-filetype-pdf,
-    //subsite : bi-level-up,
-    //subsites-list : bi-level-down,
-    calendar: bi-calendar,
+
+    add: bi-plus,
+    address-card: bi-person-vcard,
+    alert: bi-exclamation-circle,
+    all: bi-grid-3x3-gap-fill,
+    all-sites: bi-grid-3x3-gap-fill,
+    archive: bi-archive,
+    arrow-90deg-up: bi-arrow-90deg-up,
+    arrow-clockwise: bi-arrow-clockwise,
+    arrow-counterclockwise: bi-arrow-counterclockwise,
+    arrow-down: bi-arrow-down,
+    arrow-down-circle-fill: bi-arrow-down-circle-fill,
+    arrow-down-up: bi-arrow-down-up,
+    arrow-left: bi-arrow-left,
+    arrow-left-circle-fill: bi-arrow-left-circle-fill,
+    arrow-repeat: bi-arrow-repeat,
+    arrow-return-right: bi-arrow-return-right,
+    arrow-right: bi-arrow-right,
+    arrow-right-circle-fill: bi-arrow-right-circle-fill,
+    arrow-up: bi-arrow-up,
+    arrow-up-circle-fill: bi-arrow-up-circle-fill,
+    arrows: bi-arrows-move,
+    arrows-alt: bi-arrows-move,
+    arrows-expand-vertical: bi-arrows-expand-vertical,
+    arrows-v: bi-arrows-vertical,
+    asterisk: bi-asterisk,
+    attachment: bi-paperclip,
+    award: bi-award,
+    ban: bi-ban,
+    bank: bi-bank,
+    bell: bi-bell,
+    binoculars-fill: bi-binoculars-fill,
+    book: bi-book,
     bookmark: bi-bookmark,
     bookmark-fill: bi-bookmark-fill,
-    subsite: bi-arrow-return-right,
-    close : bi-x,
-    twitter : bi-twitter,
-    external : bi-arrow-up-right-square,
-    folder-open : bi-folder2-open,
-    file-earmark : bi-file-earmark,
-    file-earmark-excel : bi-file-earmark-excel,
-    file-earmark-pdf : bi-file-earmark-pdf,
-    file-earmark-ppt : bi-file-earmark-ppt,
-    file-earmark-text : bi-file-earmark-text,
-    file-earmark-word : bi-file-earmark-word,
-    file-image : bi-file-image,
-    file-quicktime: bi-filetype-mov,
-    sakai-font: bi-file-font,
-    default-tool : bi-puzzle,
-    sakai-filled-right-arrow : bi-arrow-right-circle-fill,
-    edit: bi-pencil,
-    hidden: bi-eye-slash-fill,
-    locked: bi-lock-fill,
-    link : bi-link-45deg,
-    square-x : bi-x-square,
-    trash : bi-trash,
-    settings : bi-gear,
-    info-circle : bi-info-circle,
-    like: bi-hand-thumbs-up,
-    liked: bi-hand-thumbs-up-fill,
-    image: bi-card-image,
-    flag: bi-flag-fill,
-    print: bi-printer-fill,
-    up: bi-arrow-up,
-    down: bi-arrow-down,
-    left: bi-arrow-left,
-    right: bi-arrow-right,
-    ban: fa-ban,
-    caret-up: bi-caret-up,
+    box-arrow-in-right: bi-box-arrow-in-right,
+    box-arrow-right: bi-box-arrow-right,
+    box-arrow-up-right: bi-box-arrow-up-right,
+    bug: bi-bug,
+    calendar: bi-calendar,
+    calendar-check: bi-calendar-check,
+    calendar-plus: bi-calendar-plus,
+    calendar-week: bi-calendar-week,
+    calendar-x: bi-calendar-x,
+    cancel: bi-x-circle,
+    cancelled: bi-x-circle-fill,
+    capslock-fill: bi-capslock-fill,
     caret-down: bi-caret-down,
-    grip-horizontal: bi-grip-horizontal,
-    arrow-left-circle-fill: bi-arrow-left-circle-fill,
-    arrow-right-circle-fill: bi-arrow-right-circle-fill,
-    arrow-up-circle-fill: bi-arrow-up-circle-fill,
-    plus-lg: bi-plus-lg,
-    grid-3x3-fill: bi-grid-3x3-gap-fill,
-    share : bi-share-fill,
-    caret-up-fill: bi-caret-up-fill,
     caret-down-fill: bi-caret-down-fill,
-    remove: bi-x-square-fill,
-    empty-square: bi-square,
-    check-square: bi-check-square,
+    caret-right-fill: bi-caret-right-fill,
+    caret-square-right: bi-caret-right-square,
+    caret-up: bi-caret-up,
+    caret-up-fill: bi-caret-up-fill,
+    cart: bi-cart,
+    chat: bi-chat,
+    chat-dots: bi-chat-dots,
+    chat-fill: bi-chat-fill,
+    chat-left-text: bi-chat-left-text,
+    chat-right-dots: bi-chat-right-dots,
+    chat-right-text: bi-chat-right-text,
+    chat-right-text-fill: bi-chat-right-text-fill,
+    chat-text: bi-chat-text,
+    check: bi-check,
+    check-circle: bi-check-circle,
     check-lg: bi-check-lg,
-    all-sites: bi-grid-3x3-gap-fill,
+    check-square: bi-check-square,
+    chevron-double-down: bi-chevron-double-down,
+    chevron-double-left: bi-chevron-double-left,
+    chevron-double-right: bi-chevron-double-right,
+    chevron-double-up: bi-chevron-double-up,
+    chevron-down: bi-chevron-down,
+    chevron-left: bi-chevron-left,
+    chevron-right: bi-chevron-right,
+    chevron-up: bi-chevron-up,
+    circle: bi-circle-fill,
+    clipboard: bi-clipboard,
+    clock: bi-clock,
+    clock-history: bi-clock-history,
+    close: bi-x,
+    code: bi-code,
+    collapsed: bi-chevron-right,
+    collection-play: bi-collection-play,
+    collection-play-fill: bi-collection-play-fill,
+    columns: bi-columns,
+    comment: bi-chat,
+    compress: bi-arrows-collapse,
+    copy: bi-copy,
+    cubes: bi-boxes,
+    dash: bi-dash-lg,
+    default-tool: bi-puzzle,
+    desktop: bi-display,
+    diagram-3: bi-diagram-3,
+    dislike: bi-hand-thumbs-down,
+    down: bi-arrow-down,
+    download: bi-download,
     drag-handle: bi-list,
+    edit: bi-pencil,
+    edit-square: bi-pencil-square,
+    emoji-smile: bi-emoji-smile,
+    empty-circle: bi-circle,
+    empty-square: bi-square,
+    envelope: bi-envelope,
+    envelope-fill: bi-envelope-fill,
+    envelope-open: bi-envelope-open,
+    envelope-x: bi-envelope-x,
+    exclamation: bi-exclamation,
+    expand: bi-arrows-angle-expand,
+    expanded: bi-chevron-down,
+    external: bi-arrow-up-right-square,
+    eye-slash-fill: bi-eye-slash-fill,
+    facebook: bi-facebook,
+    file-earmark: bi-file-earmark,
+    file-earmark-audio: bi-file-earmark-music,
+    file-earmark-code: bi-file-earmark-code,
+    file-earmark-excel: bi-file-earmark-excel,
+    file-earmark-image: bi-file-earmark-image,
+    file-earmark-pdf: bi-file-earmark-pdf,
+    file-earmark-ppt: bi-file-earmark-ppt,
+    file-earmark-text: bi-file-earmark-text,
+    file-earmark-video: bi-file-earmark-play,
+    file-earmark-word: bi-file-earmark-word,
+    file-earmark-zip: bi-file-earmark-zip,
+    file-excel: bi-file-excel,
+    file-image: bi-file-image,
+    file-quicktime: bi-filetype-mov,
+    file-text: bi-file-earmark-text,
+    files: bi-files,
+    filetype-csv: bi-filetype-csv,
+    filter: bi-funnel,
+    flag: bi-flag-fill,
+    flask: bi-eyedropper,
+    folder: bi-folder,
+    folder-fill: bi-folder-fill,
+    folder-open: bi-folder2-open,
+    folder-symlink: bi-folder-symlink,
+    frown: bi-emoji-frown,
+    github: bi-github,
+    globe: bi-globe,
+    globe-americas: bi-globe-americas,
+    graph-up: bi-graph-up,
+    google: bi-google,
+    graduation-cap: bi-mortarboard,
+    grid: bi-grid,
+    grid-1x2: bi-grid-1x2,
+    grid-3x3-fill: bi-grid-3x3-gap-fill,
+    grip-horizontal: bi-grip-horizontal,
+    grip-vertical: bi-grip-vertical,
+    hashtag: bi-hash,
+    heart: bi-heart,
+    heart-fill: bi-heart-fill,
+    heartbreak-fill: bi-heartbreak-fill,
+    help: bi-question-circle,
+    hidden: bi-eye-slash-fill,
+    hourglass: bi-hourglass,
+    hourglass-end: bi-hourglass-bottom,
+    hourglass-split: bi-hourglass-split,
+    house: bi-house,
+    house-fill: bi-house-fill,
+    id-card: bi-person-vcard,
+    image: bi-card-image,
+    info: bi-info-circle,
+    info-circle: bi-info-circle,
+    info-circle-fill: bi-info-circle-fill,
+    journals: bi-journals,
+    key-fill: bi-key-fill,
+    left: bi-arrow-left,
+    lightbulb-fill: bi-lightbulb-fill,
+    like: bi-hand-thumbs-up,
+    like-fill: bi-hand-thumbs-up-fill,
+    liked: bi-hand-thumbs-up-fill,
+    link: bi-link-45deg,
+    linkedin: bi-linkedin,
+    list: bi-list,
+    list-check: bi-list-check,
+    list-ol: bi-list-ol,
+    list-ul: bi-list-ul,
+    locked: bi-lock-fill,
+    microphone: bi-mic-fill,
+    minus: bi-dash-circle,
+    moon: bi-moon,
+    patch-check: bi-patch-check,
+    people: bi-people,
+    percent: bi-percent,
+    person-circle: bi-person-circle,
+    person-fill: bi-person-fill,
+    person-square: bi-person-square,
+    person-workspace: bi-person-workspace,
+    picture: bi-image,
     pin: bi-pin,
     pin-fill: bi-pin-fill,
-    eye-slash-fill: bi-eye-slash-fill,
+    play: bi-play-fill,
+    play-btn: bi-play-btn,
+    play-btn-fill: bi-play-btn-fill,
+    play-circle: bi-play-circle,
+    plus-circle: bi-plus-circle,
+    plus-lg: bi-plus-lg,
+    power-off: bi-power,
+    print: bi-printer-fill,
+    printer-fill: bi-printer-fill,
     question: bi-question,
+    quote: bi-quote,
+    refresh: bi-arrow-clockwise,
+    remove: bi-x-square-fill,
+    reply-all-fill: bi-reply-all-fill,
+    reply-fill: bi-reply-fill,
+    right: bi-arrow-right,
+    rocket: bi-rocket,
+    sakai-filled-right-arrow: bi-arrow-right-circle-fill,
+    sakai-font: bi-file-font,
+    save: bi-floppy,
+    search: bi-search,
+    settings: bi-gear,
+    share-fill: bi-share-fill,
+    sign-out: bi-box-arrow-right,
+    slash-circle: bi-slash-circle,
+    sliders: bi-sliders,
+    smartwatch: bi-smartwatch,
+    sort-down: bi-sort-down,
+    sort-up: bi-sort-up,
+    spinner: bi-arrow-repeat,
+    square-x: bi-x-square,
+    star: bi-star,
+    star-fill: bi-star-fill,
+    stop: bi-stop-fill,
+    subsite: bi-arrow-return-right,
+    success: bi-check-circle-fill,
+    sun: bi-sun,
+    table: bi-table,
+    textarea-t: bi-textarea-t,
+    th-large: bi-grid-3x3-gap-fill,
+    three-dots: bi-three-dots,
+    three-dots-vertical: bi-three-dots-vertical,
+    toggle-off: bi-toggle-off,
+    toggle-on: bi-toggle-on,
+    trash: bi-trash,
+    twitter: bi-twitter,
+    type: bi-type,
+    unlink: bi-slash-circle,
+    unlocked: bi-unlock-fill,
+    up: bi-arrow-up,
+    upload: bi-upload,
+    video-camera: bi-camera-video-fill,
+    view-list: bi-view-list,
+    visible: bi-eye,
+    visible-fill: bi-eye-fill,
+    volume-off: bi-volume-off-fill,
+    volume-up: bi-volume-up-fill,
     warning: bi-exclamation-lg,
-    expanded: bi-chevron-down,
-    collapsed: bi-chevron-right
+    windows: bi-windows,
+
   );
 
 
@@ -215,3 +393,53 @@ $customIcons: () !default;
 // call the mixin to actually create css for icons
 @include sakai-icons($customIcons);
 
+// Ensure elements using an si-* icon class also get the Bootstrap Icons font when
+// legacy markup or dynamic producers omit the explicit si base class.
+[class^="si-"]::before,
+[class*=" si-"]::before {
+  display: inline-block;
+  font-family: bootstrap-icons !important;
+  font-style: normal;
+  font-weight: normal !important;
+  font-variant: normal;
+  line-height: 1;
+  text-transform: none;
+  vertical-align: -.125em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+
+.si-sm {
+  font-size: var(--sakai-icon-sm, 16px);
+}
+
+.si-md {
+  font-size: var(--sakai-icon-md, 20px);
+}
+
+.si-fw {
+  width: 1.25em;
+  text-align: center;
+}
+
+.si-2x {
+  font-size: calc(var(--sakai-icon-md, 20px) * 2);
+}
+
+.si-3x {
+  font-size: calc(var(--sakai-icon-md, 20px) * 3);
+}
+
+.si-spin {
+  animation: si-spin 2s linear infinite;
+}
+
+@keyframes si-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.si-lg {
+  font-size: var(--sakai-icon-lg, 24px);
+}

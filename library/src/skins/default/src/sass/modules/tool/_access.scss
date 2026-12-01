@@ -1,7 +1,7 @@
 // Reusable Mixin for File Icons
-@mixin fa-file-icon($icon) {
+@mixin sakai-file-icon($icon) {
   .faicon {
-    @extend .fa, #{$icon};
+    @extend .si, #{$icon};
   }
 }
 
@@ -49,7 +49,7 @@
       }
 
       &.folder a:hover .faicon {
-        @extend .fa, .fa-folder-open-o;
+        @extend .si, .si-folder-open;
       }
 
       &.upfolder {
@@ -69,24 +69,24 @@
           }
 
           .faicon {
-            @extend .fa, .fa-level-up;
+            @extend .si, .si-arrow-up;
           }
         }
       }
 
       &.file a {
         // File type specific icons
-        &.doc, &.rtf, &.docx, &.docm, &.dotx, &.dotm { @include fa-file-icon('.fa-file-word-o'); }
-        &.ppt, &.pps, &.pptx, &.pptm, &.ppsx, &.potx, &.potm, &.ppam { @include fa-file-icon('.fa-file-powerpoint-o'); }
-        &.xls, &.xlsx, &.csv, &.xlsm, &.xltx, &.xltm, &.xlsb, &.xlam { @include fa-file-icon('.fa-file-excel-o'); }
-        &.gif, &.jpg, &.jpeg, &.png { @include fa-file-icon('.fa-file-image-o'); }
-        &.html, &.htm { @include fa-file-icon('.fa-file-code-o'); }
-        &.txt, &.java { @include fa-file-icon('.fa-file-text-o'); }
-        &.zip, &.tar, &.sit, &.hqx { @include fa-file-icon('.fa-file-archive-o'); }
-        &.mov, &.mpeg, &.avi { @include fa-file-icon('.fa-file-video-o'); }
-        &.mp3, &.wav, &.aiff { @include fa-file-icon('.fa-file-audio-o'); }
-        &.pdf { @include fa-file-icon('.fa-file-pdf-o'); }
-        &.ai, &.ps, &.psd, &.ram, &.rm, &.swf { @include fa-file-icon('.fa-file-o'); }
+        &.doc, &.rtf, &.docx, &.docm, &.dotx, &.dotm { @include sakai-file-icon('.si-file-earmark-word'); }
+        &.ppt, &.pps, &.pptx, &.pptm, &.ppsx, &.potx, &.potm, &.ppam { @include sakai-file-icon('.si-file-earmark-ppt'); }
+        &.xls, &.xlsx, &.csv, &.xlsm, &.xltx, &.xltm, &.xlsb, &.xlam { @include sakai-file-icon('.si-file-earmark-excel'); }
+        &.gif, &.jpg, &.jpeg, &.png { @include sakai-file-icon('.si-file-image'); }
+        &.html, &.htm { @include sakai-file-icon('.si-file-earmark-code'); }
+        &.txt, &.java { @include sakai-file-icon('.si-file-text'); }
+        &.zip, &.tar, &.sit, &.hqx { @include sakai-file-icon('.si-file-earmark-zip'); }
+        &.mov, &.mpeg, &.avi { @include sakai-file-icon('.si-file-earmark-video'); }
+        &.mp3, &.wav, &.aiff { @include sakai-file-icon('.si-file-earmark-audio'); }
+        &.pdf { @include sakai-file-icon('.si-file-earmark-pdf'); }
+        &.ai, &.ps, &.psd, &.ram, &.rm, &.swf { @include sakai-file-icon('.si-file-earmark'); }
       }
     }
   }
@@ -99,7 +99,3 @@ p#toggle {
 }
 
 $background-pos: center left no-repeat !important;
-
-.fa:before {
-  padding-right: 5px;
-}
