@@ -4,7 +4,7 @@ For licensing, see LICENSE.html or http://ckeditor.com/license
 */
 CKEDITOR.addTemplates('customtemplates', {imagesPath: CKEDITOR.getUrl(CKEDITOR.basePath.substr(0, CKEDITOR.basePath.indexOf("ckeditor/"))+"../editor/ckextraplugins/" + 'templates/images/'), templates: [
         {
-            title:'<span class="fa fa-id-card template-icon" style="color:var(--sakai-color-blue--lighter-2);"></span>Instructor Insight Panel',
+            title:'<span class="si si-id-card template-icon" style="color:var(--sakai-color-blue--lighter-2);"></span>Instructor Insight Panel',
             description:'Panel box with photo where you can share a personal message.',
             html:`
                 <style type="text/css">
@@ -28,7 +28,7 @@ CKEDITOR.addTemplates('customtemplates', {imagesPath: CKEDITOR.getUrl(CKEDITOR.b
                     </div>
                     <div class="panel-body sakai-colorize--sakai-color-gray--lighter-7">
                         <img alt="Instructors Photo" class="panel-insight-speaker" src="/library/image/genericProf.png" />
-                        <span class="fa fa-quote-left"></span> Replace this text, the title, the subtitle, and the picture to create a personal message you would like to communicate to your students. It should be no more than a short paragraph or two. An image size of <b>130px x 130px</b> would fit best with this template.<span class="fa fa-quote-right"></span>
+                        <span class="si si-quote"></span> Replace this text, the title, the subtitle, and the picture to create a personal message you would like to communicate to your students. It should be no more than a short paragraph or two. An image size of <b>130px x 130px</b> would fit best with this template.<span class="si si-quote"></span>
                         <span></span>
                     </div>
                     <div class="panel-body sakai-colorize--sakai-color-gray--lighter-7"><em>Here&#39;s an extra bit of instruction you can optionally add.</em></div>
@@ -36,7 +36,7 @@ CKEDITOR.addTemplates('customtemplates', {imagesPath: CKEDITOR.getUrl(CKEDITOR.b
                 `
         },
         {
-            title:'<span class="fa fa-comment template-icon" style="color:var(--sakai-color-green--lighter-2);"></span>Instructor Insight Conversation',
+            title:'<span class="si si-comment template-icon" style="color:var(--sakai-color-green--lighter-2);"></span>Instructor Insight Conversation',
             description:'Text message styled box with photo on the left.',
             html:`
                 <style type="text/css">
@@ -89,7 +89,7 @@ CKEDITOR.addTemplates('customtemplates', {imagesPath: CKEDITOR.getUrl(CKEDITOR.b
                 `
         },
         {
-            title:'<span class="fa fa-comments template-icon" style="color:var(--sakai-color-purple--lighter-2);"></span>Instructor Insight Reply',
+            title:'<span class="si si-chat-dots template-icon" style="color:var(--sakai-color-purple--lighter-2);"></span>Instructor Insight Reply',
             description:'Text message styled box with photo on the right.',
             html:`
                 <style type="text/css">
@@ -143,42 +143,42 @@ CKEDITOR.addTemplates('customtemplates', {imagesPath: CKEDITOR.getUrl(CKEDITOR.b
                 `
         },
         {
-            title:'<span class="fa fa-lightbulb-o template-icon" style="color:var(--sakai-color-gold--lighter-2);"></span>Key Idea',
+            title:'<span class="si si-lightbulb-fill template-icon" style="color:var(--sakai-color-gold--lighter-2);"></span>Key Idea',
             description:'Yellow box with lightbulb and key idea text.',
             html:`
                 <div class="alert sakai-colorize--sakai-color-gold--lighter-4">
-                    <div style="float:left"><span class="fa fa-3x fa-lightbulb-o" style="margin-top:-10px;"></span></div>
+                    <div style="float:left"><span class="si si-3x si-lightbulb-fill" style="margin-top:-10px;"></span></div>
                     <div style="margin-left:35.0px"><strong>Enter a statement that highlights a key idea.</strong></div>
                 </div>
                 `
         },
         {
-            title:'<span class="fa fa-exclamation-triangle template-icon" style="color:var(--sakai-color-red--lighter-2);"></span>Warning',
+            title:'<span class="si si-warning template-icon" style="color:var(--sakai-color-red--lighter-2);"></span>Warning',
             description:'Red panel box containing a warning message.',
             html:`
                 <div class="panel">
                     <div class="panel-heading sakai-colorize--sakai-color-red--lighter-4">
-                        <h3 class="callout-title"><span class="fa fa-exclamation-triangle"></span> Warning!</h3>
+                        <h3 class="callout-title"><span class="si si-warning"></span> Warning!</h3>
                     </div>
                     <div class="panel-body sakai-colorize--sakai-color-gray--lighter-7">Use this to give your students a very noticeable warning. Don&#39;t overuse these, or your students will stop noticing them. </div>
                 </div>
                 `
         },
         {
-            title:'<span class="fa fa-star template-icon" style="color:var(--sakai-color-gold--lighter-2);"></span>Alert with Star',
+            title:'<span class="si si-star-fill template-icon" style="color:var(--sakai-color-gold--lighter-2);"></span>Alert with Star',
             description:'Yellow box with a star and text',
             html:`
                 <div class="alert sakai-colorize--sakai-color-gold--lighter-4">
-                    <div style="float:left"><span class="fa fa-star" style="font-size:26.0px"></span></div>
+                    <div style="float:left"><span class="si si-star-fill" style="font-size:26.0px"></span></div>
                     <div style="margin-left:35.0px"><strong>Replace this with appropriate text to alert your students about something important.</strong></div>
                 </div>
                 `
         },
         {
-            title:'<span class="fa fa-lightbulb-o template-icon" style="color:var(--sakai-text-color)"></span>Learning Outcomes',
+            title:'<span class="si si-lightbulb-fill template-icon" style="color:var(--sakai-text-color)"></span>Learning Outcomes',
             description:'Organized list of learning outcomes with icon',
             html:`
-                <h2><span class="fa fa-fw fa-lightbulb-o" style="color:var(--sakai-text-color); font-size:25.0px"></span>&nbsp; Learning Outcomes</h2>
+                <h2><span class="si si-fw si-lightbulb-fill" style="color:var(--sakai-text-color); font-size:25.0px"></span>&nbsp; Learning Outcomes</h2>
                 <p style="margin-left:40.0px">After completing this module, students will be able to:</p>
                 <ol>
                     <li style="margin-left: 40.0px;">Construct learning outcomes using Bloom&#39;s Taxonomy.</li>
@@ -189,10 +189,10 @@ CKEDITOR.addTemplates('customtemplates', {imagesPath: CKEDITOR.getUrl(CKEDITOR.b
                 `
         },
         {
-            title:'<span class="fa fa-file-text template-icon" style="color:var(--sakai-text-color);"></span>Assignment Task',
+            title:'<span class="si si-file-text template-icon" style="color:var(--sakai-text-color);"></span>Assignment Task',
             description:'Instructions for an assignment',
             html:`
-                <h3><span class="fa fa-file-text"></span>&nbsp;Assignment Title</h3>
+                <h3><span class="si si-file-text"></span>&nbsp;Assignment Title</h3>
                 <p> <strong>Due:</strong> Thursday, July 5<br />
                     <strong>Estimated Time:</strong> 2.5 hours<br />
                     <strong>Value:</strong> 100 points
@@ -202,10 +202,10 @@ CKEDITOR.addTemplates('customtemplates', {imagesPath: CKEDITOR.getUrl(CKEDITOR.b
                 `
         },
         {
-            title:'<span class="fa fa-comments template-icon" style="color:var(--sakai-text-color);"></span>Discussion Forum Task',
+            title:'<span class="si si-chat-dots template-icon" style="color:var(--sakai-text-color);"></span>Discussion Forum Task',
             description:'Instructions for a discussion forum task',
             html:`
-                <h3><span class="fa fa-comments"></span>&nbsp;Discussion Forum</h3>
+                <h3><span class="si si-chat-dots"></span>&nbsp;Discussion Forum</h3>
                 <p> 
                     <strong>Initial Post Due:</strong> Thursday, July 5<br />
                     <strong>Response Post Due:</strong> Sunday, July 8<br />
@@ -221,10 +221,10 @@ CKEDITOR.addTemplates('customtemplates', {imagesPath: CKEDITOR.getUrl(CKEDITOR.b
                 `
         },
         {
-            title:'<span class="fa fa-book template-icon" style="color:var(--sakai-text-color);"></span>Reading Assignment',
+            title:'<span class="si si-book template-icon" style="color:var(--sakai-text-color);"></span>Reading Assignment',
             description:'Instructions for a reading assignment',
             html:`
-                <h3><span class="fa fa-book"></span>&nbsp;Reading Assignment</h3>
+                <h3><span class="si si-book"></span>&nbsp;Reading Assignment</h3>
                 <p>
                     <strong>Due:</strong> Thursday, July 5<br />
                     <strong>Estimated Time:</strong> 30 minutes
@@ -234,10 +234,10 @@ CKEDITOR.addTemplates('customtemplates', {imagesPath: CKEDITOR.getUrl(CKEDITOR.b
                 `
         },
         {
-            title:'<span class="fa fa-play-circle template-icon" style="color:var(--sakai-text-color);"></span>Video Assignment',
+            title:'<span class="si si-play-circle template-icon" style="color:var(--sakai-text-color);"></span>Video Assignment',
             description:'Instructions for a video assignment',
             html:`
-                <h3><span class="fa fa-play-circle"></span>&nbsp;Video Assignment</h3>
+                <h3><span class="si si-play-circle"></span>&nbsp;Video Assignment</h3>
                 <p>
                     <strong>Due:</strong> Thursday, July 5<br />
                     <strong>Estimated Time:</strong> 30 minutes

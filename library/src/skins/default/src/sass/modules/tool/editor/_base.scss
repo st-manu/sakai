@@ -125,13 +125,13 @@
 	}
 
 	.sakaipreview-print {
-		@extend .fa;
-		@extend .fa-print;
+		@extend .si;
+		@extend .si-print;
 	}
 
 	.sakaipreview-close {
-		@extend .fa;
-		@extend .fa-times;
+		@extend .si;
+		@extend .si-close;
 	}
 }
 
@@ -178,7 +178,6 @@
 .cke_tpl_preview span{
 
 	&.template-icon{
-		font-family: FontAwesome;
 		font-size: 3em;
 		width: 50px;
 		float: left;
