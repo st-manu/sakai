@@ -59,7 +59,7 @@ class LessonsGroupsTest extends SakaiUiTestBase {
     private void createAssignment(String title, String group) {
         page.navigate(siteUrl);
         sakai.toolClick("Assignments");
-        page.locator(".navIntraTool").getByRole(AriaRole.LINK,
+        page.locator(".sakai-tool-header__actions").getByRole(AriaRole.LINK,
             new Locator.GetByRoleOptions().setName("Add").setExact(true)).click();
         page.locator("#new_assignment_title").fill(title);
         page.locator("#gradeAssignment").uncheck();
@@ -70,7 +70,7 @@ class LessonsGroupsTest extends SakaiUiTestBase {
                 .filter(new Locator.FilterOptions().setHasText(group)).getAttribute("value");
             page.locator("#selectedGroups").selectOption(groupId);
         }
-        page.locator(".act input[name=post]").click();
+        page.locator("input[name=\"post\"]").click();
         assertThat(page.locator("#assignments-list tr").filter(new Locator.FilterOptions().setHasText(title)))
             .isVisible();
     }

@@ -59,22 +59,22 @@
                 <legend class="no-border"><h3 rsf:id="msg=simplepage.add-checklist-item"></h3></legend>
                 <div id="checklistItems">
                     <li id="copyableChecklistItemDiv" style="display: none;" class="ui-state-default">
-                        <span class="fa fa-sort handle checklist-icons"></span>
+                        <span class="si si-drag-handle handle checklist-icons"></span>
                         <input type="hidden" rsf:id="checklist-item-complete" />
                         <input type="hidden" rsf:id="checklist-item-id" class="checklist-item-id" />
                         <input type="hidden" rsf:id="checklist-item-link" class="checklist-item-link" id="checklist-item-link-" />
                         <label for="checklist-item-name" ></label><span rsf:id="msg=simplepage.checklist-item-name" id="checklist-item-name" class="lb-offscreen"></span>
                         <input type="text" rsf:id="checklist-item-name" name="checklist-item-name" class="checklist-item-name" />
                         <div class="actionContainer">
-                            <button type="button" id="external-link-" class="btn btn-transparent external-link"><span class="fa fa-link"><span class="sr-only" rsf:id="msg=simplepage.checklist.external.link" /></span></button>
-                            <button type="button" id="external-link-unlink-" class="btn btn-transparent external-unlink"><span class="fa fa-chain-broken"><span class="sr-only" rsf:id="msg=simplepage.checklist.external.unlink" /></span></button>
-                            <button type="button" class="btn btn-transparent deleteItemLink"><span class="fa fa-trash" aria-hidden="true" rsf:id="checklist-item-del"></span></button>
+                            <button type="button" id="external-link-" class="btn btn-transparent external-link"><span class="si si-link"><span class="sr-only" rsf:id="msg=simplepage.checklist.external.link" /></span></button>
+                            <button type="button" id="external-link-unlink-" class="btn btn-transparent external-unlink"><span class="si si-unlink"><span class="sr-only" rsf:id="msg=simplepage.checklist.external.unlink" /></span></button>
+                            <button type="button" class="btn btn-transparent deleteItemLink"><span class="si si-trash" aria-hidden="true" rsf:id="checklist-item-del"></span></button>
                         </div>
                     </li>
                     <ul id="createdChecklistItems"></ul>
                 </div>
                 <button id="addChecklistItemButton" class="button_color">
-                    <span aria-hidden="true" class="fa fa-plus-circle"></span>
+                    <span aria-hidden="true" class="si si-plus-circle"></span>
                     <span rsf:id="msg=simplepage.addChecklistItem"></span>
                 </button>
             </fieldset>

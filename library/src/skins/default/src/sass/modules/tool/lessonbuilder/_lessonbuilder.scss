@@ -410,16 +410,16 @@
 			}
 
 			&:before {
-				font-family: "FontAwesome";
-				content: "\f0d7";
+				font-family: "bootstrap-icons";
+				content: "\f229";
 				color: var(--sakai-text-color-1);
 				padding-right: 5px;
 			}
 
 			&.collapsed {
 				&:before {
-					font-family: "FontAwesome";
-					content: "\f0da";
+					font-family: "bootstrap-icons";
+					content: "\f231";
 					color: var(--sakai-text-color-1);
 					padding-right: 5px;
 				}
@@ -1093,7 +1093,7 @@
     width: calc(100% - 30px);
     vertical-align: text-top;
   }
-  .listType .link-div .fa-item-text {
+  .listType .link-div .lesson-icon-item {
     display:inline-block;
     vertical-align: text-top;
   }
@@ -1650,7 +1650,7 @@
     position: relative;
     padding-left: 25px;
     &::before {
-      content: "\F5DE"; /* bi-trash */
+      content: "\F5DE"; /* si-trash */
       font-family: bootstrap-icons;
       position: absolute;
       left: 2px;
@@ -2053,7 +2053,7 @@
     position: relative;
     padding-right: 20px;
     &::after {
-      content: "\F277"; /* bi-link-45deg */
+      content: "\F277"; /* si-link */
       font-family: bootstrap-icons;
       position: absolute;
       right: 0;
@@ -2063,7 +2063,7 @@
     position: relative;
     padding-right: 20px;
     &::after {
-      content: "\F144"; /* bi-box-arrow-up-right */
+      content: "\F144"; /* si-box-arrow-up-right */
       font-family: bootstrap-icons;
       position: absolute;
       right: 0;
@@ -2246,12 +2246,12 @@
   }
 
   .sectionHeader .collapseIcon {
-    font-family: FontAwesome;
+    font-family: "bootstrap-icons";
     margin-right: 4px;
   }
 
   .sectionCollapsedIcon {
-    font-family: FontAwesome;
+    font-family: "bootstrap-icons";
     margin-left: 1em;
   }
   .section {
@@ -2485,32 +2485,30 @@
   .contentButton span {
     padding: 0px !important;
   }
-  .fa-button-text {
+  .lesson-icon-button {
     font-size:125%;
   }
-  .navIntraTool li.contentButton a .fa-button-text, .fa-fw {
-    font-family:FontAwesome;
+  .navIntraTool li.contentButton a .lesson-icon-button, .si-fw {
     font-size: 0.8em;
   }
-  .studentRow > .fa-fw {
+  .studentRow > .si-fw {
     width: 1em !important;
     display: inline-block;
   }
-  .fa-item-text {
+  .lesson-icon-item {
     position:relative;
     top:3px;
     margin-right:2px;
-    font-family:FontAwesome;
   }
-  .fa-edit-icon {
+  .lesson-icon-edit {
     font-size:16px;
     font-weight: normal;
+    font-family: "bootstrap-icons";
     color: var(--sakai-text-color-dimmed);
-    font-family:FontAwesome;
   }
-  .fa-group-icon {
+  .lesson-icon-group {
     font-size:16px;
-    font-family:FontAwesome;
+    font-family: "bootstrap-icons";
   }
   .mainList div:hover.canEdit {
     background-color: var(--sakai-background-color-3);
@@ -2599,14 +2597,6 @@
   /* directURL popup */
   nav.Mrphs-container--toolTitleNav .Mrphs-directUrl__dropDown .active {
           /*z-index: 100001 !important;*/
-  }
-  /* chat open button */
-  #Mrphs-footerApp__chat {
-          /*z-index: 100003 !important;*/
-  }
-  /* actual portal chat */
-  .Mrphs-portalChat {
-          /*z-index: 100004 !important;*/
   }
   .hiddenTitle {
       font-style: italic;
@@ -2770,14 +2760,14 @@
     outline: none !important;
   }
   button.accordionBtn:before {
-    font-family: "FontAwesome";
-    content: "\f0d7";
+    font-family: "bootstrap-icons";
+    content: "\f229";
     color: var(--sakai-text-color-1);
     padding-right: 5px;
   }
   button.accordionBtn.collapsed:before {
-    font-family: "FontAwesome";
-    content: "\f0da";
+    font-family: "bootstrap-icons";
+    content: "\f231";
     color: var(--sakai-text-color-1);
     padding-right: 5px;
   }
