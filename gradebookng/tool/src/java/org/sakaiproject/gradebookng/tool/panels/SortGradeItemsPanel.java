@@ -57,6 +57,7 @@ public class SortGradeItemsPanel extends BasePanel {
 		this.window = window;
 	}
 
+
 	@Override
 	public void onInitialize() {
 		super.onInitialize();

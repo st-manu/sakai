@@ -13,7 +13,7 @@
                 </span>
             </div>
             <div class="studentGradesComparison-TableContainer">
-                <table class="table table-bordered table-condensed table-hover">
+                <table class="sakai-table sakai-table--hover">
                     <thead>
                         <th wicket:id="studentNameHeaderLabel" class="gb-comparing-student-name-header">
                             Student Name
@@ -38,25 +38,25 @@
               let tableBody = document.querySelector(".studentGradesComparison-TableContainer > table tbody");
               data.forEach(function(rowData) {
                 let row = document.createElement('tr');
-                
+
                 if(rowData.isCurrentUser){
                     row.className = 'comparing-current-user-row';
                 }
-                
+
                 if(tableHeaders.querySelector(".gb-comparing-student-name-header")){
                   let studentCell = document.createElement('td');
                   let text = rowData.studentDisplayName || '\u200b';
                   studentCell.appendChild(document.createTextNode(text.replace('&#39;',"'")));
                   row.appendChild(studentCell);
                 }
-                
+
                 if(tableHeaders.querySelector(".gb-comparing-comments-header")){
                   let commentCell = document.createElement('td');
                   let text = rowData.teacherComment || '\u200b';
                   commentCell.appendChild(document.createTextNode(text));
                   row.appendChild(commentCell);
                 }
-                
+
                 let gradeCell = document.createElement('td');
                 let gradeText = rowData.grade || '\u200b';
                 gradeCell.appendChild(document.createTextNode(gradeText));

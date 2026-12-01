@@ -23,7 +23,6 @@ import java.util.Optional;
 import org.apache.wicket.ajax.AjaxRequestTarget;
 import org.apache.wicket.extensions.markup.html.tabs.AbstractTab;
 import org.apache.wicket.extensions.markup.html.tabs.ITab;
-import org.apache.wicket.markup.html.WebMarkupContainer;
 import org.apache.wicket.markup.html.panel.Panel;
 import org.apache.wicket.model.IModel;
 import org.apache.wicket.model.Model;
@@ -67,10 +66,6 @@ public class StudentGradeSummaryPanel extends BasePanel {
 			}
 		});
 
-		final WebMarkupContainer studentNavigation = new WebMarkupContainer("studentNavigation");
-		studentNavigation.setOutputMarkupPlaceholderTag(true);
-		add(studentNavigation);
-
 		final List<ITab> tabs = new ArrayList<>();
 
 		tabs.add(new AbstractTab(new Model<String>(getString("label.studentsummary.instructorviewtab"))) {
@@ -104,11 +99,7 @@ public class StudentGradeSummaryPanel extends BasePanel {
 				super.onAjaxUpdate(targetOptional);
 
 				targetOptional.ifPresent(target -> {
-					final boolean showingInstructorView = (getSelectedTab() == 0);
 					final boolean showingStudentView = (getSelectedTab() == 1);
-
-					studentNavigation.setVisible(showingInstructorView);
-					target.add(studentNavigation);
 
 					target.appendJavaScript(
 							String.format("new GradebookGradeSummary($(\"#%s\"), %s);",

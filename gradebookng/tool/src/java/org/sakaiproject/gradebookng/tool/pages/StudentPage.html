@@ -3,13 +3,16 @@
 
 <body>
 <wicket:extend>
-  
-	<div class="row">
-		<div class="col-sm-12">
-			<h2 wicket:id="heading">Grade Report for Tony Stark</h2>
-			<button type="button" class="btn btn-link btn-xs gb-summary-print pull-right"><wicket:message key="button.print" /></button>
+
+	<header class="sakai-tool-header">
+		<h1 class="sakai-tool-header__title" wicket:id="heading">Grade Report for Tony Stark</h1>
+		<div class="sakai-tool-header__actions sakai-no-print">
+			<button type="button" class="sakai-btn sakai-btn-ghost gb-summary-print">
+				<span class="si si-print" aria-hidden="true"></span>
+				<wicket:message key="button.print" />
+			</button>
 		</div>
-	</div>
+	</header>
 
 	<div wicket:id="summary" id="studentGradeSummary"></div>
 

@@ -65,6 +65,7 @@ public class SortGradeItemsByCategoryPanel extends BasePanel {
 				final List<Assignment> assignments = category.getAssignmentList();
 				Collections.sort(assignments, new CategorizedAssignmentComparator());
 
+				categoryItem.add(new AttributeModifier("data-reorderable-id", category.getId().toString()));
 				categoryItem.add(new AttributeModifier("style",
 						String.format("border-left-color: %s", settings.getCategoryColor(category.getName()))));
 				categoryItem.add(new Label("name", category.getName()).setEscapeModelStrings(false));
@@ -82,6 +83,7 @@ public class SortGradeItemsByCategoryPanel extends BasePanel {
 					@Override
 					protected void populateItem(final ListItem<Assignment> assignmentItem) {
 						final Assignment assignment = assignmentItem.getModelObject();
+						assignmentItem.add(new AttributeModifier("data-reorderable-id", assignment.getId().toString()));
 						assignmentItem.add(new Label("name", assignment.getName()));
 						assignmentItem.add(new HiddenField<>("id",
 								Model.of(assignment.getId())).add(

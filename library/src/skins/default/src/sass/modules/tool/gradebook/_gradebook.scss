@@ -1,6 +1,178 @@
-@import "gradebook-sorter";
 
 .#{$namespace}sakai-gradebookng {
+
+  .gb-gradebook-form {
+    margin: 0;
+  }
+
+  .gb-grade-table-area {
+    width: 100%;
+  }
+
+  .gb-settings-view-controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--sakai-space-2);
+    margin-bottom: var(--sakai-space-3);
+  }
+
+  .gb-quick-entry-intro {
+    margin-bottom: var(--sakai-space-4);
+  }
+
+  .gb-quick-entry-item-title {
+    margin: var(--sakai-space-3) 0 var(--sakai-space-1);
+    font-size: var(--sakai-text-h3);
+    font-weight: var(--sakai-text-h3-weight);
+    line-height: var(--sakai-text-h3-line);
+    color: var(--sakai-text-primary);
+  }
+
+  .gb-quick-entry .sakai-table-toolbar__filters {
+    align-items: center;
+  }
+
+  .gb-quick-entry-group {
+    flex: 0 0 auto;
+  }
+
+  .gb-settings-form {
+    .accordion-item {
+      overflow: hidden;
+      margin-bottom: var(--sakai-space-2);
+      border: var(--sakai-border-width) solid var(--sakai-border-subtle);
+      border-radius: var(--sakai-radius-md);
+      background: var(--sakai-surface-card);
+    }
+
+    .accordion-button {
+      padding: var(--sakai-space-3) var(--sakai-space-4);
+      background: var(--sakai-surface-sunken);
+      color: var(--sakai-text-primary);
+      font-size: var(--sakai-text-label);
+      font-weight: var(--sakai-text-label-weight);
+      letter-spacing: var(--sakai-text-label-letter);
+
+      &:not(.collapsed) {
+        background: var(--sakai-surface-sunken);
+        color: var(--sakai-text-primary);
+        box-shadow: none;
+      }
+
+      &:focus-visible {
+        outline: none;
+        box-shadow: var(--sakai-focus-ring);
+      }
+    }
+
+    .accordion-body {
+      padding: var(--sakai-space-4);
+    }
+
+    .sakai-form-choice-group {
+      gap: var(--sakai-space-2);
+    }
+
+    .sakai-form-choice {
+      gap: var(--sakai-space-3);
+    }
+  }
+
+  .gb-import-export-section {
+    margin-bottom: var(--sakai-space-6);
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+
+    > h2 {
+      margin: 0 0 var(--sakai-space-2);
+      font-family: var(--sakai-font-family-heading);
+      font-size: var(--sakai-text-h3);
+      font-weight: var(--sakai-text-h3-weight);
+      line-height: var(--sakai-text-h3-line);
+      color: var(--sakai-text-primary);
+      text-transform: none;
+    }
+  }
+
+  .gb-import-export-section + section {
+    margin-top: var(--sakai-space-6);
+  }
+
+  .gb-schema-layout {
+    display: grid;
+    grid-template-columns: minmax(18rem, 28rem) minmax(0, 1fr);
+    gap: var(--sakai-space-4);
+  }
+
+  .gb-schema-table-wrap,
+  .gb-schema-chart-wrap {
+    min-width: 0;
+  }
+
+  .gb-total-label {
+    display: block;
+    text-align: end;
+  }
+
+  .gb-sort-row {
+    display: flex;
+    align-items: center;
+    gap: var(--sakai-space-2);
+  }
+
+  .gb-flag-end {
+    float: inline-end;
+  }
+
+  .gb-input-group {
+    display: flex;
+    align-items: center;
+    gap: var(--sakai-space-2);
+  }
+
+  .gb-input-addon {
+    color: var(--sakai-text-secondary);
+  }
+
+  .gb-course-grade-preview {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sakai-space-2);
+  }
+
+  @container sakai-tool (max-width: 48rem) {
+    .gb-schema-layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  #gradebookGradesToolbar {
+    padding: 0;
+    margin-bottom: var(--sakai-space-5);
+  }
+
+  #gradebookGradesToolbar .gb-student-filter {
+    flex: 1 1 18rem;
+    min-width: 12rem;
+  }
+
+  #gradebookGradesToolbar .gb-student-filter input {
+    width: 100%;
+  }
+
+  #gradebookGradesToolbar .gb-student-summary,
+  #gradebookGradesToolbar .gb-grade-item-summary {
+    color: var(--sakai-text-secondary);
+    font-size: var(--sakai-text-body-sm);
+  }
+
+  #gradebookGradesToolbar .gb-live-feedback {
+    font-size: var(--sakai-text-body-sm);
+  }
 
   #gradebookSpreadsheet,
   #gradebookGradesToolbar {
@@ -9,6 +181,39 @@
   #gradeTableWrapper {
     position: relative;
     overflow: visible;
+  }
+  #gradeTableWrapper .tabulator {
+    overflow: visible;
+  }
+  #gradeTableWrapper .tabulator-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: var(--sakai-surface-raised);
+  }
+  #gradeTableWrapper .tabulator-cell .btn-group.dropend,
+  #gradeTableWrapper .tabulator-col .dropdown.dropend {
+    top: 2px;
+    right: 2px;
+  }
+  #gradeTableWrapper .tabulator-cell .dropdown-toggle,
+  #gradeTableWrapper .tabulator-col .dropdown-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    line-height: 1;
+  }
+  #gradeTableWrapper .tabulator-cell .dropdown-toggle:hover,
+  #gradeTableWrapper .tabulator-cell .dropdown-toggle:focus,
+  #gradeTableWrapper .tabulator-col .dropdown-toggle:hover,
+  #gradeTableWrapper .tabulator-col .dropdown-toggle:focus {
+    background-color: var(--sakai-surface-sunken);
+    border-radius: 50%;
   }
 
   #gradeTableWrapper {
@@ -62,13 +267,13 @@
   #gradeTableWrapper .tabulator-cell {
     background: var(--sakai-background-color-1);
     border-bottom: 1px solid var(--sakai-border-color);
-  }  
+  }
   #gradeTableWrapper .tabulator-row > *:nth-child(1){
     text-align: left;
   }
   #gradeTableWrapper .tabulator-row .tabulator-cell:nth-child(1) .relative .gb-value {
     overflow: hidden;
-  }  
+  }
   #gradeTableWrapper .tabulator.gb-fixed-columns-1 .tabulator-row .tabulator-cell:nth-child(1),
   #gradeTableWrapper .tabulator.gb-fixed-columns-2 .tabulator-row .tabulator-cell:nth-child(2),
   #gradeTableWrapper .tabulator.gb-fixed-columns-3 .tabulator-row .tabulator-cell:nth-child(3),
@@ -121,7 +326,7 @@
 
   #gradeTableWrapper .tabulator-cell {
     white-space: nowrap;
-  }  
+  }
   #gradeTableWrapper .gb-title {
     font-weight: bold;
     text-align: left;
@@ -413,12 +618,6 @@
     list-style: none;
     padding-left: 0;
   }
-  #gradebookGradesToolbar {
-    border-top: 1px solid var(--sakai-border-color);
-  }
-  #gradebookGradesToolbar button {
-    margin: 0;
-  }
   .gb-student-filter {
     position: relative;
   }
@@ -429,20 +628,7 @@
   }
   /* table caption and toggle */
   #captionToggle {
-    color: var(--sakai-text-color-dimmed);
     vertical-align: middle;
-    text-decoration: none;
-    font-size: 25px;
-    margin-left: 8px;
-    padding: 0 8px;
-  }
-  #captionToggle:before {
-    font-family: 'bootstrap-icons';
-    content: '\F450';
-  }
-  #captionToggle:hover {
-    background-color: var(--button-hover-background);
-    color: var(--button-hover-text-color);
   }
   #gradeTableWrapper #gradeTableCaption {
     /* hide the caption from users, but retain for screen readers */
@@ -485,7 +671,7 @@
   }
   .tabulator .tabulator-header .tabulator-col {
     overflow: visible; /* Allow content in header cells to overflow */
-  }  
+  }
   .gb-hidden-column-visual-cue {
     position: absolute;
     top: -6px;
@@ -508,7 +694,7 @@
     background-color: var(--sakai-background-color-1);
     border-color: var(--sakai-active-color-1);
   }
-  .bi-arrows-expand-vertical:before {
+  .si-arrows-expand-vertical:before {
     font-weight: bolder !important;
     color: var(--bs-link-color);
   }
@@ -524,7 +710,7 @@
   /* **************************************************************** *
    *                      Gradebook Grades styles                     *
    * **************************************************************** */
-   
+
   /* Add Gradebook Item */
   .gb-add-gb-item-button:before {
     font-family: "bootstrap-icons";
@@ -541,31 +727,10 @@
   /* Toolbar */
   #gradebookGradesToolbar {
     position: relative;
-    background: var(--sakai-background-color-1);
-    font-size: 0.9em;
     overflow: visible;
     width: 100%;
-    margin: 0;
-  }
-  #gradebookGradesToolbar ul {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-  #gradebookGradesToolbar ul.gb-toolbar-left {
-    float: left;
-  }
-  #gradebookGradesToolbar ul.gb-toolbar-right {
-    float: right;
-  }
-  #gradebookGradesToolbar > ul > li {
-    display: inline-block;
-    vertical-align: middle;
-    margin-left: 4px;
-    line-height: 40px;
-  }
-  #gradebookGradesToolbar > ul > li > * {
-    line-height: initial;
+    margin: 0 0 var(--sakai-space-5);
+    font-size: var(--sakai-text-body);
   }
   #toggleGradeItemsToolbarItem:after {
     font-size: 0.9em;
@@ -578,10 +743,42 @@
     vertical-align: middle;
   }
   #filterByGroup {
-    line-height: 1em;
-    max-width: 80%;
-    max-width: calc(100% - 50px);
-    font-size: 12px;
+    max-width: 100%;
+    font-size: var(--sakai-text-body);
+  }
+
+  #gradebookGradesToolbar #filterByGroup {
+    width: auto;
+    min-width: 12rem;
+    max-width: 20rem;
+  }
+
+  .gb-quick-entry-group .sakai-select {
+    width: auto;
+    min-width: 12rem;
+  }
+
+  .gb-quick-entry .sakai-table th:nth-child(2),
+  .gb-quick-entry .sakai-table td:nth-child(2) {
+    width: 8rem;
+  }
+
+  .gb-quick-entry .sakai-table th:nth-child(3),
+  .gb-quick-entry .sakai-table td:nth-child(3) {
+    width: 30%;
+  }
+
+  .gb-quick-entry .sakai-table th:nth-child(4),
+  .gb-quick-entry .sakai-table td:nth-child(4) {
+    width: 6rem;
+  }
+
+  .gb-quick-entry .sakai-table .sakai-form-control {
+    width: 100%;
+  }
+
+  .gb-quick-entry .sakai-table .sakai-table__primary {
+    width: auto;
   }
   #gradebookGradesToolbar .gb-item-summary.warn-items-hidden .gb-item-summary-counts {
     color: var(--sakai-color-orange);
@@ -590,141 +787,93 @@
   /* Toolbar - Show/Hide grade items */
   #gradebookGradesToolbar .gb-toggle-grade-items-panel {
     position: absolute;
-    border: 1px solid var(--sakai-border-color);
-    min-width: 200px;
-    max-width: 240px;
-    min-height: 100px;
-    max-height: 340px;
     top: 38px;
-    background-color: var(--sakai-background-color-1);
-    box-shadow: var(--elevation-2dp);
     z-index: 200;
+    min-width: 20rem;
+    max-width: 24rem;
+    min-height: 100px;
+    max-height: 50vh;
+    padding: var(--sakai-space-2);
+    border: var(--sakai-border-width) solid var(--sakai-border-subtle);
+    border-radius: var(--sakai-radius-md);
+    background: var(--sakai-surface-raised);
+    box-shadow: var(--sakai-elevation-menu);
     overflow: auto;
-    padding-right: 14px;
-  } 
-  #gradeItemsTogglePanel .hide-me {
-    display: none;
   }
-  #gradeItemsTogglePanel input {
-    margin-left: 20px;
-    background-color: transparent;
-    position: absolute;
-    left: -100000px;
+
+  .gb-columns-panel__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sakai-space-2);
+    padding: 0 0 var(--sakai-space-2);
+    margin-bottom: var(--sakai-space-2);
+    border-bottom: var(--sakai-border-width) solid var(--sakai-border-subtle);
   }
-  #gradeItemsTogglePanel label {
-    cursor: pointer;
-    display: block;
-    margin: 0;
-    position: relative;
-    padding-right: 1.5em;
+
+  .gb-columns-panel__header > span {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sakai-space-1);
   }
-  #gradeItemsTogglePanel label:hover {
-    background-color: var(--sakai-background-color-2);
+
+  .gb-columns-panel__header .sakai-btn {
+    font-size: var(--sakai-text-body-sm);
+    padding: var(--sakai-space-1) var(--sakai-space-2);
   }
-  #gradeItemsTogglePanel input:before {
-    height: 16px;
-    width: 16px;
-    display: inline-block;
-    content: "";
+
+  #gradeItemsTogglePanel .gb-item-filter-group + .gb-item-filter-group {
+    margin-top: var(--sakai-space-2);
+    padding-top: var(--sakai-space-2);
+    border-top: var(--sakai-border-width) solid var(--sakai-border-subtle);
   }
-  #gradeItemsTogglePanel .gb-item-category-filter label {
-    font-weight: bold;
-  }
-  #gradeItemsTogglePanel .gb-item-filter label {
-    font-weight: normal;
-  }
-  #gradeItemsTogglePanel .gb-item-category-filter .weighting {
-    font-weight: 200;
-    color: var(--sakai-text-color-dimmed);
-  }
-  #gradeItemsTogglePanel .gb-item-filter-signal {
-    height: 1.2em;
-    width: 1.2em;
-    border: 1px solid var(--sakai-border-color);
-    background-color: var(--sakai-color-gray);
-    position: absolute;
-    right: 0;
-    top: 50%;
-    margin-top: -0.6em;
-  }
-  #gradeItemsTogglePanel .off .gb-item-filter-signal,
-  #gradeItemsTogglePanel .partial .gb-item-filter-signal {
-    background-color: var(--sakai-background-color-1) !important;
-  }
+
   #gradeItemsTogglePanel .gb-item-category-filter,
   #gradeItemsTogglePanel .gb-item-filter,
   #gradeItemsTogglePanel .gb-item-category-score-filter {
-    clear: both;
-    margin-left: 10px;
-    position: relative;
-    min-height: 24px;
-    display: flex;
-    align-items: center;
+    padding: var(--sakai-space-1) var(--sakai-space-2);
+    border-radius: var(--sakai-radius-sm);
   }
+
+  #gradeItemsTogglePanel .gb-item-category-filter:hover,
+  #gradeItemsTogglePanel .gb-item-filter:hover,
+  #gradeItemsTogglePanel .gb-item-category-score-filter:hover {
+    background: var(--sakai-surface-sunken);
+  }
+
   #gradeItemsTogglePanel .gb-item-filter,
   #gradeItemsTogglePanel .gb-item-category-score-filter {
-    margin-left: 20px;
+    padding-left: calc(var(--sakai-space-2) + var(--sakai-space-4));
   }
-  #gradeItemsTogglePanel .gb-no-categories .gb-item-filter {
-    margin-left: 10px;
-  }
-  #gradeItemsTogglePanel .gb-item-category-score-filter label {
-    font-style: italic;
-  }
-  #gradeItemsTogglePanel label {
-    display: inline-block;
-    width: 90%;
-    width: calc(100% - 20px);
-  }
-  #gradeItemsTogglePanel .gb-filter-partial-signal {
-    display: block;
 
-    border-left: 1.2em solid transparent;
-    border-right: 0px solid transparent;
-    border-bottom: 1.2em solid;
-    border-bottom-color: inherit;
-    margin-top: -1px;
-    margin-left: -1px;
+  #gradeItemsTogglePanel .gb-item-filter-choice {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: var(--sakai-space-2);
+    min-width: 0;
+    margin: 0;
+    font-weight: var(--sakai-font-weight-regular);
+    cursor: pointer;
   }
-  #gradeItemsTogglePanel #showAllGradeItems,
-  #gradeItemsTogglePanel #hideAllGradeItems {
-    float: right;
-    font-size: 0.9em;
-    margin: 0 5px 0;
-    border-bottom: none;
+
+  #gradeItemsTogglePanel .gb-item-category-filter .gb-item-filter-choice {
+    font-weight: var(--sakai-font-weight-semibold);
   }
-  #gradeItemsTogglePanel .gb-item-filter-group {
-    border-bottom: 1px dotted var(--sakai-border-color);
-    padding-bottom: 5px;
-    margin-bottom: 5px;
-  }
-  #gradeItemsTogglePanel .gb-item-filter-group:last-child {
-    border-bottom: none;
+
+  #gradeItemsTogglePanel .gb-item-filter-choice input[type="checkbox"] {
+    flex: 0 0 auto;
     margin: 0;
   }
-  #gradeItemsTogglePanel .gb-item-filter .gb-show-this-item,
-  #gradeItemsTogglePanel .gb-item-filter.off .gb-hide-this-item,
-  #gradeItemsTogglePanel .gb-item-category-filter .gb-show-this-category,
-  #gradeItemsTogglePanel .gb-item-category-filter.off .gb-hide-this-category,
-  #gradeItemsTogglePanel .gb-item-category-score-filter .gb-show-this-category-score,
-  #gradeItemsTogglePanel .gb-item-category-score-filter.off .gb-hide-this-category-score {
-    display: none;
-  }
-  #gradeItemsTogglePanel .gb-item-filter.off .gb-show-this-item,
-  #gradeItemsTogglePanel .gb-item-category-filter.off .gb-show-this-category,
-  #gradeItemsTogglePanel .gb-item-category-score-filter.off .gb-show-this-category-score {
-    display: block;
-  }
-  #gradeItemsTogglePanel .dropdown-menu {
-    max-width: 140px;
-  }
-  #gradeItemsTogglePanel .dropdown-menu a {
-    white-space: normal;
-    padding: 3px 10px;
+
+  #gradeItemsTogglePanel .gb-item-filter-choice span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   /* Wicket Overrides */
-  
+
   /** temporary override for page width **/
   .Mrphs-pageColumns--single {
     max-width: none !important;
@@ -796,7 +945,7 @@
   }
 
   /* Summary styles */
-  
+
   #gradebookGrades .gb-student-number-cell
   {
     width: 180px;
@@ -834,111 +983,22 @@
     margin: 0;
   }
 
-  .gb-noGbItems
-  {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    flex-direction: column;
-    width: 100%;
-    padding: 1em;
-    font-size: 20px;
-    text-align: center;
-    color: var(--sakai-text-color-2);
-    background-color: var(--sakai-background-color-3);
-    grid-area: empty;
-  }
-  .gb-noGbItems > i
-  {
-    display: block;
-    font-size: 3em;
-  }
-
   .gradeTableOuterWrapper
   {
-    grid-area: grades;
-  }
-
-  .gradesToolbar1
-  {
-    display: -webkit-flex;
-    display: flex;
-    -webkit-flex-direction: row;
-    flex-direction: row;
-    grid-column-start: 1;
-    grid-column-end: span 2;
-  }
-
-  .gradesToolbar1 .captionToggleContainer
-  {
-    margin-left: auto;
-  }
-
-  .captionToggleContainer {
-      display: flex;
-      align-items: center;
-  }
-
-  .gradesToolbar2
-  {
-    grid-area: toolbar2;
-  }
-
-  .gradeTableArea
-  {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    grid-template-areas:
-      "toolbar1 toolbar1"
-      "toolbar2 toolbar2"
-      "grades empty";
-  }
-
-  #gradeTableWrapper {
-    background-color: var(--sakai-background-color-2);
+    position: relative;
   }
 
   @media all and (max-width: 1024px)
   {
-    .gradeTableArea
-    {
-      display: block;
-    }
-
     .gradeTableArea #gradebookGradesToolbar
     {
       margin-top: 0;
-    }
-
-    .gb-noGbItems div.act
-    {
-      padding-bottom: 0;
     }
 
     .gradeTableArea .gradeTableOuterWrapper
     {
       border-right: none;
     }
-  }
-
-  @media all and (max-width: 640px)
-  {
-    .gb-noGbItems
-    {
-      font-size: 1em;
-    }
-  }
-
-  .gb-noStudents
-  {
-    position: absolute;
-    top: calc(30vh + 58px - 0.5em);
-    z-index: 100;
-    width: 100%;
-    text-align: center;
-    line-height: 1em;
-    font-size: 16px;
-    color: var(--sakai-text-color-2);
   }
 
   .gradeTableOuterWrapper
@@ -948,12 +1008,6 @@
     max-width: 100vw;
   }
 
-  .gb-noGbItems button.active
-  {
-    font-size: 14px;
-  }
-
-
   .form-vertical div.awesomplete {
     width: 100%;
     margin-bottom: 15px;
@@ -961,7 +1015,7 @@
    /* *************************************************************** *
    *                  Gradebook Import/Export styles                  *
    * **************************************************************** */
-   
+
   #gradebookImportExport ul.exportToolbar {
     padding: 0;
     list-style: none;
@@ -1016,7 +1070,7 @@
 
   #grade_import_selection tr.no_changes {
     color: var(--sakai-text-color-dimmed);
-  } 
+  }
 
   #grade_import_selection tr.external {
     background-color: var(--sakai-background-color-2) !important;
@@ -1077,10 +1131,18 @@
    * ********************************************************************* */
 
   .gb-inline-wrap {
-    margin-bottom: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sakai-space-3);
+    margin-bottom: var(--sakai-space-3);
   }
+
   .gb-inline-checkbox {
-    display: inline !important;
+    margin: 0;
+  }
+
+  .gb-inline-checkbox .sakai-form-label {
+    margin: 0;
   }
   .gb-category-sort-column {
     width: 45px;
@@ -1135,7 +1197,7 @@
   /* *************************************************************** *
    *                      Gradebook Tool styles                      *
    * *************************************************************** */
-   
+
    /* style applied to the UL rendered for a feedback panel */
   ul.feedbackPanel {
     list-style-type: none;
@@ -1144,7 +1206,7 @@
   ul.feedbackPanel li span {
      display: block;
   }
-   
+
    /* Bootstrap > Morpheus overrides */
   .dropdown-menu>li>a,
   .nav>li>a {
@@ -1263,7 +1325,7 @@
   .dropdown-toggle::after {
     display: none;
   }
-  
+
   // Masking the auto selected text in dropdowns in Firefox
   .dropdown-menu.show {
     a::-moz-selection {
@@ -1281,9 +1343,10 @@
   right: 0;
   bottom: 0;
   z-index: 999;
+  padding: var(--sakai-space-4);
   background: rgba(0, 0, 0, 0.5);
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: center;
 }
 
@@ -1291,32 +1354,97 @@
   background: transparent;
 }
 
+@media (max-width: 36em) {
+  .gb-modal-overlay {
+    padding: 0;
+    align-items: stretch;
+  }
+}
+
 .gb-modal-dialog {
   position: relative;
-  background: var(--sakai-modal-content-bg, #fff);
-  color: var(--sakai-text-color-1, #000);
-  margin-top: 5vh;
+  background: var(--sakai-surface-raised);
+  color: var(--sakai-text-primary);
+  margin: 0;
   max-height: 90vh;
   max-width: 95vw;
   overflow: auto;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
-  border-radius: 3px;
+  box-shadow: var(--sakai-elevation-modal);
+  border-radius: var(--sakai-radius-xl);
 }
 
 .gb-modal-titlebar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.75em 1em;
-  background: var(--sakai-modal-header-bg, #f5f5f5);
-  color: var(--sakai-modal-header-color, #000);
-  border-bottom: 1px solid var(--sakai-border-color, #ddd);
+  gap: var(--sakai-space-3);
+  padding: var(--sakai-space-3) var(--sakai-space-4);
+  background: var(--sakai-surface-sunken);
+  color: var(--sakai-text-primary);
+  border-bottom: var(--sakai-border-width) solid var(--sakai-border-subtle);
 }
 
 .gb-modal-title {
-  font-weight: bold;
-  font-size: 1.1em;
+  margin: 0;
+  font-weight: var(--sakai-text-h3-weight);
+  font-size: var(--sakai-text-h3);
+  line-height: var(--sakai-text-h3-line);
   color: inherit;
+}
+
+.gb-summary-tabs {
+  margin-bottom: var(--sakai-space-3);
+}
+
+.gb-summary-tabs .sakai-segmented-control {
+  margin-bottom: var(--sakai-space-3);
+}
+
+.gb-summary-modal-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sakai-space-3);
+  margin-top: var(--sakai-space-4);
+}
+
+.gb-summary-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sakai-space-2);
+}
+
+.gb-summary-table-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--sakai-space-2);
+  margin-bottom: var(--sakai-space-2);
+}
+
+#gradeSummaryTable .gb-summary-category-row {
+  background: var(--sakai-surface-sunken);
+}
+
+#gradeSummaryTable .gb-summary-category-heading {
+  text-align: start;
+}
+
+.gb-summary-grade-panel .dt-container,
+.gb-summary-grade-panel .dt-layout-row,
+.gb-summary-grade-panel .dt-layout-table,
+.gb-summary-grade-panel .dt-layout-full {
+  margin: 0;
+  padding: 0;
+}
+
+.gb-summary-grade-panel .row {
+  margin-right: 0;
+  margin-left: 0;
+}
+
+.gb-summary-grade-panel [class*="col-"] {
+  padding-right: 0;
+  padding-left: 0;
 }
 
 .gb-modal-titlebar .gb-modal-close {
@@ -1338,7 +1466,7 @@
 }
 
 .gb-modal-content {
-  padding: 1em;
+  padding: var(--sakai-space-4);
 }
 
 .gb-modal-dialog .gb-summary-print {
@@ -1381,9 +1509,9 @@ div.wicket-mask-dark {
   filter: blur(4px);
 }
 div.wicket-mask-transparent {
-  opacity: 0.1; 
-  background-color: var(--sakai-color-black); 
-  filter: alpha(opacity=10); 
+  opacity: 0.1;
+  background-color: var(--sakai-color-black);
+  filter: alpha(opacity=10);
 }
 /* IE9-11 does not support a blur filter. As such, we fallback to an opaque mask */
 /* Note: IE8 and below are not supported as Bootstrap does not support IE8 */
@@ -1576,15 +1704,8 @@ div.wicket-mask-transparent, div.wicket-mask-dark {
 .gb-grade-summary-close-confirmation .modal-dialog {
   z-index: 50001 !important;
 }
-.gb-summary-print {
-  position: absolute;
-  top: 11px;
-  right: 10px;
-}
-.gb-summary-print:before {
-  font-family: 'bootstrap-icons';
-  content: '\F500';
-  padding-right: 4px;
+.gb-modal-dialog .gb-summary-print {
+  position: static;
 }
 
 

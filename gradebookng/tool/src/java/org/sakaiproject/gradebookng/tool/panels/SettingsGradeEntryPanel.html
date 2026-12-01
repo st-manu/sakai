@@ -6,7 +6,7 @@
 
 	<div class="accordion-item" id="settingsGradeEntryHeader">
 		<h2 class="accordion-header">
-			<button wicket:id="settingsGradeEntryAccordionButton" class="accordion-button collapsed fw-bold"
+			<button wicket:id="settingsGradeEntryAccordionButton" class="accordion-button collapsed"
 				type="button"
 				data-bs-toggle="collapse"
 				data-bs-target="#settingsGradeEntry"
@@ -17,11 +17,17 @@
 		</h2>
 			<div wicket:id="settingsGradeEntryPanel" id="settingsGradeEntry" class="accordion-collapse collapse" aria-labelledby="settingsGradeEntryHeader">
 				<div class="accordion-body">
-					<p><wicket:message key="settingspage.gradeentry.instructions">How will graders enter grades...</wicket:message></p>
+					<p class="sakai-form-help" id="settingsGradeEntryHelp"><wicket:message key="settingspage.gradeentry.instructions">How will graders enter grades...</wicket:message></p>
 
-					<div wicket:id="gradeEntry">
-						<div class="radio"><label><input class="me-1" wicket:id="points" type="radio"/><wicket:message key="settingspage.gradeentry.points" /></label></div>
-						<div class="radio"><label><input class="me-1" wicket:id="percentages" type="radio"/><wicket:message key="settingspage.gradeentry.percentages" /></label></div>
+					<div wicket:id="gradeEntry" class="sakai-form-choice-group" role="radiogroup" aria-labelledby="settingsGradeEntryHelp">
+						<div class="sakai-form-choice">
+							<input wicket:id="points" type="radio" />
+							<label class="sakai-form-label" wicket:for="points"><wicket:message key="settingspage.gradeentry.points" /></label>
+						</div>
+						<div class="sakai-form-choice">
+							<input wicket:id="percentages" type="radio" />
+							<label class="sakai-form-label" wicket:for="percentages"><wicket:message key="settingspage.gradeentry.percentages" /></label>
+						</div>
 					</div>
 				</div>
 			</div>

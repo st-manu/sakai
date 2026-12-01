@@ -37,6 +37,8 @@ public class OverrideCourseGradeAction extends InjectableAction implements Seria
 
 		final GradebookPage gradebookPage = (GradebookPage) target.getPage();
 		final GbModalWindow window = gradebookPage.getUpdateCourseGradeDisplayWindow();
+		window.setWidthUnit("%");
+		window.setInitialWidth(70);
 		window.setStudentToReturnFocusTo(studentUuid);
 		window.setReturnFocusToCourseGrade();
 		CourseGradeOverridePanel cgop = new CourseGradeOverridePanel(window.getContentId(),

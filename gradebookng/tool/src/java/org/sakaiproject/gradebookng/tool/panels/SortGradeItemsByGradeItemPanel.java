@@ -49,6 +49,7 @@ public class SortGradeItemsByGradeItemPanel extends BasePanel {
 			@Override
 			protected void populateItem(final ListItem<Assignment> assignmentItem) {
 				final Assignment assignment = assignmentItem.getModelObject();
+				assignmentItem.add(new AttributeModifier("data-reorderable-id", assignment.getId().toString()));
 				assignmentItem.add(new Label("name", assignment.getName()));
 				assignmentItem.add(new HiddenField<Long>("id",
 						Model.of(assignment.getId())).add(

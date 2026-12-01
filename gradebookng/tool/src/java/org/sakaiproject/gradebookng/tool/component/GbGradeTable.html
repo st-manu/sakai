@@ -37,12 +37,12 @@
                 {if settings.isUserAbleToEditAssessments}
                     <div class="dropdown dropend position-absolute top-0 end-0">
                         <button type="button"
-                            class="btn btn-sm btn-default bi bi-gear-fill dropdown-toggle"
+                            class="btn btn-sm btn-default si si-three-dots dropdown-toggle"
                             data-bs-toggle="dropdown"
                             data-bs-popper-config='{"strategy": "fixed"}'
                             aria-haspopup="true"
                             aria-expanded="false"
-                            wicket:message="title:coursegrade.header.menulabel"
+                            wicket:message="title:coursegrade.header.menulabel,aria-label:coursegrade.header.menulabel"
                             tabindex="-1">
                         </button>
                         <ul class="dropdown-menu">
@@ -118,7 +118,7 @@
                     </span>
                 </div>
                 <div class="gb-due-date overflow-hidden text-truncate">
-                    <wicket:message key="label.due"/> 
+                    <wicket:message key="label.due"/>
                     <span>${dueDate}</span>
                 </div>
                 <div class="gb-title gb-grade-item-flags">
@@ -135,11 +135,12 @@
                 </div>
                 <div class="dropdown dropend position-absolute top-0 end-0">
                     <button type="button"
-                            class="btn btn-sm btn-default bi bi-gear-fill dropdown-toggle"
+                            class="btn btn-sm btn-default si si-three-dots dropdown-toggle"
                             data-bs-toggle="dropdown"
                             data-bs-popper-config='{"strategy": "fixed"}'
                             aria-haspopup="true"
                             aria-expanded="false"
+                            wicket:message="aria-label:label.toolbar.gradeitem.menulabel"
                             tabindex="-1">
                     </button>
                     <ul class="dropdown-menu">
@@ -205,17 +206,18 @@
                     <span class="gb-total-points">
                         ${totalPoints}
                     </span>
-                </div>	
+                </div>
                 {for info in dropInfo}
                 <div class="gb-drop-info overflow-hidden text-truncate">${info}</div>
                 {/for}
                 <div class="dropdown dropend position-absolute top-0 end-0">
                     <button type="button"
-                        class="btn btn-sm btn-default bi bi-gear-fill dropdown-toggle"
+                        class="btn btn-sm btn-default si si-three-dots dropdown-toggle"
                         data-bs-toggle="dropdown"
                         data-bs-popper-config='{"strategy": "fixed"}'
                         aria-expanded="false"
                         aria-haspopup="true"
+                        wicket:message="aria-label:label.toolbar.categorygroup.menulabel"
                         tabindex="-1">
                     </button>
                     <ul class="dropdown-menu">
@@ -232,12 +234,12 @@
                     </a>
                     <div class="dropdown dropend position-absolute top-0 end-0">
                         <button type="button"
-                            class="btn btn-sm btn-default bi bi-gear-fill dropdown-toggle"
+                            class="btn btn-sm btn-default si si-three-dots dropdown-toggle"
                             data-bs-toggle="dropdown"
                             data-bs-popper="static"
                             aria-haspopup="true"
                             aria-expanded="false"
-                            wicket:message="title:students.menulabel"
+                            wicket:message="title:students.menulabel,aria-label:students.menulabel"
                             tabindex="-1">
                         </button>
                         <ul class="dropdown-menu" data-bs-popper="static" data-bs-placement="left-start">
@@ -310,14 +312,15 @@
                     <span class="gb-value d-flex mt-3 justify-content-center">${value}</span>
                 </div>
                 <span class="gb-notification"></span>
-                <span class="gb-comment-notification bi bi-chat-right-dots position-absolute bottom-0 end-0 mx-2"></span>
+                <span class="gb-comment-notification si si-chat-right-dots position-absolute bottom-0 end-0 mx-2"></span>
                 <div class="btn-group dropend position-absolute top-0 end-0">
                     <button type="button"
-                        class="btn btn-sm btn-default si si-settings dropdown-toggle"
+                        class="btn btn-sm btn-default si si-three-dots dropdown-toggle"
                         data-bs-toggle="dropdown"
                         data-bs-popper-config='{"strategy": "fixed"}'
                         aria-haspopup="true"
                         aria-expanded="false"
+                        wicket:message="aria-label:grade.menulabel"
                         tabindex="-1">
                     </button>
                     <ul class="dropdown-menu">
@@ -335,16 +338,16 @@
                     ${value}
                 </span>
                 <span class="gb-notification"></span>
-                <span class="gb-course-comment-notification bi bi-chat-right-dots position-absolute bottom-0 end-0 mx-2"></span>
+                <span class="gb-course-comment-notification si si-chat-right-dots position-absolute bottom-0 end-0 mx-2"></span>
                 {if GbGradeTable.settings.isUserAbleToEditAssessments}
                     <div class="btn-group dropend position-absolute top-0 end-0">
                         <button type="button"
-                            class="btn btn-sm btn-default si si-settings dropdown-toggle"
+                            class="btn btn-sm btn-default si si-three-dots dropdown-toggle"
                             data-bs-toggle="dropdown"
                             data-bs-popper-config='{"strategy": "fixed"}'
                             aria-haspopup="true"
                             aria-expanded="false"
-                            wicket:message="title:coursegrade.cell.menulabel"
+                            wicket:message="title:coursegrade.cell.menulabel,aria-label:coursegrade.cell.menulabel"
                             tabindex="-1">
                         </button>
                         <ul class="dropdown-menu">

@@ -76,7 +76,6 @@ public class PermissionsPage extends BasePage {
 
 		defaultRoleChecksForInstructorOnlyPage();
 
-		disableLink(this.permissionsPageLink);
 
 		gradebookUid = getCurrentGradebookUid();
 		siteId = getCurrentSiteId();
@@ -333,6 +332,17 @@ public class PermissionsPage extends BasePage {
 		};
 		defaults.setDefaultFormProcessing(false);
 		form.add(defaults);
+
+		final Button cancel = new Button("cancel") {
+			private static final long serialVersionUID = 1L;
+
+			@Override
+			public void onSubmit() {
+				setResponsePage(GradebookPage.class);
+			}
+		};
+		cancel.setDefaultFormProcessing(false);
+		form.add(cancel);
 
 		// coursegrade checkbox
 		form.add(new CheckBox("viewCourseGrade", new PropertyModel<Boolean>(pageModel, "viewCourseGrade")) {

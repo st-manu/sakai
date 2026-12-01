@@ -86,8 +86,8 @@ public class ToggleGradeItemsToolbarPanel extends BasePanel {
 				final String categoryColor = settings.getCategoryColor(categoryName);
 
 				WebMarkupContainer categoryFilter = new WebMarkupContainer("categoryFilter");
+				categoryFilter.setVisible(categoriesEnabled);
 				if (!categoriesEnabled) {
-					categoryFilter.add(new AttributeAppender("class", " hide"));
 					categoryItem.add(new AttributeAppender("class", " gb-no-categories"));
 				}
 				categoryItem.add(categoryFilter);
@@ -97,9 +97,6 @@ public class ToggleGradeItemsToolbarPanel extends BasePanel {
 				final Label categoryLabel = new Label("category", categoryName);
 				categoryLabel.add(new AttributeModifier("data-category-color", categoryColor));
 				categoryFilter.add(categoryLabel);
-
-				categoryFilter.add(new WebMarkupContainer("categorySignal").add(new AttributeModifier("style",
-						String.format("background-color: %s; border-color: %s", categoryColor, categoryColor))));
 
 				final CheckBox categoryCheckbox = new CheckBox("categoryCheckbox");
 				categoryCheckbox.add(new AttributeModifier("value", categoryName));
@@ -116,13 +113,6 @@ public class ToggleGradeItemsToolbarPanel extends BasePanel {
 						final GradebookUiSettings settings = gradebookPage.getUiSettings();
 
 						assignmentItem.add(new Label("assignmentTitle", FormatHelper.abbreviateMiddle(assignment.getName())));
-
-						final WebMarkupContainer assignmentSignal = new WebMarkupContainer("assignmentSignal");
-						if (settings.isCategoriesEnabled()) {
-							assignmentSignal.add(new AttributeModifier("style",
-									String.format("background-color: %s; border-color: %s", categoryColor, categoryColor)));
-						}
-						assignmentItem.add(assignmentSignal);
 
 						final CheckBox assignmentCheckbox = new AjaxCheckBox("assignmentCheckbox",
 								Model.of(settings.isAssignmentVisible(assignment.getId()))) {
@@ -146,9 +136,6 @@ public class ToggleGradeItemsToolbarPanel extends BasePanel {
 				categoryScoreFilter.setVisible(!StringUtils.equals(categoryName, getString(GradebookPage.UNCATEGORISED)));
 				categoryScoreFilter.add(new Label("categoryScoreLabel",
 						new StringResourceModel("label.toolbar.categoryscorelabel").setParameters(categoryName)));
-
-				categoryScoreFilter.add(new WebMarkupContainer("categoryScoreSignal").add(new AttributeModifier("style",
-						String.format("background-color: %s; border-color: %s", categoryColor, categoryColor))));
 
 				final CheckBox categoryScoreCheckbox = new AjaxCheckBox("categoryScoreCheckbox",
                         new Model<>(settings.isCategoryScoreVisible(categoryName))) {// Model.of(Boolean.valueOf(settings.isCategoryScoreVisible(category))))

@@ -401,6 +401,7 @@ public class SettingsCategoryPanel extends BasePanel {
 
 				// Set the maximum length of the input to 99 characters
 				name.add(AttributeModifier.replace("maxlength", "99"));
+				name.add(new AttributeModifier("aria-label", getString("settingspage.categories.categorycolhead")));
 
 				name.add(new AjaxFormComponentUpdatingBehavior("blur") {
 					private static final long serialVersionUID = 1L;
@@ -435,6 +436,7 @@ public class SettingsCategoryPanel extends BasePanel {
 						updateRunningTotal(target, runningTotal, runningTotalMessage);
 					}
 				});
+				weight.add(new AttributeModifier("aria-label", getString("settingspage.categories.weightcolhead")));
 				item.add(weight);
 
 				// num assignments
@@ -445,6 +447,7 @@ public class SettingsCategoryPanel extends BasePanel {
 				// extra credit
 				final CheckBox extraCredit = new CheckBox("extraCredit", new PropertyModel<Boolean>(category, "extraCredit"));
 				extraCredit.setOutputMarkupId(true);
+				extraCredit.add(new AttributeModifier("aria-label", getString("settingspage.categories.extracreditcolhead")));
 
 				// onchange, update the running total as extra credit items are excluded, and disable the weighting box
 				extraCredit.add(new OnChangeAjaxBehavior() {
@@ -461,10 +464,13 @@ public class SettingsCategoryPanel extends BasePanel {
 				// mutually exclusive rules apply here
 				final TextField<Integer> categoryDropHighest = new TextField<Integer>("categoryDropHighest",
 						new PropertyModel<Integer>(category, "dropHighest"));
+				categoryDropHighest.add(new AttributeModifier("aria-label", getString("settingspage.categories.drophighestcolhead")));
 				final TextField<Integer> categoryDropLowest = new TextField<Integer>("categoryDropLowest",
 						new PropertyModel<Integer>(category, "dropLowest"));
+				categoryDropLowest.add(new AttributeModifier("aria-label", getString("settingspage.categories.droplowestcolhead")));
 				final TextField<Integer> categoryKeepHighest = new TextField<Integer>("categoryKeepHighest",
 						new PropertyModel<Integer>(category, "keepHighest"));
+				categoryKeepHighest.add(new AttributeModifier("aria-label", getString("settingspage.categories.keephighestcolhead")));
 
 				boolean categoryDropHighestEnabled = true;
 				boolean categoryDropLowestEnabled = true;
@@ -612,6 +618,7 @@ public class SettingsCategoryPanel extends BasePanel {
 				// equal weight
 				final CheckBox equalWeight = new CheckBox("equalWeight", new PropertyModel<Boolean>(category, "equalWeight"));
 				equalWeight.setOutputMarkupId(true);
+				equalWeight.add(new AttributeModifier("aria-label", getString("settingspage.categories.equalweighthead")));
 
 				// onchange: remove ability to set drop/keep lowest/highest if different points
 				equalWeight.add(new AjaxFormComponentUpdatingBehavior("change") {
@@ -867,10 +874,10 @@ public class SettingsCategoryPanel extends BasePanel {
 
 		// if comparison passes, we have '1' as the value
 		if (total.compareTo(BigDecimal.ONE) == 0) {
-			runningTotal.add(new AttributeModifier("class", "sak-banner-success-inline"));
+			runningTotal.add(new AttributeModifier("class", "sakai-banner sakai-banner--success"));
 			runningTotalMessage.setVisible(false);
 		} else {
-			runningTotal.add(new AttributeModifier("class", "sak-banner-error-inline"));
+			runningTotal.add(new AttributeModifier("class", "sakai-banner sakai-banner--error"));
 			runningTotalMessage.setVisible(true);
 		}
 

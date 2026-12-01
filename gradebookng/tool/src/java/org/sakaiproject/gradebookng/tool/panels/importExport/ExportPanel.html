@@ -12,10 +12,10 @@
         <div class="row">
             <div class="col-sm-12">
                 <p>
-                    <button type="button" class="button_color" wicket:id="downloadFullGradebook">
+                    <button type="button" class="sakai-btn sakai-btn-primary" wicket:id="downloadFullGradebook">
                         <wicket:message key="importExport.template.button.fullGradebook"/>
                     </button>
-                    <button class="button_color" role="button" data-bs-toggle="modal" href="#advancedOptions" data-bs-target="#customExportModal">
+                    <button class="sakai-btn sakai-btn-primary" role="button" data-bs-toggle="modal" href="#advancedOptions" data-bs-target="#customExportModal">
                         <wicket:message key="importExport.template.button.advancedOptions"/>
                     </button>
                 </p>
@@ -23,64 +23,64 @@
         </div>
 
         <div id="customExportModal" class="modal" tabindex="-1" role="dialog" aria-labelledby="customExportModalTitle">
-            <div class="modal-dialog" role="document">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title" id="customExportModalTitle"><wicket:message key="importExport.template.button.advancedOptions"/></h5>
+            <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+                <div class="modal-content sakai-modal sakai-modal--dialog">
+                    <div class="modal-header sakai-modal__header">
+                        <h2 class="modal-title sakai-modal__title" id="customExportModalTitle"><wicket:message key="importExport.template.button.advancedOptions"/></h2>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
-                    <div class="modal-body">
+                    <div class="modal-body sakai-modal__body">
                         <div class="row">
                             <div class="col-sm-12">
                                 <p><wicket:message key="importExport.export.advancedOption.description"/></p>
                             </div>
                         </div>
-                        
-                       	<div class="sak-banner-warn"><wicket:message key="importExport.export.advancedOption.warning" /></div>
-                       	
+
+	<div class="sakai-banner sakai-banner--warn"><wicket:message key="importExport.export.advancedOption.warning" /></div>
+
                         <div class="row">
                             <div class="col-sm-6">
-                                <div class="checkbox">
+                                <div class="sakai-form-choice">
                                     <label>
                                         <input type="checkbox" wicket:id="includeStudentId">
                                         <wicket:message key="importExport.export.advancedOption.includeStudentId"/>
                                     </label>
                                 </div>
-                                <div class="checkbox">
+                                <div class="sakai-form-choice">
                                     <label>
                                         <input type="checkbox" wicket:id="includeStudentName">
                                         <wicket:message key="importExport.export.advancedOption.includeStudentName"/>
                                     </label>
                                 </div>
-                                <div class="checkbox">
+                                <div class="sakai-form-choice">
                                     <label>
                                         <input type="checkbox" wicket:id="includeStudentDisplayId">
                                         <wicket:message key="importExport.export.advancedOption.includeStudentDisplayId"/>
                                     </label>
                                 </div>
                                 <wicket:enclosure child="includeStudentNumber">
-                                    <div class="checkbox">
+                                    <div class="sakai-form-choice">
                                         <label>
                                             <input type="checkbox" wicket:id="includeStudentNumber">
                                             <wicket:message key="importExport.export.advancedOption.includeStudentNumber"/>
                                         </label>
                                     </div>
                                 </wicket:enclosure>
-                                <div class="checkbox">
+                                <div class="sakai-form-choice">
                                     <label>
                                         <input type="checkbox" wicket:id="includeSectionMembership">
                                         <wicket:message key="importExport.export.advancedOption.includeSectionMembership"/>
                                     </label>
                                 </div>
                                 <wicket:enclosure child="includePoints">
-                                    <div class="checkbox">
+                                    <div class="sakai-form-choice">
                                         <label>
                                             <input type="checkbox" wicket:id="includePoints">
                                             <wicket:message key="importExport.export.advancedOption.includePoints"/>
                                         </label>
                                     </div>
                                 </wicket:enclosure>
-                                <div class="checkbox">
+                                <div class="sakai-form-choice">
                                     <label>
                                         <input type="checkbox" wicket:id="includeLastLogDate">
                                         <wicket:message key="importExport.export.advancedOption.includeLastLogDate"/>
@@ -88,39 +88,39 @@
                                 </div>
                             </div>
                             <div class="col-sm-6">
-                                <div class="checkbox">
+                                <div class="sakai-form-choice">
                                     <label>
                                         <input type="checkbox" wicket:id="includeGradeItemScores">
                                         <wicket:message key="importExport.export.advancedOption.includeGradeItemScores"/>
                                     </label>
                                 </div>
-                                <div class="checkbox">
+                                <div class="sakai-form-choice">
                                     <label>
                                         <input type="checkbox" wicket:id="includeGradeItemComments">
                                         <wicket:message key="importExport.export.advancedOption.includeGradeItemComments"/>
                                     </label>
                                 </div>
                                 <wicket:enclosure child="includeCategoryAverages">
-                                    <div class="checkbox">
+                                    <div class="sakai-form-choice">
                                         <label>
                                             <input type="checkbox" wicket:id="includeCategoryAverages">
                                             <wicket:message key="importExport.export.advancedOption.includeCategoryAverages"/>
                                         </label>
                                     </div>
                                 </wicket:enclosure>
-                                <div class="checkbox">
+                                <div class="sakai-form-choice">
                                     <label>
                                         <input type="checkbox" wicket:id="includeCourseGrade">
                                         <wicket:message key="importExport.export.advancedOption.includeCourseGrade"/>
                                     </label>
                                 </div>
-                                <div class="checkbox">
+                                <div class="sakai-form-choice">
                                     <label>
                                         <input type="checkbox" wicket:id="includeCalculatedGrade">
                                         <wicket:message key="importExport.export.advancedOption.includeCalculatedGrade"/>
                                     </label>
                                 </div>
-                                <div class="checkbox">
+                                <div class="sakai-form-choice">
                                     <label>
                                         <input type="checkbox" wicket:id="includeGradeOverride">
                                         <wicket:message key="importExport.export.advancedOption.includeGradeOverride"/>
@@ -143,11 +143,11 @@
                             </wicket:enclosure>
                         </div>
                     </div>
-                    <div class="modal-footer act">
-                        <button wicket:id="downloadCustomGradebook" type="button" class="button_color pull-left active" data-dismiss="modal">
+                    <div class="modal-footer sakai-actions sakai-modal__footer">
+                        <button wicket:id="downloadCustomGradebook" type="button" class="sakai-btn sakai-btn-primary" data-dismiss="modal">
                             <wicket:message key="importExport.template.button.customGradebook"/>
                         </button>
-                        <button type="button" class="btn-link pull-right" data-bs-dismiss="modal">
+                        <button type="button" class="sakai-btn sakai-btn-ghost" data-bs-dismiss="modal">
                             <wicket:message key="importExport.button.cancel"/>
                         </button>
                     </div>
@@ -167,7 +167,7 @@
             <div class="row">
                 <div class="col-sm-12">
                     <p>
-                        <button type="button" class="button_color" wicket:id="downloadOsirisExport">
+                        <button type="button" class="sakai-btn sakai-btn-primary" wicket:id="downloadOsirisExport">
                             <wicket:message key="importExport.template.button.export.osiris"/>
                         </button>
                     </p>

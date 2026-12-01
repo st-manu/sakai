@@ -1,3 +1,31 @@
+document.addEventListener("DOMContentLoaded", () => {
+  if (!window.Wicket || window.Wicket.trapFocus) return;
+  window.Wicket = window.Wicket || {};
+  window.Wicket.trapFocus = function(elementId) {
+    const root = document.getElementById(elementId);
+    if (!root) return;
+
+    const focusable = () => Array.from(root.querySelectorAll(
+      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+    )).filter(element => element.offsetParent !== null);
+
+    root.addEventListener("keydown", event => {
+      if (event.key !== "Tab") return;
+      const items = focusable();
+      if (!items.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    });
+  };
+});
+
 document.addEventListener("show.bs.modal", event => {
   if (event.defaultPrevented) return;
   const popup = event.target;

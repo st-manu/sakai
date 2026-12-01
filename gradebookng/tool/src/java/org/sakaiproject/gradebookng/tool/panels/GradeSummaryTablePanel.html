@@ -7,30 +7,30 @@
 <wicket:panel>
 	<wicket:enclosure child="categoriesList">
 		<div class="clearfix">
-			<div wicket:id="toggleActions" class="float-end">
-				<a href="javascript:void(0);" class="btn-link si" id="toggleCategories" wicket:id="toggleCategoriesLink" aria-controls="gradeSummaryTable"><wicket:message key="label.toolbar.togglecategories"></wicket:message></a>
-				<a href="javascript:void(0);" class="btn-link gb-summary-expand-all" wicket:id="expandCategoriesLink" aria-controls="gradeSummaryTable"><wicket:message key="label.studentsummary.expandall"></wicket:message></a>
-				<a href="javascript:void(0);" class="btn-link gb-summary-collapse-all" wicket:id="collapseCategoriesLink" aria-controls="gradeSummaryTable"><wicket:message key="label.studentsummary.collapseall"></wicket:message></a>
+			<div wicket:id="toggleActions" class="gb-summary-table-actions sakai-no-print">
+				<a href="javascript:void(0);" class="sakai-btn sakai-btn-ghost" id="toggleCategories" wicket:id="toggleCategoriesLink" aria-controls="gradeSummaryTable"><wicket:message key="label.toolbar.togglecategories"></wicket:message></a>
+				<a href="javascript:void(0);" class="sakai-btn sakai-btn-ghost gb-summary-expand-all" wicket:id="expandCategoriesLink" aria-controls="gradeSummaryTable"><wicket:message key="label.studentsummary.expandall"></wicket:message></a>
+				<a href="javascript:void(0);" class="sakai-btn sakai-btn-ghost gb-summary-collapse-all" wicket:id="collapseCategoriesLink" aria-controls="gradeSummaryTable"><wicket:message key="label.studentsummary.collapseall"></wicket:message></a>
 			</div>
 		</div>
 
-		<table id="gradeSummaryTable" class="table table-bordered table-striped table-hover table-condensed">
+		<table id="gradeSummaryTable" class="sakai-table sakai-table--hover sakai-table--stack">
 			<caption class="sr-only"><wicket:message key="studentsummary.caption"/></caption>
 			<thead>
 				<tr>
-					<th class="col-md-4" scope="col"><wicket:message key="column.header.studentsummary.gradebookitem" /></th>
-					<th class="col-md-2" scope="col"><wicket:message key="column.header.studentsummary.grade" /></th>
-					<th class="col-md-1" scope="col" wicket:id="weightColumnHeader"><wicket:message key="column.header.studentsummary.weight" /></th>
-					<th class="date-col" scope="col" wicket:id="dateColumnHeader"><wicket:message key="column.header.studentsummary.duedate" /></th>
-					<th class="col-md-3" scope="col"><wicket:message key="column.header.studentsummary.comments" /></th>
-					<th class="col-md-2 category-col" scope="col" wicket:id="categoryColumnHeader"><wicket:message key="column.header.studentsummary.category" /></th>
+					<th class="sakai-table__primary" scope="col"><wicket:message key="column.header.studentsummary.gradebookitem" /></th>
+					<th scope="col"><wicket:message key="column.header.studentsummary.grade" /></th>
+					<th scope="col" wicket:id="weightColumnHeader"><wicket:message key="column.header.studentsummary.weight" /></th>
+					<th class="sakai-table__nowrap" scope="col"><wicket:message key="column.header.studentsummary.duedate" /></th>
+					<th scope="col"><wicket:message key="column.header.studentsummary.comments" /></th>
+					<th scope="col" wicket:id="categoryColumnHeader"><wicket:message key="column.header.studentsummary.category" /></th>
 				</tr>
 			</thead>
 			<wicket:container wicket:id="categoriesList">
 				<wicket:enclosure child="categoryRow">
 					<tbody class="gb-summary-category-tbody">
 						<tr wicket:id="categoryRow" class="gb-summary-category-row" wicket:message="aria-label:studentsummary.categoryrow">
-							<th scope="rowgroup">
+							<th scope="rowgroup" class="gb-summary-category-heading">
 								<div class="gb-summary-category-toggle-container">
 									<a href="javascript:void(0);" class="gb-summary-category-toggle" wicket:message="title:studentsummary.categorytoggle"><span wicket:id="category" class="gb-summary-category-name"></span></a>
 									<span class="gb-summary-grade-flags" wicket:id="flags">
@@ -51,7 +51,7 @@
 				</wicket:enclosure>
 				<tbody class="gb-summary-assignments-tbody">
 					<tr wicket:id="assignmentsForCategory" class="gb-summary-grade-row">
-						<th scope="row">
+						<th scope="row" class="sakai-table__primary">
 							<span class="gb-summary-grade-title" wicket:id="title"></span>
 							<span><a href="javascript:void(0);" class="gb-summary-grade-stats float-end" wicket:message="title:studentsummary.gradebookitem.assignmentstats" wicket:id="assignmentStatsLink"></a></span>
 							<span class="gb-summary-grade-flags" wicket:id="flags">

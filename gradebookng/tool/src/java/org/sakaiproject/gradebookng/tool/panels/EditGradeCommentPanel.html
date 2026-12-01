@@ -4,16 +4,16 @@
 <body>
 	<wicket:panel>
 
-		<form class="form-vertical" wicket:id="form">
+		<form wicket:id="form">
 			<div wicket:id="editCommentFeedback"></div>
 
-			<textarea wicket:id="comment" id="gradeComment" rows="4" class="form-control awesomplete my-2"></textarea>
-			
-			<div class="">
-				<input type="submit" wicket:id="submit" wicket:message="value:button.savecomment" />
-				<input type="submit" wicket:id="cancel" wicket:message="value:button.cancel" />
+			<textarea wicket:id="comment" id="gradeComment" rows="4" class="sakai-form-control awesomplete"></textarea>
+
+			<div class="sakai-actions">
+				<input type="submit" wicket:id="submit" class="sakai-btn sakai-btn-primary" wicket:message="value:button.savecomment" />
+				<input type="submit" wicket:id="cancel" class="sakai-btn sakai-btn-ghost" wicket:message="value:button.cancel" />
 			</div>
-		
+
 		</form>
 
 		<script>

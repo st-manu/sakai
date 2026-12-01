@@ -3,12 +3,12 @@
 <body>
 <wicket:panel>
 	<div wicket:id="overlay" class="gb-modal-overlay">
-		<div wicket:id="dialog" class="gb-modal-dialog" role="dialog" aria-modal="true">
-			<div class="gb-modal-titlebar">
-				<span wicket:id="title" class="gb-modal-title"></span>
-				<a wicket:id="close" class="gb-modal-close" href="#" wicket:message="aria-label:button.close"><span aria-hidden="true">&#10005;</span></a>
+		<div wicket:id="dialog" class="gb-modal-dialog sakai-modal" role="dialog" aria-modal="true">
+			<div class="gb-modal-titlebar sakai-modal__header">
+				<h2 wicket:id="title" class="gb-modal-title sakai-modal__title"></h2>
+				<a wicket:id="close" class="gb-modal-close sakai-modal__close" href="#" wicket:message="aria-label:button.close"><span aria-hidden="true">&#10005;</span></a>
 			</div>
-			<div wicket:id="content" class="gb-modal-content">
+			<div wicket:id="content" class="gb-modal-content sakai-modal__body">
 			</div>
 		</div>
 	</div>

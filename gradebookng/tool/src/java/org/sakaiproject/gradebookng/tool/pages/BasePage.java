@@ -23,7 +23,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.wicket.AttributeModifier;
 import org.apache.wicket.RestartResponseException;
-import org.apache.wicket.behavior.AttributeAppender;
 import org.apache.wicket.markup.head.IHeaderResponse;
 import org.apache.wicket.markup.head.JavaScriptHeaderItem;
 import org.apache.wicket.markup.head.OnLoadHeaderItem;
@@ -31,10 +30,6 @@ import org.apache.wicket.markup.head.PriorityHeaderItem;
 import org.apache.wicket.markup.head.StringHeaderItem;
 import org.apache.wicket.markup.html.WebMarkupContainer;
 import org.apache.wicket.markup.html.WebPage;
-import org.apache.wicket.markup.html.basic.Label;
-import org.apache.wicket.markup.html.link.BookmarkablePageLink;
-import org.apache.wicket.markup.html.link.Link;
-import org.apache.wicket.model.Model;
 import org.apache.wicket.request.mapper.parameter.PageParameters;
 import org.apache.wicket.spring.injection.annot.SpringBean;
 import org.sakaiproject.component.api.ServerConfigurationService;
@@ -90,12 +85,6 @@ public class BasePage extends WebPage {
 
 	public static final String GB_PREF_KEY = "GBNG-";
 
-	Link<Void> gradebookPageLink;
-	Link<Void> settingsPageLink;
-	Link<Void> importExportPageLink;
-	Link<Void> permissionsPageLink;
-	Link<Void> quickEntryPageLink;
-
 	public final GbFeedbackPanel feedbackPanel;
 
 	/**
@@ -123,84 +112,6 @@ public class BasePage extends WebPage {
 
 		// set locale
 		setUserPreferredLocale();
-
-		// nav container
-		final WebMarkupContainer nav = new WebMarkupContainer("gradebookPageNav") {
-
-			private static final long serialVersionUID = 1L;
-
-			@Override
-			public boolean isVisible() {
-				return (BasePage.this.role == GbRole.INSTRUCTOR || BasePage.this.role == GbRole.TA);
-			}
-
-		};
-
-		nav.setOutputMarkupId(true);
-		nav.setMarkupId("gradebook-navbar");
-
-		// grades page
-		this.gradebookPageLink = new BookmarkablePageLink<Void>("gradebookPageLink", GradebookPage.class) {
-			private static final long serialVersionUID = 1L;
-
-			@Override
-			public boolean isVisible() {
-				return (BasePage.this.role == GbRole.INSTRUCTOR || BasePage.this.role == GbRole.TA);
-			}
-
-		};
-		this.gradebookPageLink.add(new Label("screenreaderlabel", getString("link.screenreader.tabnotselected")));
-		nav.add(this.gradebookPageLink);
-
-		// import/export page
-		this.importExportPageLink = new BookmarkablePageLink<Void>("importExportPageLink", ImportExportPage.class) {
-			private static final long serialVersionUID = 1L;
-
-			@Override
-			public boolean isVisible() {
-				return (businessService.isUserAbleToEditAssessments(getCurrentSiteId()));
-			}
-		};
-		this.importExportPageLink.add(new Label("screenreaderlabel", getString("link.screenreader.tabnotselected")));
-		nav.add(this.importExportPageLink);
-
-		// permissions page
-		this.permissionsPageLink = new BookmarkablePageLink<Void>("permissionsPageLink", PermissionsPage.class) {
-			private static final long serialVersionUID = 1L;
-
-			@Override
-			public boolean isVisible() {
-				return (BasePage.this.role == GbRole.INSTRUCTOR);
-			}
-		};
-		this.permissionsPageLink.add(new Label("screenreaderlabel", getString("link.screenreader.tabnotselected")));
-		nav.add(this.permissionsPageLink);
-
-		// settings page
-		this.settingsPageLink = new BookmarkablePageLink<Void>("settingsPageLink", SettingsPage.class) {
-			private static final long serialVersionUID = 1L;
-
-			@Override
-			public boolean isVisible() {
-				return (businessService.isUserAbleToEditAssessments(getCurrentSiteId()));
-			}
-		};
-		this.settingsPageLink.add(new Label("screenreaderlabel", getString("link.screenreader.tabnotselected")));
-		nav.add(this.settingsPageLink);
-
-		// quick entry page
-		this.quickEntryPageLink = new BookmarkablePageLink<Void>("quickEntryPageLink", QuickEntryPage.class) {
-			private static final long serialVersionUID = 1L;
-
-			@Override
-			public boolean isVisible() {
-				return (businessService.isUserAbleToEditAssessments(getCurrentSiteId()));
-			}
-		};
-		this.quickEntryPageLink.add(new Label("screenreaderlabel", getString("link.screenreader.tabnotselected")));
-		nav.add(this.quickEntryPageLink);
-
-		add(nav);
 
 		// Add a FeedbackPanel for displaying our messages
 		this.feedbackPanel = new GbFeedbackPanel("feedback");
@@ -248,17 +159,10 @@ public class BasePage extends WebPage {
 		response.render(
 				new PriorityHeaderItem(
 						JavaScriptHeaderItem
-								.forUrl(String.format("/library/webjars/jquery-ui/1.12.1/jquery-ui.min.js%s", version))));											
-	}
-
-	/**
-	 * Helper to disable a link. Add the Sakai class 'current'.
-	 */
-	protected final void disableLink(final Link<Void> l) {
-		l.add(new AttributeAppender("class", new Model<String>("current"), " "));
-		l.add(new AttributeModifier("aria-current", "page"));
-		l.replace(new Label("screenreaderlabel", getString("link.screenreader.current.page")));
-		l.setEnabled(false);
+								.forUrl(String.format("/library/webjars/jquery-ui/1.12.1/jquery-ui.min.js%s", version))));
+		response.render(
+				JavaScriptHeaderItem
+						.forUrl(String.format("/library/js/lang-datepicker/lang-datepicker.js%s", version)));
 	}
 
 	/**
@@ -274,6 +178,7 @@ public class BasePage extends WebPage {
 
 		flagWithPopover.add(new AttributeModifier("title", message));
 		flagWithPopover.add(new AttributeModifier("aria-label", message));
+		flagWithPopover.add(new AttributeModifier("role", "img"));
 		flagWithPopover.add(new AttributeModifier("data-bs-toggle", "popover"));
 		flagWithPopover.add(new AttributeModifier("data-trigger", trigger));
 		flagWithPopover.add(new AttributeModifier("data-placement", "bottom"));
@@ -308,7 +213,7 @@ public class BasePage extends WebPage {
 
 	/**
 	 * Send a user to the access denied page with a message
-	 * 
+	 *
 	 * @param message the message
 	 */
 	public final void sendToAccessDeniedPage(final String message) {

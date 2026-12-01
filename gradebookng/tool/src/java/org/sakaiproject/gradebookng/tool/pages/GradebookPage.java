@@ -24,6 +24,7 @@ import java.util.Map;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.wicket.AttributeModifier;
 import org.apache.wicket.Component;
+import org.apache.wicket.Page;
 import org.apache.wicket.RestartResponseException;
 import org.apache.wicket.Session;
 import org.apache.wicket.ajax.AbstractDefaultAjaxBehavior;
@@ -32,11 +33,13 @@ import org.apache.wicket.ajax.form.AjaxFormComponentUpdatingBehavior;
 import org.apache.wicket.behavior.AttributeAppender;
 import org.apache.wicket.markup.head.IHeaderResponse;
 import org.apache.wicket.markup.head.JavaScriptHeaderItem;
+import org.apache.wicket.markup.head.StringHeaderItem;
 import org.apache.wicket.markup.html.WebMarkupContainer;
 import org.apache.wicket.markup.html.basic.Label;
 import org.apache.wicket.markup.html.form.ChoiceRenderer;
 import org.apache.wicket.markup.html.form.DropDownChoice;
 import org.apache.wicket.markup.html.form.Form;
+import org.apache.wicket.markup.html.link.BookmarkablePageLink;
 import org.apache.wicket.markup.html.panel.EmptyPanel;
 import org.apache.wicket.model.LoadableDetachableModel;
 import org.apache.wicket.model.Model;
@@ -134,7 +137,6 @@ public class GradebookPage extends BasePage {
 
 	@SuppressWarnings({ "rawtypes", "unchecked", "serial" })
 	public GradebookPage() {
-		disableLink(this.gradebookPageLink);
 
 		if (this.role == GbRole.NONE) {
 			sendToAccessDeniedPage(getString("error.role"));
@@ -188,55 +190,55 @@ public class GradebookPage extends BasePage {
 		this.addOrEditGradeItemWindow = new GbModalWindow("addOrEditGradeItemWindow");
 		this.addOrEditGradeItemWindow.showUnloadConfirmation(false);
 		this.addOrEditGradeItemWindow.setCssClassName("w_blue modal-add-or-edit-gbitem");
-		this.form.add(this.addOrEditGradeItemWindow);
+		add(this.addOrEditGradeItemWindow);
 
 		this.studentGradeSummaryWindow = new GbModalWindow("studentGradeSummaryWindow");
 		this.studentGradeSummaryWindow.setWidthUnit("%");
 		this.studentGradeSummaryWindow.setInitialWidth(70);
-		this.form.add(this.studentGradeSummaryWindow);
+		add(this.studentGradeSummaryWindow);
 
 		this.updateUngradedItemsWindow = new GbModalWindow("updateUngradedItemsWindow");
-		this.form.add(this.updateUngradedItemsWindow);
+		add(this.updateUngradedItemsWindow);
 
 		this.rubricGradeWindow = new GbModalWindow("rubricGradeWindow");
-		this.form.add(this.rubricGradeWindow);
+		add(this.rubricGradeWindow);
 
 		this.rubricPreviewWindow = new GbModalWindow("rubricPreviewWindow");
-		this.form.add(this.rubricPreviewWindow);
+		add(this.rubricPreviewWindow);
 
 		this.gradeLogWindow = new GbModalWindow("gradeLogWindow");
-		this.form.add(this.gradeLogWindow);
+		add(this.gradeLogWindow);
 
 		this.gradeCommentWindow = new GbModalWindow("gradeCommentWindow");
-		this.form.add(this.gradeCommentWindow);
+		add(this.gradeCommentWindow);
 
 		this.sortGradeItemsWindow = new GbModalWindow("sortGradeItemsWindow");
 		this.sortGradeItemsWindow.showUnloadConfirmation(false);
-		this.form.add(this.sortGradeItemsWindow);
+		add(this.sortGradeItemsWindow);
 
 		this.deleteItemWindow = new GbModalWindow("deleteItemWindow");
-		this.form.add(this.deleteItemWindow);
+		add(this.deleteItemWindow);
 
 		this.assignmentStatisticsWindow = new GbModalWindow("gradeStatisticsWindow");
-		this.form.add(this.assignmentStatisticsWindow);
+		add(this.assignmentStatisticsWindow);
 
 
 		this.updateCourseGradeDisplayWindow = new GbModalWindow("updateCourseGradeDisplayWindow");
-		this.form.add(this.updateCourseGradeDisplayWindow);
+		add(this.updateCourseGradeDisplayWindow);
 
 		this.courseGradeStatisticsWindow = new GbModalWindow("courseGradeStatisticsWindow");
-		this.form.add(this.courseGradeStatisticsWindow);
+		add(this.courseGradeStatisticsWindow);
 
 		this.bulkEditItemsWindow = new GbModalWindow("bulkEditItemsWindow");
 		this.bulkEditItemsWindow.setWidthUnit("%");
 		this.bulkEditItemsWindow.setInitialWidth(65);
 		this.bulkEditItemsWindow.showUnloadConfirmation(false);
-		this.form.add(this.bulkEditItemsWindow);
+		add(this.bulkEditItemsWindow);
 
 		add(new CloseOnESCBehavior(bulkEditItemsWindow));
 
 		this.exportRubricWindow = new GbModalWindow("exportRubricWindow");
-		this.form.add(this.exportRubricWindow);
+		add(this.exportRubricWindow);
 
 		// first get any settings data from the session
 		final GradebookUiSettings settings = getUiSettings();
@@ -264,7 +266,7 @@ public class GradebookPage extends BasePage {
 						return g.getId();
 					}
 				});
- 
+
 		if (!gradebookUid.equals(siteId)) {
 			for (GbGroup g : groups) {
 				if (g.getId() != null && g.getId().equals(gradebookUid)) {
@@ -286,15 +288,39 @@ public class GradebookPage extends BasePage {
 		final boolean categoriesEnabled = this.businessService.categoriesAreEnabled(gradebookUid, siteId);
 
 		this.tableArea = new WebMarkupContainer("gradeTableArea");
-		if (!this.hasGradebookItems) {
-			this.tableArea.add(AttributeModifier.append("class", "gradeTableArea"));
-		}
 		this.form.add(this.tableArea);
+
+		final boolean canEditAssessments = this.businessService.isUserAbleToEditAssessments(siteId);
+
+		final WebMarkupContainer headerActions = new WebMarkupContainer("headerActions");
+		headerActions.add(new AttributeModifier("aria-label", getString("label.toolbar.actions")));
+		this.form.add(headerActions);
+
+		final WebMarkupContainer quickEntrySecondary = new WebMarkupContainer("quickEntrySecondary");
+		quickEntrySecondary.setVisible(canEditAssessments);
+		quickEntrySecondary.add(headerLink("quickEntryPageLink", QuickEntryPage.class, canEditAssessments));
+		headerActions.add(quickEntrySecondary);
+
+		final WebMarkupContainer wideSecondary = new WebMarkupContainer("wideSecondary");
+		wideSecondary.setVisible(canEditAssessments);
+		wideSecondary.add(newBulkEditLink("bulkEditItemsToolbarItem", canEditAssessments));
+		headerActions.add(wideSecondary);
+
+		final WebMarkupContainer moreMenu = new WebMarkupContainer("moreMenu");
+		moreMenu.setOutputMarkupId(true);
+		moreMenu.setMarkupId("gradebookMoreMenu");
+		moreMenu.setVisible(canEditAssessments || this.role == GbRole.INSTRUCTOR);
+		moreMenu.add(headerLink("quickEntryOverflowLink", QuickEntryPage.class, canEditAssessments));
+		moreMenu.add(headerLink("importExportPageLink", ImportExportPage.class, canEditAssessments));
+		moreMenu.add(newBulkEditLink("bulkEditOverflowLink", canEditAssessments));
+		moreMenu.add(headerLink("settingsPageLink", SettingsPage.class, canEditAssessments));
+		moreMenu.add(headerLink("permissionsPageLink", PermissionsPage.class, this.role == GbRole.INSTRUCTOR));
+		headerActions.add(moreMenu);
 
 		final GbAddButton addGradeItem = new GbAddButton("addGradeItem");
 		addGradeItem.setDefaultFormProcessing(false);
 		addGradeItem.setOutputMarkupId(true);
-		this.tableArea.add(addGradeItem);
+		headerActions.add(addGradeItem);
 
 		final WebMarkupContainer noAssignments = new WebMarkupContainer("noAssignments");
 		noAssignments.setVisible(assignments.isEmpty());
@@ -435,6 +461,8 @@ public class GradebookPage extends BasePage {
 				model.put("settings", settings);
 
 				window.setTitle(getString("sortgradeitems.heading"));
+				window.setWidthUnit("%");
+				window.setInitialWidth(70);
 				SortGradeItemsPanel sgip = new SortGradeItemsPanel(window.getContentId(), Model.ofMap(model), window);
 				window.setContent(sgip);
 				window.setComponentToReturnFocusTo(this);
@@ -447,27 +475,6 @@ public class GradebookPage extends BasePage {
 			}
 		};
 		toolbarColumnTools.add(sortGradeItemsToolbarItem);
-
-		// bulk edit items button
-		final GbAjaxLink<Void> bulkEditItemsToolbarItem = new GbAjaxLink<>("bulkEditItemsToolbarItem") {
-			@Override
-			public void onClick(final AjaxRequestTarget target) {
-				final GbModalWindow window = GradebookPage.this.getBulkEditItemsWindow();
-
-				window.setTitle(getString("bulkedit.heading"));
-				BulkEditItemsPanel panel = new BulkEditItemsPanel(window.getContentId(), window);
-				window.setContent(panel.setOutputMarkupId(true));
-				window.setComponentToReturnFocusTo(this);
-				window.show(target);
-				target.appendJavaScript("GBBE.init('" + panel.getMarkupId() + "');");
-			}
-
-			@Override
-			public boolean isVisible() {
-				return (GradebookPage.this.businessService.isUserAbleToEditAssessments(siteId));
-			}
-		};
-		toolbarColumnTools.add(bulkEditItemsToolbarItem);
 
 		// if only one group, just show the title
 		// otherwise add the 'all groups' option
@@ -532,7 +539,7 @@ public class GradebookPage extends BasePage {
 		studentFilter.setVisible(this.hasStudents);
 		toolbar.add(studentFilter);
 
-		this.tableArea.add(groupFilter);
+		toolbar.add(groupFilter);
 
 		final Map<String, Object> togglePanelModel = new HashMap<>();
 		togglePanelModel.put("assignments", this.businessService.getGradebookAssignments(gradebookUid, siteId, sortBy));
@@ -543,11 +550,50 @@ public class GradebookPage extends BasePage {
 				Model.ofMap(togglePanelModel));
 		add(gradeItemsTogglePanel);
 
-		this.tableArea.add(new WebMarkupContainer("captionToggle").setVisible(this.hasStudents));
+		toolbar.add(new WebMarkupContainer("captionToggle").setVisible(this.hasStudents));
 
 		toolbar.setVisible(this.hasStudents || this.hasGradebookItems);
 
 		stopwatch.time("Gradebook page done", stopwatch.getTime());
+	}
+
+	private BookmarkablePageLink<Void> headerLink(final String id, final Class<? extends Page> page, final boolean visible) {
+		final BookmarkablePageLink<Void> link = new BookmarkablePageLink<>(id, page) {
+			@Override
+			public boolean isVisible() {
+				return visible;
+			}
+		};
+		link.setOutputMarkupId(true);
+		link.setMarkupId(id);
+		return link;
+	}
+
+	private GbAjaxLink<Void> newBulkEditLink(final String id, final boolean visible) {
+		final GbAjaxLink<Void> link = new GbAjaxLink<>(id) {
+			@Override
+			public void onClick(final AjaxRequestTarget target) {
+				openBulkEditWindow(target, this);
+			}
+
+			@Override
+			public boolean isVisible() {
+				return visible;
+			}
+		};
+		link.setOutputMarkupId(true);
+		link.setMarkupId(id);
+		return link;
+	}
+
+	private void openBulkEditWindow(final AjaxRequestTarget target, final Component source) {
+		final GbModalWindow window = getBulkEditItemsWindow();
+		window.setTitle(getString("bulkedit.heading"));
+		final BulkEditItemsPanel panel = new BulkEditItemsPanel(window.getContentId(), window);
+		window.setContent(panel.setOutputMarkupId(true));
+		window.setComponentToReturnFocusTo(source);
+		window.show(target);
+		target.appendJavaScript("GBBE.init('" + panel.getMarkupId() + "');");
 	}
 
 	/**
@@ -634,7 +680,7 @@ public class GradebookPage extends BasePage {
 		if (StringUtils.isNotBlank(userGbUiCatPref)) {
 			settings.setGroupedByCategory(Boolean.parseBoolean(userGbUiCatPref));
 		}
- 
+
 		return settings;
 	}
 
@@ -671,6 +717,8 @@ public class GradebookPage extends BasePage {
 				.forUrl(String.format("/gradebookng-tool/scripts/gradebook-update-ungraded.js%s", version)));
 		response.render(JavaScriptHeaderItem
 				.forUrl(String.format("/gradebookng-tool/scripts/gradebook-sorter.js%s", version)));
+		response.render(StringHeaderItem.forString(
+				"<script type=\"module\" src=\"/webcomponents/bundles/sakai-reorderer.js" + version + "\"></script>"));
 		response.render(JavaScriptHeaderItem
 				.forUrl(String.format("/gradebookng-tool/scripts/gradebook-connection-poll.js%s", version)));
 
@@ -734,16 +782,16 @@ public class GradebookPage extends BasePage {
 		}
 	}
 
-	
+
 	private static class CloseOnESCBehavior extends AbstractDefaultAjaxBehavior {
         private final GbModalWindow modal;
         public CloseOnESCBehavior(GbModalWindow modal) {
             this.modal = modal;
-        }    
+        }
         @Override
         protected void respond(AjaxRequestTarget target) {
             modal.close(target);
-        }    
+        }
         @Override
         public void renderHead(Component component, IHeaderResponse response) {
             String aux = "" +

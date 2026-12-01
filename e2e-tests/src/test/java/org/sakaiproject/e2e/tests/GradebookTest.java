@@ -56,7 +56,8 @@ class GradebookTest extends SakaiUiTestBase {
         page.navigate(sakaiUrl);
         sakai.toolClick("Gradebook");
 
-        page.locator(".navIntraTool a").filter(new Locator.FilterOptions().setHasText("Settings")).first().click();
+        page.locator("#gradebookMoreMenu summary").click();
+        page.locator("#settingsPageLink").click();
         ElementHandle categoriesPanel = page.locator("#settingsCategories").elementHandle();
         page.locator(".accordion button").filter(new Locator.FilterOptions().setHasText("Categories")).first().click();
         // Bootstrap reveals the old panel before Wicket replaces it via AJAX.
@@ -73,7 +74,7 @@ class GradebookTest extends SakaiUiTestBase {
         page.locator(".gb-category-row input[name$=\"name\"]").first().fill("A");
         page.locator(".gb-category-weight input[name$=\"weight\"]").first().fill("100");
 
-        page.locator(".act button.active").first().click();
+        page.locator(".sakai-actions button.sakai-btn-primary").first().click();
         assertThat(page.getByText("The settings were successfully updated", new Page.GetByTextOptions().setExact(true))).isVisible();
     }
 
@@ -164,10 +165,8 @@ class GradebookTest extends SakaiUiTestBase {
         page.navigate(sakaiUrl);
         sakai.toolClick("Gradebook");
 
-        page.locator(".navIntraTool a")
-            .filter(new Locator.FilterOptions().setHasText("Settings"))
-            .first()
-            .click();
+        page.locator("#gradebookMoreMenu summary").click();
+        page.locator("#settingsPageLink").click();
 
         Locator gradeReleaseButton = page.locator(".accordion button")
             .filter(new Locator.FilterOptions().setHasText("Grade Release Rules"))
@@ -186,8 +185,7 @@ class GradebookTest extends SakaiUiTestBase {
         displayCourseGrade.check();
         assertThat(displayCourseGrade).isChecked();
 
-        Locator preview = page.locator("#settingsGradeRelease .form-group")
-            .filter(new Locator.FilterOptions().setHasText("Preview"))
+        Locator preview = page.locator("#settingsGradeRelease .gb-course-grade-preview")
             .locator("span")
             .nth(1);
         assertThat(preview).isVisible();

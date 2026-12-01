@@ -218,10 +218,12 @@ public class SettingsGradingSchemaPanel extends BasePanel implements IFormModelU
 
 				// grade
 				final TextField<Double> grade = new TextField<>("grade", new PropertyModel<Double>(entry, "grade"));
+				grade.add(new AttributeModifier("aria-label", getString("settingspage.gradingschema.grade")));
 				item.add(grade);
 
 				// minpercent
 				final TextField<Double> minPercent = new TextField<>("minPercent", new PropertyModel<Double>(entry, "minPercent"));
+				minPercent.add(new AttributeModifier("aria-label", getString("settingspage.gradingschema.minpercent")));
 				item.add(minPercent);
 
 				// attach the onchange behaviours

@@ -4,46 +4,46 @@
 
 <body>
 	<wicket:panel>
-		
-		<form class="form-horizontal" wicket:id="form">
+
+		<form wicket:id="form">
 			<div wicket:id="updateGradeFeedback"></div>
 
-			<div class="form-group">
-				
-				<div class="help-block">
+			<div class="sakai-form-field">
+
+				<div class="sakai-form-help">
 					<p><wicket:message key="label.updateungradeditems.instructions.1" /></p>
 					<p><wicket:message key="label.updateungradeditems.instructions.2" /></p>
 				</div>
 
-				<div class="form-group form-group-sm">
-					<label wicket:for="group" class="col-xs-4 control-label">
+				<div class="sakai-form-field">
+					<label wicket:for="group" class="sakai-form-label">
 						<wicket:message key="label.updateungradeditems.groups" />
 					</label>
-					<div class="col-xs-5">
+					<div class="">
 						<select wicket:id="group" class="gb-update-ungraded-group">
 							<option value="1">Section 1</option>
 						</select>
 					</div>
 				</div>
 
-				<div class="form-group form-group-sm">
-					<label wicket:for="grade" class="col-xs-4 control-label">
+				<div class="sakai-form-field">
+					<label wicket:for="grade" class="sakai-form-label">
 						<wicket:message key="label.updateungradeditems.grade" />
 					</label>
-					<div class="col-xs-4">
-						<div class="input-group">
-							<input wicket:id="grade" type="text" class="form-control gb-update-ungraded-value" placeholder="100" />
-							<span class="input-group-addon"><small><wicket:container wicket:id="points"/></small></span>
+					<div class="">
+						<div class="gb-input-group">
+							<input wicket:id="grade" type="text" class="sakai-form-control gb-update-ungraded-value" placeholder="100" />
+							<span class="gb-input-addon"><small><wicket:container wicket:id="points"/></small></span>
 						</div>
 					</div>
 				</div>
 
-				<div class="col-xs-offset-4 col-xs-5 act">
-					<button class="button_color gb-update-ungraded-fake-submit active"><wicket:message key="button.done" /></button>
-					<input type="submit" class="d-none gb-update-ungraded-real-submit active" wicket:id="submit" wicket:message="value:button.update" />
-					<button class="btn-link" wicket:id="cancel"><wicket:message key="button.cancel"/></button>
+				<div class="sakai-actions">
+					<button class="sakai-btn sakai-btn-primary gb-update-ungraded-fake-submit"><wicket:message key="button.done" /></button>
+					<input type="submit" class="sakai-btn sakai-btn-primary gb-update-ungraded-real-submit" hidden="hidden" wicket:id="submit" wicket:message="value:button.update" />
+					<button class="sakai-btn sakai-btn-ghost" wicket:id="cancel"><wicket:message key="button.cancel"/></button>
 				</div>
-				
+
 			</div>
 
 			<input wicket:id="gradePoints" type="hidden" id="gradePoints"/>
@@ -52,23 +52,23 @@
 		<script type="text/javascript" src="/library/js/spinner.js"></script>
 		<script id="updateUngradedConfirmationModalTemplate" type="text/template">
 			<div class="modal gb-update-ungraded-confirmation">
-				<div class="modal-dialog">
-					<div class="modal-content">
-						<div class="modal-header">
-							<h5 class="modal-title"><wicket:message key="label.updateungradeditems.confirmation.title" /></h5>
+				<div class="modal-dialog modal-dialog-centered">
+					<div class="modal-content sakai-modal sakai-modal--dialog">
+						<div class="modal-header sakai-modal__header">
+							<h2 class="modal-title sakai-modal__title"><wicket:message key="label.updateungradeditems.confirmation.title" /></h2>
 							<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
 						</div>
-						<div class="modal-body">
+						<div class="modal-body sakai-modal__body">
 							<p><wicket:container wicket:id="confirmationMessage"/></p>
 							{if isExtraCredit}
 								<p><wicket:message key="label.updateungradeditems.confirmation.extracredit" /></p>
 							{/if}
 						</div>
-						<div class="modal-footer act">
-							<button type="button" class="button_color gb-update-ungraded-continue active" data-dismiss="modal" onclick="SPNR.disableElementAndSpin('', this, true);">
+						<div class="modal-footer sakai-actions sakai-modal__footer">
+							<button type="button" class="sakai-btn sakai-btn-primary gb-update-ungraded-continue" data-dismiss="modal" onclick="SPNR.disableElementAndSpin('', this, true);">
 								<wicket:message key="label.updateungradeditems.confirmation.continue" />
 							</button>
-							<button type="button" class="btn-link gb-update-ungraded-cancel" data-bs-dismiss="modal"><wicket:message key="label.updateungradeditems.confirmation.cancel" /></button>
+							<button type="button" class="sakai-btn sakai-btn-ghost gb-update-ungraded-cancel" data-bs-dismiss="modal"><wicket:message key="label.updateungradeditems.confirmation.cancel" /></button>
 						</div>
 					</div>
 				</div>
