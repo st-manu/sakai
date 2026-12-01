@@ -21,26 +21,26 @@
 
 #macro( assignmentIcons $assignment )
     #if ($!assignment.IsGroup)
-        <span class="bi bi-people" aria-hidden="true" aria-label="$tlang.getString('gen.groupassignment')"></span>
+        <span class="si si-people" aria-hidden="true" aria-label="$tlang.getString('gen.groupassignment')"></span>
     #end
     #if (!$assignment.getAttachments().isEmpty())
         <span class="si si-attachment" aria-hidden="true"></span>
         <span class="sr-only">$tlang.getString("gen.has.att")</span>
     #end
     #if ($assignment.getContentReview())
-        <span class="bi bi-award" aria-hidden="true"></span> <span class="sr-only">$reviewIndicator</span>
+        <span class="si si-award" aria-hidden="true"></span> <span class="sr-only">$reviewIndicator</span>
     #end
 #end
 
 ## Defining macro to repeat buttons at the top and bottom of the page
 #macro( buttonBar )
-    <div class="act">
-        <input accesskey="s" type="button" class="active" name="post" value="$tlang.getString("gen.pos")" onclick="SPNR.disableControlsAndSpin( this, null ); ASN.submitForm( 'newAssignmentForm', 'post', null, null ); return false;" />
-        <input accesskey="v" type="button" name="preview" value="$tlang.getString("gen.pre")" onclick="SPNR.disableControlsAndSpin( this, null ); ASN.submitForm( 'newAssignmentForm', 'preview', null, null ); return false;" />
+    <div class="sakai-actions">
+        <input accesskey="s" type="button" class="sakai-btn sakai-btn-primary" name="post" value="$tlang.getString("gen.pos")" onclick="SPNR.disableControlsAndSpin( this, null ); ASN.submitForm( 'newAssignmentForm', 'post', null, null ); return false;" />
+        <input accesskey="v" type="button" class="sakai-btn sakai-btn-secondary" name="preview" value="$tlang.getString("gen.pre")" onclick="SPNR.disableControlsAndSpin( this, null ); ASN.submitForm( 'newAssignmentForm', 'preview', null, null ); return false;" />
         #if (!($!assignment && !$assignment.draft))
-            <input accesskey="d" type="button" name="save" value="$tlang.getString("gen.savdra")" onclick="SPNR.disableControlsAndSpin( this, null ); ASN.submitForm( 'newAssignmentForm', 'save', null, null ); return false;" />
+            <input accesskey="d" type="button" class="sakai-btn sakai-btn-secondary" name="save" value="$tlang.getString("gen.savdra")" onclick="SPNR.disableControlsAndSpin( this, null ); ASN.submitForm( 'newAssignmentForm', 'save', null, null ); return false;" />
         #end
-        <input accesskey="x" type="button" name="cancel" value="$tlang.getString("gen.can")" onclick="SPNR.disableControlsAndSpin( this, null ); ASN.submitForm( 'newAssignmentForm', 'canceledit', null, null ); return false;" />
+        <input accesskey="x" type="button" class="sakai-btn sakai-btn-ghost" name="cancel" value="$tlang.getString("gen.can")" onclick="SPNR.disableControlsAndSpin( this, null ); ASN.submitForm( 'newAssignmentForm', 'canceledit', null, null ); return false;" />
     </div>
 #end
 
@@ -91,266 +91,193 @@
     </nav>
 #end
 
-## Macro for the top nav bar HREF and #toolLink/#toolLinkParam
-#macro( navBarHREF $allowAddAssignment $allowGradeSubmission $allowAddAssignment $allowRecoverAssignment $allowAllGroups $assignmentscheck $allowUpdateSite $enableViewOption $view $current )
-    <div class="dropdown-toggle dropdown-navIntraTool">$!tlang.getString( "toolOptions" )</div>
-	<ul class="navIntraTool actionToolBar navIntraToolMobile">
-        #set( $prevAction = false )
-        <li #if( $prevAction == false ) class="firstToolBarItem" #set( $prevAction = true ) #end>
-            #if( !$!view.equals( "lisofass1" ) )
-                <span>
-                    <a href="#toolLinkParam( "$action" "doView" "view=lisofass1" )" title="$!tlang.getString( "lisofass1" )">$!tlang.getString( "lisofass1" )</a>
-                </span>
+## A1 tool navigation: peer destinations only. Actions never live here.
+#macro( assignmentsToolNav $current )
+    #if( $allowAddAssignment || $!allowGradeSubmission )
+    <nav class="sakai-tool-nav sakai-no-print" aria-label="$tlang.getString( "toolnav.views" )">
+        #if( $current == "lisofass1" )
+            <span class="sakai-tool-nav__btn is-active" aria-current="page">$tlang.getString( "lisofass1" )</span>
+        #else
+            <a class="sakai-tool-nav__btn" href="#toolLinkParam( "$action" "doView" "view=lisofass1" )">$tlang.getString( "lisofass1" )</a>
+        #end
+        #if( $current == "lisofass2" )
+            <span class="sakai-tool-nav__btn is-active" aria-current="page">$tlang.getString( "lisofass2" )</span>
+        #else
+            <a class="sakai-tool-nav__btn" href="#toolLinkParam( "$action" "doView" "view=lisofass2" )">$tlang.getString( "lisofass2" )</a>
+        #end
+        #if( $allowGradeSubmission )
+            #if( $current == "grarep" )
+                <span class="sakai-tool-nav__btn is-active" aria-current="page">$tlang.getString( "gen.grarep" )</span>
             #else
-                <span class="current">$!tlang.getString( "lisofass1" )</span>
+                <a class="sakai-tool-nav__btn" href="#toolLinkParam( "$action" "doView" "view=grarep" )">$tlang.getString( "gen.grarep" )</a>
             #end
-        </li>
-        #if( $allowAddAssignment )
-            #set( $prevAction = true )
-            <li class="firstToolBarItem">
-                <span>
-                    <a href="#toolLink( "$action" "doNew_assignment" )" title="$!tlang.getString( "new" )">$!tlang.getString( "new" )</a>
-                </span>
-            </li>
         #end
-        <li>
-            #if( !$!view.equals( "lisofass2" ) )
-                <span>
-                    <a href="#toolLinkParam( "$action" "doView" "view=lisofass2" )" title="$!tlang.getString( "lisofass2" )">$!tlang.getString( "lisofass2" )</a>
-                </span>
+        #if( $allowAddAssignment )
+            #if( $current == "stuvie" )
+                <span class="sakai-tool-nav__btn is-active" aria-current="page">$tlang.getString( "gen.stuvie" )</span>
             #else
-                <span class="current">$!tlang.getString( "lisofass2" )</span>
+                <a class="sakai-tool-nav__btn" href="#toolLinkParam( "$action" "doView" "view=stuvie" )">$tlang.getString( "gen.stuvie" )</a>
             #end
-        </li>
-
-        #if($!allowGradeSubmission )
-            <li #if( $prevAction == false ) class="firstToolBarItem" #set( $prevAction = true ) #end>
-                #if( !$!view.equals( "grarep" ) )
-                    <span>
-                        <a href="#toolLinkParam( "$action" "doView" "view=grarep" )" title="$!tlang.getString( "gen.grarep" )">$!tlang.getString( "gen.grarep" )</a>
-                    </span>
-                #else
-                    <span class="current">$!tlang.getString( "gen.grarep" )</span>
-                #end
-            </li>
-        #end
-
-        #if( $allowAddAssignment )
-            <li #if( $prevAction == false ) class="firstToolBarItem" #set( $prevAction = true ) #end>
-                #if( !$!view.equals( "stuvie" ) )
-                    <span>
-                        <a href="#toolLinkParam( "$action" "doView" "view=stuvie" )" title="$!tlang.getString( "gen.stuvie" )">$!tlang.getString( "gen.stuvie" )</a>
-                    </span>
-                #else
-                    <span class="current">$!tlang.getString( "gen.stuvie" )</span>
-                #end
-            </li>
-        #end
-        #if( ($allowAllGroups) && ($assignmentscheck) )
-            <li #if( $prevAction == false ) class="firstToolBarItem" #set( $prevAction = true ) #end>
-                #if( !$!current.equals( "reorder" ) )
-                    <span>
-                        <a href="#toolLink( "$action" "doReorder" )" title="$tlang.getString( "gen.reorder" )">$tlang.getString( "gen.reorder" )</a>
-                    </span>
-                #else
-                    <span class="current">$!tlang.getString( "gen.reorder" )</span>
-                #end
-            </li>
-        #end
-        #if( $allowUpdateSite && $enableViewOption)
-            <li #if( $prevAction == false ) class="firstToolBarItem" #set( $prevAction = true ) #end>
-                #if( !$!current.equals( "options" ) )
-                    <span>
-                        <a href="#toolLink( "$action" "doOptions" )" title="$tlang.getString( "options" )">$tlang.getString( "options" )</a>
-                    </span>
-                #else
-                    <span class="current">$!tlang.getString( "options" )</span>
-                #end
-            </li>
         #end
         #if( $allowRecoverAssignment )
-            <li #if( $prevAction == false ) class="firstToolBarItem" #set( $prevAction = true ) #end>
-                #if( !$!current.equals("Assignment.mode_list_removed_assignments"))
-                    <span>
-                        <a href="#toolLinkParam( "$action" "doView" "view=Assignment.mode_list_removed_assignments" )" title="$!tlang.getString( "removedAssignmentList" )">$!tlang.getString( "removedAssignmentList" )</a>
-                    </span>
-                #else
-                    <span class="current">$!tlang.getString( "removedAssignmentList" )</span>
-                #end
-            </li>
+            #if( $current == "Assignment.mode_list_removed_assignments" )
+                <span class="sakai-tool-nav__btn is-active" aria-current="page">$tlang.getString( "removedAssignmentList" )</span>
+            #else
+                <a class="sakai-tool-nav__btn" href="#toolLinkParam( "$action" "doView" "view=Assignment.mode_list_removed_assignments" )">$tlang.getString( "removedAssignmentList" )</a>
+            #end
         #end
-        #if( $allowUpdateSite )
-            <li #if( $prevAction == false ) class="firstToolBarItem" #set( $prevAction = true ) #end>
-                <span>
-                    <a href="#toolLink( "$action" "doPermissions" )" title="$tlang.getString( "permis" )">$tlang.getString( "permis" )</a>
-                </span>
-            </li>
-        #end
-    </ul>
+    </nav>
+    #end
 #end
 
-## Macro for Timesheet tabs
-#macro( navBarTimesheet $current )
-    <ul class="navIntraTool actionToolBar">
-        <li class="firstToolBarItem">
-        #if( $current == "Assignment" )
-            <span id="tabAssignmentCurrent" class="current">$!tlang.getString( "ts.tab.assignment" )</span>
-            <span id="tabAssignmentRef" class="d-none">
-                <a href="javascript:void(0)" title="$!tlang.getString( "ts.tab.assignment" )" onclick="ASN.switchTimesheetTab( 'tabAssignment' ); return false;">
-                $!tlang.getString( "ts.tab.assignment" ) </a>
-            </span>
-        #else
-            <span id="tabAssignmentCurrent" class="current d-none">$!tlang.getString( "ts.tab.assignment" )</span>
-            <span id="tabAssignmentRef" class="">
-                <a href="javascript:void(0)" title="$!tlang.getString( "ts.tab.assignment" )" onclick="ASN.switchTimesheetTab( 'tabAssignment' ); return false;">
-                $!tlang.getString( "ts.tab.assignment" )</a>
-            </span>
+## Home/list header: P0-S Add, P2 Reorder, P3 utilities, A1.
+#macro( assignmentsListHeader $current $showActions )
+    #set( $assignmentsHeaderP2 = false )
+    #if( $allowAllGroups && $assignmentscheck )
+        #set( $assignmentsHeaderP2 = true )
+    #end
+    #set( $assignmentsHeaderP3 = false )
+    #if( $allowUpdateSite )
+        #set( $assignmentsHeaderP3 = true )
+    #end
+    <header class="sakai-tool-header">
+        <h1 class="sakai-tool-header__title">$tlang.getString( "lisofass1" )</h1>
+        #if( $showActions )
+        <div class="sakai-tool-header__actions sakai-no-print">
+            #if( $allowAddAssignment )
+            <a class="sakai-btn sakai-btn-primary" href="#toolLink( "$action" "doNew_assignment" )">
+                <span class="si si-add" aria-hidden="true"></span>
+                <span>$tlang.getString( "new" )</span>
+            </a>
+            #end
+            #if( $assignmentsHeaderP2 )
+            <div class="sakai-tool-header__secondary">
+                <a class="sakai-btn sakai-btn-secondary" href="#toolLink( "$action" "doReorder" )">
+                    <span class="si si-arrow-down-up" aria-hidden="true"></span>
+                    <span>$tlang.getString( "gen.reorder" )</span>
+                </a>
+            </div>
+            #end
+            #if( $assignmentsHeaderP2 || $assignmentsHeaderP3 )
+            <details class="sakai-overflow-menu sakai-tool-header__more #if( $assignmentsHeaderP3 )sakai-tool-header__more--persistent#end">
+                <summary class="sakai-btn sakai-btn-ghost sakai-overflow-menu__toggle" aria-label="$tlang.getString( "actions.label" )">
+                    <span class="si si-three-dots" aria-hidden="true"></span>
+                </summary>
+                <div class="sakai-overflow-menu__panel">
+                    #if( $assignmentsHeaderP2 )
+                    <a href="#toolLink( "$action" "doReorder" )" data-priority="2">$tlang.getString( "gen.reorder" )</a>
+                    #end
+                    #if( $allowUpdateSite && $enableViewOption )
+                    <a href="#toolLink( "$action" "doOptions" )">$tlang.getString( "options" )</a>
+                    #end
+                    #if( $allowUpdateSite )
+                    <a href="#toolLink( "$action" "doPermissions" )">$tlang.getString( "permis" )</a>
+                    #end
+                </div>
+            </details>
+            #end
+        </div>
         #end
-        </li>
-        <li class="firstToolBarItem">
-        #if( $current == "timeSheet" )
-            <span id="tabTimeSheetCurrent" class="current">$!tlang.getString( "ts.tab.timesheet" )</span>
-            <span id="tabTimeSheetRef" class="d-none">
-                <a href="javascript:void(0)" title="$!tlang.getString( "ts.tab.timesheet" )" onclick="ASN.switchTimesheetTab( 'tabTimeSheet' ); return false;">
-                $!tlang.getString( "ts.tab.timesheet" )</a>
-            </span>
-        #else
-            <span id="tabTimeSheetCurrent" class="current d-none">$!tlang.getString( "ts.tab.timesheet" )</span>
-            <span id="tabTimeSheetRef" class="">
-                <a href="javascript:void(0)""$!tlang.getString( "ts.tab.timesheet" )" onclick="ASN.switchTimesheetTab( 'tabTimeSheet' ); return false;">
-                $!tlang.getString( "ts.tab.timesheet" )</a>
-            </span>
-        #end
-        </li>
-    </ul>
+    </header>
+    #assignmentsToolNav( $current )
 #end
 
-## Macro for the top nav bar using onclick JavaScript
-#macro( navBarOnClick $allowAddAssignment $allowGradeSubmission $allowAddAssignment $allowRecoverAssignment $allowAllGroups $assignmentscheck $allowUpdateSite $enableViewOption $view $formID $current )
-    <ul class="navIntraTool actionToolBar">
-        #set( $prevAction = false )
-        #if( !$!view.equals( "lisofass1" ) )
-            #set( $prevAction = true )
-            <li #if( $prevAction == false ) class="firstToolBarItem" #set( $prevAction = true ) #end>
-                <span>
-                    <a href="javascript:void(0)" title="$!tlang.getString( "lisofass1" )" onclick="ASN.submitForm( '$formID', 'view', null, 'lisofass1' ); return false;">
-                        $!tlang.getString( "lisofass1" )
-                    </a>
-                </span>
-            </li>
-        #elseif( $current == "list" )
-            <li>
-                <span class="current">$!tlang.getString( "lisofass1" )</span>
-            </li>
+## Peer list header: H1 + A1, no surface actions.
+#macro( assignmentsPeerHeader $title $current )
+    <header class="sakai-tool-header">
+        <h1 class="sakai-tool-header__title">$!title</h1>
+    </header>
+    #assignmentsToolNav( $current )
+#end
+
+## Flow header: H1 only. The footer owns the exit.
+#macro( assignmentsFlowHeader $title )
+    <header class="sakai-tool-header">
+        <h1 class="sakai-tool-header__title">$!title</h1>
+    </header>
+#end
+
+## Back header for object and utility surfaces where the portal crumb is not the parent.
+#macro( assignmentsBackHeader $title )
+    <header class="sakai-tool-header">
+        <a class="sakai-back-link" href="#toolLinkParam( "$action" "doView" "view=lisofass1" )">
+            <span class="si si-arrow-left" aria-hidden="true"></span>
+            <span>$tlang.getString( "lisofass1" )</span>
+        </a>
+        <h1 class="sakai-tool-header__title">$!title</h1>
+    </header>
+#end
+
+## Object navigation: Details / Submissions at L2.
+#macro( assignmentsObjectNav $current $assignmentReference $canGrade )
+    #if( $canGrade )
+    <nav class="sakai-tool-nav sakai-no-print" aria-label="$tlang.getString( "objectnav.views" )">
+        #if( $current == "details" )
+            <span class="sakai-tool-nav__btn is-active" aria-current="page">$tlang.getString( "gen.details" )</span>
         #else
-            <li>
-                <span class="disabled">$!tlang.getString( "lisofass1" )</span>
-            </li>
+            <a class="sakai-tool-nav__btn" href="#toolLinkParam( "$action" "doView_assignment" "assignmentId=$formattedText.escapeUrl($assignmentReference)" )">$tlang.getString( "gen.details" )</a>
         #end
-        #if( $allowAddAssignment )
-            #set( $prevAction = true )
-            <li class="firstToolBarItem">
-                #if( $current == "new" )
-                    <span class="current">$!tlang.getString( "new" )</span>
-                #else
-                    <span>
-                        <a href="javascript:void(0)" title="$!tlang.getString( "new" )" onclick="ASN.submitForm( '$formID', 'new', null, 'new' ); return false;">
-                            $!tlang.getString( "new" )
-                        </a>
-                    </span
-                #end
-            </li>
-        #end
-        #if( !$!view.equals( "lisofass2" ) )
-            <li>
-                <span>
-                    <a href="javascript:void(0)" title="$!tlang.getString( "lisofass2" )" onclick="ASN.submitForm( '$formID', 'view', null, 'lisofass2' ); return false;">
-                        $!tlang.getString( "lisofass2" )
-                    </a>
-                </span>
-            </li>
-        #elseif( $current == "list" )
-            <li>
-                <span class="current">$!tlang.getString( "lisofass2" )</span>
-            </li>
+        #if( $current == "submissions" )
+            <span class="sakai-tool-nav__btn is-active" aria-current="page">$tlang.getString( "gen.subm2" )</span>
         #else
-            <li>
-                <span class="disabled">$!tlang.getString( "lisofass2" )</span>
-            </li>
+            <a class="sakai-tool-nav__btn" href="#toolLinkParam( "$action" "doGrade_assignment" "assignmentId=$formattedText.escapeUrl($assignmentReference)" )">$tlang.getString( "gen.subm2" )</a>
         #end
-        #if( $!allowGradeSubmission )
-            <li #if( $prevAction == false ) class="firstToolBarItem" #set( $prevAction = true ) #end>
-                #if( $current == "gradeReport" )
-                    <span class="current">$!tlang.getString( "gen.grarep" )</span>
-                #else
-                    <span>
-                        <a href="javascript:void(0)" title="$!tlang.getString( "gen.grarep" )" onclick="ASN.submitForm( '$formID', 'view', null, 'grarep' ); return false;">
-                            $!tlang.getString( "gen.grarep" )
-                        </a>
-                    </span>
-                #end
-            </li>
-        #end
-        #if( $allowAddAssignment )
-            <li #if( $prevAction == false ) class="firstToolBarItem" #set( $prevAction = true ) #end>
-                #if( !$!view.equals( "stuvie" ) )
-                    <span>
-                        <a href="javascript:void(0)" title="$!tlang.getString( "gen.stuvie" )" onclick="ASN.submitForm( '$formID', 'view', null, 'stuvie' ); return false;">
-                            $!tlang.getString( "gen.stuvie" )
-                        </a>
-                    </span>
-                #elseif( $current == "studentView" )
-                    <span class="current">$!tlang.getString( "gen.stuvie" )</span>
-                #else
-                    <span class="disabled">$!tlang.getString( "gen.stuvie" )</span>
-                #end
-            </li>
-        #end
-        #if( ($allowAllGroups) && ($assignmentscheck) )
-            <li #if( $prevAction == false ) class="firstToolBarItem" #set( $prevAction = true ) #end>
-                #if( $current == "reorder" )
-                    <span class="current">$tlang.getString( "gen.reorder" )</span>
-                #else
-                    <span>
-                        <a href="javascript:void(0)" title="$tlang.getString( "gen.reorder" )" onclick="ASN.submitForm( '$formID', 'reorderNavigation', null, null ); return false;">
-                            $tlang.getString( "gen.reorder" )
-                        </a>
-                    </span>
-                #end
-            </li>
-        #end
-        #if( $allowUpdateSite && $enableViewOption)
-            <li #if( $prevAction == false ) class="firstToolBarItem" #set( $prevAction = true ) #end>
-                <span>
-                    <a href="javascript:void(0)" title="$tlang.getString( "options" )" onclick="ASN.submitForm( '$formID', 'options', null, null ); return false;">
-                        $tlang.getString( "options" )
-                    </a>
-                </span>
-            </li>
-        #end
-        #if( $allowRecoverAssignment )
-            <li #if( $prevAction == false ) class="firstToolBarItem" #set( $prevAction = true ) #end>
-                #if( $current == "Assignment.mode_list_removed_assignments")
-                    <span class="current">$tlang.getString( "removedAssignmentList" )</span>
-                #else
-                    <span>
-                        <a href="javascript:void(0)" title="$tlang.getString( "removedAssignmentList" )" onclick="ASN.submitForm( '$formID', 'view', null, 'Assignment.mode_list_removed_assignments' ); return false;">
-                            $tlang.getString( "removedAssignmentList" )
-                        </a>
-                    </span>
-                #end
-            </li>
-        #end
-        #if( $allowUpdateSite )
-            <li #if( $prevAction == false ) class="firstToolBarItem" #set( $prevAction = true ) #end>
-                <span>
-                    <a href="javascript:void(0)" title="$tlang.getString( "permis" )" onclick="ASN.submitForm( '$formID', 'permissions', null, null ); return false;">
-                        $tlang.getString( "permis" )
-                    </a>
-                </span>
-            </li>
-        #end
-    </ul>
+    </nav>
+    #end
+#end
+
+## Assignment detail header: R, object H1, P0-O Edit, P3 Duplicate, A2.
+#macro( assignmentsDetailHeader $title $assignmentReference $canUpdate $canGrade )
+    <header class="sakai-tool-header">
+        <a class="sakai-back-link" href="#toolLinkParam( "$action" "doView" "view=lisofass1" )">
+            <span class="si si-arrow-left" aria-hidden="true"></span>
+            <span>$tlang.getString( "lisofass1" )</span>
+        </a>
+        <h1 class="sakai-tool-header__title">$!title</h1>
+        <div class="sakai-tool-header__actions sakai-no-print">
+            #if( $canUpdate )
+            <a class="sakai-btn sakai-btn-primary" href="#toolLinkParam( "$action" "doEdit_assignment" "assignmentId=$formattedText.escapeUrl($assignmentReference)" )">
+                <span class="si si-edit" aria-hidden="true"></span>
+                <span>$tlang.getString( "gen.revi" )</span>
+            </a>
+            #end
+            #if( $canUpdate && $allowAddAssignment )
+            <details class="sakai-overflow-menu sakai-tool-header__more sakai-tool-header__more--persistent">
+                <summary class="sakai-btn sakai-btn-ghost sakai-overflow-menu__toggle" aria-label="$tlang.getString( "actions.label" )">
+                    <span class="si si-three-dots" aria-hidden="true"></span>
+                </summary>
+                <div class="sakai-overflow-menu__panel">
+                    <button type="submit" form="assignmentsDuplicateForm">
+                        <span class="si si-copy" aria-hidden="true"></span>
+                        <span>$tlang.getString( "dupli" )</span>
+                    </button>
+                </div>
+            </details>
+            <form id="assignmentsDuplicateForm" method="post" action="#toolForm("$action")" hidden>
+                <input type="hidden" name="sakai_action" value="doDuplicate_assignment" />
+                <input type="hidden" name="assignmentId" value="$formattedText.escapeUrl($assignmentReference)" />
+                <input type="hidden" name="sakai_csrf_token" value="$sakai_csrf_token" />
+            </form>
+            #end
+        </div>
+    </header>
+    #assignmentsObjectNav( "details" $assignmentReference $canGrade )
+#end
+
+## Time sheet view switch (A2, in place).
+#macro( assignmentsTimesheetNav $current )
+    <div class="sakai-segmented-control sakai-no-print" role="group" aria-label="$tlang.getString( "ts.tabs" )">
+        <button type="button" id="tabAssignment" class="sakai-segmented-control__btn #if( $current == "Assignment" )is-active#end"
+            aria-pressed="#if( $current == "Assignment" )true#{else}false#end"
+            onclick="ASN.switchTimesheetTab('tabAssignment');">
+            $tlang.getString( "ts.tab.assignment" )
+        </button>
+        <button type="button" id="tabTimeSheet" class="sakai-segmented-control__btn #if( $current == "TimeSheet" )is-active#end"
+            aria-pressed="#if( $current == "TimeSheet" )true#{else}false#end"
+            onclick="ASN.switchTimesheetTab('tabTimeSheet');">
+            $tlang.getString( "ts.tab.timesheet" )
+        </button>
+    </div>
 #end
 
 ## macro for rendering attachment ui

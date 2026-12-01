@@ -149,7 +149,9 @@ class AssignmentDraftFeedbackReleaseTest extends SakaiUiTestBase {
     private void closeAssignment(String siteUrl, String title) {
         sakai.gotoPath(siteUrl);
         sakai.toolClick("Assignments");
-        page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Edit " + title).setExact(true)).click();
+        Locator row = page.locator("#assignments-list tr").filter(new Locator.FilterOptions().setHasText(title)).first();
+        sakai.openOverflowMenu(row);
+        row.getByRole(AriaRole.LINK, new Locator.GetByRoleOptions().setName("Edit " + title).setExact(true)).click();
         LocalDate today = LocalDate.now(ZoneOffset.UTC);
         page.getByRole(AriaRole.TEXTBOX, new Page.GetByRoleOptions().setName("Open Date").setExact(true))
             .fill(today.minusDays(4) + "T00:00");
@@ -166,7 +168,9 @@ class AssignmentDraftFeedbackReleaseTest extends SakaiUiTestBase {
     private void openSubmissionList(String siteUrl, String title) {
         sakai.gotoPath(siteUrl);
         sakai.toolClick("Assignments");
-        page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Grade " + title).setExact(true)).click();
+        Locator row = page.locator("#assignments-list tr").filter(new Locator.FilterOptions().setHasText(title)).first();
+        sakai.openOverflowMenu(row);
+        row.getByRole(AriaRole.LINK, new Locator.GetByRoleOptions().setName("Grade " + title).setExact(true)).click();
         assertThat(page.locator("#submissionList")).isVisible();
     }
 

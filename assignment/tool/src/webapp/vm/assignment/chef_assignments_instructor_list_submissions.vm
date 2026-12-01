@@ -21,34 +21,70 @@ function printView(url) {
 ## prohibit instructor from grading during student peer assessment
 #set ($disableGrading = $!typeOfGrade > 1 && $assignment.AllowPeerAssessment && !$!isPeerAssessmentClosed)
 
-<div class="portletBody container-fluid">
-    #navBarHREF( $allowAddAssignment $allowGradeSubmission $allowAddAssignment $allowRecoverAssignment $allowAllGroups $assignmentscheck $allowUpdateSite $enableViewOption $view "" )
+<div class="portletBody sakai-tool-body sakai-assignments">
 	<div id="assignment-header">
-		<div class="page-header">
-			<h1>
-			$formattedText.escapeHtml($formattedText.unEscapeHtml($assignment.Title))
-			<small>
-			#if ($!assignment.IsGroup )
-				<i class="fa fa-users" aria-hidden="true" title="$tlang.getString('gen.groupassignment')"></i>
-			#end
-			  - $tlang.getString('gen.subm2')
-			</small>
+		<header class="sakai-tool-header">
+			<a class="sakai-back-link" href="#toolLinkParam("$action" "doView" "view=lisofass1")">
+				<span class="si si-arrow-left" aria-hidden="true"></span>
+				<span>$tlang.getString("lisofass1")</span>
+			</a>
+			<h1 class="sakai-tool-header__title">
+				$formattedText.escapeHtml($formattedText.unEscapeHtml($assignment.Title))
+				<small>
+				#if ($!assignment.IsGroup )
+					<i class="si si-people" aria-hidden="true" title="$tlang.getString('gen.groupassignment')"></i>
+				#end
+				  - $tlang.getString('gen.subm2')
+				</small>
 			</h1>
-		</div>
-		<div>
-			<sakai-grader-toggle #if(!$useGraderByDefault)unchecked-by-default#end tool="assignments"></sakai-grader-toggle>
-		</div>
+			<div class="sakai-tool-header__actions sakai-no-print">
+				<sakai-grader-toggle #if(!$useGraderByDefault)unchecked-by-default#end tool="assignments"></sakai-grader-toggle>
+				#if (!$disableGrading)
+				<div class="sakai-tool-header__secondary">
+					<a id="uploadAll" class="sakai-btn sakai-btn-secondary" href="#toolLinkParam("$action" "doPrep_upload_all" "view=$view")">
+						<span class="si si-upload" aria-hidden="true"></span>
+						<span>$tlang.getString("uploadall.title")</span>
+					</a>
+				</div>
+				#end
+				<details class="sakai-overflow-menu sakai-tool-header__more sakai-tool-header__more--persistent">
+					<summary class="sakai-btn sakai-btn-ghost sakai-overflow-menu__toggle" aria-label="$tlang.getString("actions.label")">
+						<span class="si si-three-dots" aria-hidden="true"></span>
+					</summary>
+					<div class="sakai-overflow-menu__panel">
+						#if (!$disableGrading)
+						<a href="#toolLinkParam("$action" "doPrep_upload_all" "view=$view")" data-priority="2">$tlang.getString("uploadall.title")</a>
+						#end
+						<a href="#toolLinkParam("$action" "doPrep_download_all" "view=$!view")" id="downloadAll">$tlang.getString("downall")</a>
+						#if ($!isAdditionalNotesEnabled && !$assignment.IsGroup)
+						<a href="#" onclick="window.open(printView('#toolLinkParam("$action" "doGrade_assignment" "assignmentId=$formattedText.escapeUrl($assignmentReference)&grade_showStudentDetails=true")'));return false;">
+							<span class="si si-print" aria-hidden="true"></span>
+							<span>$tlang.getString("assignment.print") $tlang.getString("assignment.additional.notes.export.title")</span>
+						</a>
+						#end
+						#if (!$disableGrading && $canWithdrawGradesAndCommented)
+						<hr class="sakai-overflow-menu__separator" />
+							#if ($!typeOfGrade == 1)
+						<a href="#" id="withdrawCommented" onclick="ASN.withdrawGradesConfirm(document.getElementById('withdrawgrad-confirmation-template').value, this); return false;">$tlang.getString("withdrawgrad.title.commented")</a>
+							#else
+						<a href="#" id="withdrawGrades" onclick="ASN.withdrawGradesConfirm(document.getElementById('withdrawgrad-confirmation-template').value, this); return false;">$tlang.getString("withdrawgrad.title")</a>
+							#end
+						#end
+					</div>
+				</details>
+			</div>
+		</header>
 	</div>
-
-	#if ($alertMessage)<div class="sak-banner-error"><strong>$tlang.getString("gen.alert")</strong> $alertMessage</div>#end
+	#assignmentsObjectNav("submissions" $assignmentReference true)
+	#if ($alertMessage)<div class="sakai-banner sakai-banner--error"><strong>$tlang.getString("gen.alert")</strong> $alertMessage</div>#end
 	#if ($successMessage)
-		<div class="sak-banner-success">
+		<div class="sakai-banner sakai-banner--success">
 			$successMessage
 		</div>
 	#end
 	## reminder of submission download url
 	#if ($download_url_reminder) 
-		<div class="sak-banner-info">
+		<div class="sakai-banner sakai-banner--info">
 			<h4>$download_url_reminder</h4>
 			<p>
 				<a target="_blank" href="$download_url_link">$download_url_link_label</a>
@@ -116,52 +152,32 @@ function printView(url) {
 						</form>
 					</div>
 					#if ($peerReviewDraftSkippedMessage)
-						<div class="sak-banner-info">$formattedText.escapeHtml($peerReviewDraftSkippedMessage)</div>
+						<div class="sakai-banner sakai-banner--info">$formattedText.escapeHtml($peerReviewDraftSkippedMessage)</div>
 					#end
 				</div>
 			#end
 		#end
 		<form name="viewForm" id="viewForm" class="inlineForm" method="post" action="#toolForm("AssignmentAction")">
-			<input type="hidden" name="assignmentId" id = "assignmentId" value=$formattedText.escapeUrl($!assignmentReference) />
+			<input type="hidden" name="assignmentId" id="assignmentId" value=$formattedText.escapeUrl($!assignmentReference) />
 			<input type="hidden" name="option" id="option" value="x" />
 			<input type="hidden" name="eventSubmit_doView_submission_list_option" value="x" />
 			<input type="hidden" id="withdrawgrad-confirmation-template" value="$formattedText.escapeHtml($tlang.getString('withdrawgrad.confirmation'))" />
 			#set ($showMsg = false)
 			#set ($showMsg = $!allMsgNumber)
 			#if (!$!showMsg || $showMsg == 0)
-				<div class="allPurpose">
-					$tlang.getString("nostudent_searchview")
+				<div class="sakai-empty-state">
+					<div class="sakai-empty-state__text">$tlang.getString("nostudent_searchview")</div>
 				</div>
 			#else
-				<div class="listNav">
-						## download all
-						<a href="#toolLinkParam("$action" "doPrep_download_all" "view=$!view")" class="assignment-item" id="downloadAll" title="$!tlang.getString('downall')">$!tlang.getString('downall')</a>
-						#if (!$disableGrading)
-							## upload all
-							<a href="#toolLinkParam("$action" "doPrep_upload_all" "view=$view")" class="assignment-item" id="uploadAll" title="$!tlang.getString('uploadall.title')">$!tlang.getString('uploadall.title')</a>
-							#if ($!typeOfGrade == 1)
-								## release commented
-								<a href="#" class="assignment-item" id="releaseCommented" title="$!tlang.getString('relcommented')">$!tlang.getString('relcommented')</a>
-							#else
-								## release grades
-								<a href="#" class="assignment-item" id="releaseGrades" title="$!tlang.getString('relgrad')">$!tlang.getString('relgrad')</a>
-							#end
-							#if ($canWithdrawGradesAndCommented)
-								#if ($!typeOfGrade == 1)
-									## unrelease commented
-									<a href="#" class="assignment-item" id="withdrawCommented"
-										onclick="ASN.withdrawGradesConfirm(document.getElementById('withdrawgrad-confirmation-template').value, this); return false;"
-										title="$!tlang.getString('withdrawgrad.title.commented')">$!tlang.getString('withdrawgrad.title.commented')</a>
-								#else
-									## unrelease grades
-									<a href="#" class="assignment-item" id="withdrawGrades"
-										onclick="ASN.withdrawGradesConfirm(document.getElementById('withdrawgrad-confirmation-template').value, this); return false;"
-										title="$!tlang.getString('withdrawgrad.title')">$!tlang.getString('withdrawgrad.title')</a>
-								#end
-							#end
-						#end
-
+				#if (!$disableGrading)
+				<div class="sakai-actions">
+					#if ($!typeOfGrade == 1)
+					<a class="sakai-btn sakai-btn-primary" href="#" id="releaseCommented" title="$!tlang.getString('relcommented')">$!tlang.getString('relcommented')</a>
+					#else
+					<a class="sakai-btn sakai-btn-primary" href="#" id="releaseGrades" title="$!tlang.getString('relgrad')">$!tlang.getString('relgrad')</a>
+					#end
 				</div>
+				#end
 			#end
 			<input type="hidden" name="sakai_csrf_token" value="$sakai_csrf_token" />
 		</form>
@@ -182,17 +198,17 @@ function printView(url) {
 				</p>
 				#if ($!savedFeedback)
 					#if ($!overwriteFeedback)
-						<div class="sak-banner-success">
+						<div class="sakai-banner sakai-banner--success">
 							$!tlang.getString("sendFeedback.savedow")
 						</div>
 					#else
-						<div class="sak-banner-success">
+						<div class="sakai-banner sakai-banner--success">
 							$!tlang.getString("sendFeedback.saved")
 						</div>
 					#end
 				#end
 				#if ($!returnedFeedback)
-					<div class="sak-banner-success">
+					<div class="sakai-banner sakai-banner--success">
 						$!tlang.getString("sendFeedback.returned")
 					</div>
 				#end
@@ -265,15 +281,12 @@ function printView(url) {
 			</div>
 			#end
 
-			#if ($!isAdditionalNotesEnabled && !$assignment.IsGroup)
-				<a href="#" onclick="window.open(printView('#toolLinkParam("$action" "doGrade_assignment" "assignmentId=$formattedText.escapeUrl($assignmentReference)&grade_showStudentDetails=true")'));return false"><span alt="$tlang.getString("assignment.print")" class="fa fa-print"></span><span> $tlang.getString("assignment.print") $tlang.getString("assignment.additional.notes.export.title")</span></a>
-			#end
 
 			#if($disableGrading)
 				<div class="highlight">$tlang.getFormattedMessage("peerassessment.cantgradewithdate", $!service.getUsersLocalDateTimeString($assignment.PeerAssessmentPeriodDate))</div>
 			#end
 			</div>
-			<div class="sakai-table-toolBar">
+			<div class="sakai-table-toolbar sakai-table-toolBar">
 				<div class="sakai-table-filterContainer">
 					#if (!$assignment.IsGroup)
 						#if (!$value_CheckAnonymousGrading && $!groups.hasNext())
@@ -300,7 +313,9 @@ function printView(url) {
 			</div>
 
 			## show all submission
-			<table class="listHier lines nolines" id ="submissionList" cellpadding="0" cellspacing="0" summary="$tlang.getString("gen.viewassliststudentsummary")">
+			<div class="sakai-table-wrap">
+			<table class="sakai-table sakai-table--hover" id ="submissionList" cellpadding="0" cellspacing="0" summary="$tlang.getString("gen.viewassliststudentsummary")">
+				<caption class="visually-hidden">$tlang.getString("gen.viewassliststudentsummary")</caption>
 				<tr>
 					<th id="selectResubmit" class="smallCol">
 						<input type="checkbox" name="toggleAllSelectAllowResubmit" value="" id="toggleAllSelectAllowResubmit" onclick="ASN.toggleSelectAll(this, 'selectedAllowResubmit')" />
@@ -309,7 +324,7 @@ function printView(url) {
 					<th id="attachment" class="attach">
 						<span class="si si-attachment" aria-label="$tlang.getString("gen.att")" />
 					</th>
-					<th id="studentname">
+					<th id="studentname" scope="col" class="sakai-table__primary">
 						<a href="javascript:void(0)" onclick="location='#toolLinkParam("AssignmentAction" "doSort_grade_submission" "criteria=$!sort_lastName")'; return false;"   title="$tlang.getString("gen.sorbylas")">
 							#if ($assignment.IsGroup)
 								$tlang.getString("gen.group")
@@ -318,9 +333,9 @@ function printView(url) {
 							#end
 							#if ($sortedBy.equals($!sort_lastName)) 
 								#if ($sortedAsc.equals("true")) 
-									<i id="sortascendinglastname" class="fa fa-sort-asc" aria-hidden="true" tittle="$tlang.getString("gen.sorasc")"></i>
+									<i id="sortascendinglastname" class="si si-sort-up" aria-hidden="true" tittle="$tlang.getString("gen.sorasc")"></i>
 								#else 
-									<i id="sortdescendinglastname" class="fa fa-sort-desc" aria-hidden="true" tittle="$tlang.getString("gen.sordes")"></i>
+									<i id="sortdescendinglastname" class="si si-sort-down" aria-hidden="true" tittle="$tlang.getString("gen.sordes")"></i>
 								#end 
 							#end 
 						</a>
@@ -335,9 +350,9 @@ function printView(url) {
 							$tlang.getString("gen.subm5")
 							#if ($sortedBy.equals($!sort_submitTime)) 
 								#if ($sortedAsc.equals("true")) 
-									<i id="sort_ascending_submittime" class="fa fa-sort-asc" aria-hidden="true" tittle="$tlang.getString("gen.sorasc")"></i>
+									<i id="sort_ascending_submittime" class="si si-sort-up" aria-hidden="true" tittle="$tlang.getString("gen.sorasc")"></i>
 								#else 
-									<i id="sort_descending_submit_time" class="fa fa-sort-desc" aria-hidden="true" tittle="$tlang.getString("gen.sordes")"></i>
+									<i id="sort_descending_submit_time" class="si si-sort-down" aria-hidden="true" tittle="$tlang.getString("gen.sordes")"></i>
 								#end 
 							#end 
 						</a>
@@ -347,9 +362,9 @@ function printView(url) {
 							$tlang.getString("gen.status")
 							#if ($sortedBy.equals($!sort_submitStatus)) 
 								#if ($sortedAsc.equals("true")) 
-									<i id="sort_ascending_status" class="fa fa-sort-asc" aria-hidden="true" tittle="$tlang.getString("gen.sorasc")"></i>
+									<i id="sort_ascending_status" class="si si-sort-up" aria-hidden="true" tittle="$tlang.getString("gen.sorasc")"></i>
 								#else 
-									<i id="sort_descending_status" class="fa fa-sort-desc" aria-hidden="true" tittle="$tlang.getString("gen.sordes")"></i>
+									<i id="sort_descending_status" class="si si-sort-down" aria-hidden="true" tittle="$tlang.getString("gen.sordes")"></i>
 								#end
 							#end 
 						</a>
@@ -368,9 +383,9 @@ function printView(url) {
 								$tlang.getString("gen.gra")
 								#if ($sortedBy.equals($!sort_submitGrade))
 									#if ($sortedAsc.equals("true"))
-										<i id="sort_ascending_grade" class="fa fa-sort-asc" aria-hidden="true" tittle="$tlang.getString("gen.sorasc")"></i>
+										<i id="sort_ascending_grade" class="si si-sort-up" aria-hidden="true" tittle="$tlang.getString("gen.sorasc")"></i>
 									#else
-										<i id="sort_descending_grade" class="fa fa-sort-desc" aria-hidden="true" tittle="$tlang.getString("gen.sordes")"></i>
+										<i id="sort_descending_grade" class="si si-sort-down" aria-hidden="true" tittle="$tlang.getString("gen.sordes")"></i>
 									#end
 								#end
 							</a>
@@ -382,9 +397,9 @@ function printView(url) {
 								$tlang.getString("gen.spenttime")
 								#if ($sortedBy.equals($!sort_estimate)) 
 									#if ($sortedAsc.equals("true")) 
-										<i id="sort_ascending_estimate" class="fa fa-sort-asc" aria-hidden="true" tittle="$tlang.getString("gen.sorasc")"></i>
+										<i id="sort_ascending_estimate" class="si si-sort-up" aria-hidden="true" tittle="$tlang.getString("gen.sorasc")"></i>
 									#else 
-										<i id="sort_descending_estimate" class="fa fa-sort-desc" aria-hidden="true" tittle="$tlang.getString("gen.sordes")"></i>
+										<i id="sort_descending_estimate" class="si si-sort-down" aria-hidden="true" tittle="$tlang.getString("gen.sordes")"></i>
 									#end 
 								#end 
 							</a>
@@ -396,9 +411,9 @@ function printView(url) {
 								$reviewServiceName
 								#if ($sortedBy.equals($!sort_submitReview)) 
 									#if ($sortedAsc.equals("true")) 
-										<i id="sort_ascending_review" class="fa fa-sort-asc" aria-hidden="true" tittle="$tlang.getString("gen.sorasc")"></i>
+										<i id="sort_ascending_review" class="si si-sort-up" aria-hidden="true" tittle="$tlang.getString("gen.sorasc")"></i>
 									#else 
-										<i id="sort_descending_review" class="fa fa-sort-desc" aria-hidden="true" tittle="$tlang.getString("gen.sordes")"></i>
+										<i id="sort_descending_review" class="si si-sort-down" aria-hidden="true" tittle="$tlang.getString("gen.sordes")"></i>
 									#end 
 								#end 
 							</a>
@@ -409,9 +424,9 @@ function printView(url) {
 							$tlang.getString("gen.relea")
 							#if ($sortedBy.equals($!sort_submitReleased))
 								#if ($sortedAsc.equals("true"))
-									<i id="sort_ascending_released" class="fa fa-sort-asc" aria-hidden="true" tittle="$tlang.getString("gen.sorasc")"></i>
+									<i id="sort_ascending_released" class="si si-sort-up" aria-hidden="true" tittle="$tlang.getString("gen.sorasc")"></i>
 								#else
-									<i id="sort_descending_released" class="fa fa-sort-desc" aria-hidden="true" tittle="$tlang.getString("gen.sordes")"></i>
+									<i id="sort_descending_released" class="si si-sort-down" aria-hidden="true" tittle="$tlang.getString("gen.sordes")"></i>
 								#end
 							#end
 						</a>
@@ -455,7 +470,7 @@ function printView(url) {
 									<span class="si si-attachment" aria-label="$tlang.getString("gen.att")" />
 								#end
 							</td>
-							<td headers="studentname">
+							<td headers="studentname" class="sakai-table__primary">
 								<div class="student-name">
 									<div>
 										#if ($value_CheckAnonymousGrading || $assignment.IsGroup)
@@ -556,7 +571,7 @@ function printView(url) {
 													#if($item.isDraft())
 														-&nbsp;$tlang.getString("gen.dra1")
 													#else
-														<span class="bi bi-check" aria-hidden="true"></span>
+														<span class="si si-check" aria-hidden="true"></span>
 													#end
 												</span>
 											#end
@@ -624,7 +639,7 @@ function printView(url) {
 							<td headers="attachment" class="attach">
 								&nbsp;
 							</td>
-							<td headers="studentname">
+							<td headers="studentname" class="sakai-table__primary">
 								$!siteUser.sortName
 							</td>
 							<td headers="submitted">
@@ -648,6 +663,7 @@ function printView(url) {
 					#end
 				#end
 			</table>
+			</div>
 			<input type="hidden" name="sakai_csrf_token" value="$sakai_csrf_token" />
 		</form>
 	#end

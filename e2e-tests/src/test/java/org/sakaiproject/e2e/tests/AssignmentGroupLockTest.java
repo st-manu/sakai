@@ -64,7 +64,7 @@ class AssignmentGroupLockTest extends SakaiUiTestBase {
 
         page.navigate(courseUrl);
         sakai.toolClick("Assignments");
-        page.locator(".navIntraTool").getByRole(AriaRole.LINK,
+        page.locator(".sakai-tool-header__actions").getByRole(AriaRole.LINK,
                 new Locator.GetByRoleOptions().setName("Add").setExact(true)).click();
         page.locator("#new_assignment_title").fill(assignmentTitle);
         page.locator("#gradeAssignment").uncheck();
@@ -77,11 +77,11 @@ class AssignmentGroupLockTest extends SakaiUiTestBase {
         assertThat(assignmentRow(assignmentTitle)).isVisible();
 
         // Opening the grading screen creates empty submission placeholders.
+        sakai.openOverflowMenu(assignmentRow(assignmentTitle));
         assignmentRow(assignmentTitle).getByRole(AriaRole.LINK,
                 new Locator.GetByRoleOptions().setName("View Submissions " + assignmentTitle).setExact(true)).click();
         assertThat(page.locator("body")).containsText(groupTitle);
-        page.locator(".navIntraTool").getByRole(AriaRole.LINK,
-                new Locator.GetByRoleOptions().setName("Assignments").setExact(true)).click();
+        page.locator(".sakai-back-link").click();
         assertThat(page.locator("#assignments-list")).isVisible();
 
         openGroups(courseUrl);
@@ -252,7 +252,7 @@ class AssignmentGroupLockTest extends SakaiUiTestBase {
 
     private void createGradedGroupAssignment(String courseUrl, String title, List<String> groups) {
         openAssignments(courseUrl);
-        page.locator(".navIntraTool").getByRole(AriaRole.LINK,
+        page.locator(".sakai-tool-header__actions").getByRole(AriaRole.LINK,
                 new Locator.GetByRoleOptions().setName("Add").setExact(true)).click();
         page.locator("#new_assignment_title").fill(title);
         page.locator("#subType").selectOption("1");
@@ -283,6 +283,7 @@ class AssignmentGroupLockTest extends SakaiUiTestBase {
 
     private void editAssignment(String courseUrl, String title) {
         openAssignments(courseUrl);
+        sakai.openOverflowMenu(assignmentRow(title));
         assignmentRow(title).getByRole(AriaRole.LINK,
                 new Locator.GetByRoleOptions().setName("Edit " + title).setExact(true)).click();
         assertThat(page.locator("#new_assignment_title")).hasValue(title);
@@ -298,6 +299,7 @@ class AssignmentGroupLockTest extends SakaiUiTestBase {
 
     private void openGroupGrading(String courseUrl, String title, String group) {
         openAssignments(courseUrl);
+        sakai.openOverflowMenu(assignmentRow(title));
         assignmentRow(title).getByRole(AriaRole.LINK,
                 new Locator.GetByRoleOptions().setName("Grade " + title).setExact(true)).click();
         assertThat(page.locator("#submissionList")).isVisible();

@@ -108,13 +108,30 @@ ASN_TS_API._POST = function (url, data, onSuccess, onError, onComplete) {
 };
 
 ASN.switchTimesheetTab = function (source) {
-    if (['tabAssignment', 'tabTimeSheet'].includes(source)) {
-        document.getElementById('tabAssignmentCurrent').classList.toggle('d-none');
-        document.getElementById('tabAssignmentRef').classList.toggle('d-none');
-        document.getElementById('tabTimeSheetRef').classList.toggle('d-none');
-        document.getElementById('tabTimeSheetCurrent').classList.toggle('d-none');
-        document.getElementById('StudentAssignmentCurrent').classList.toggle('d-none');
-        document.getElementById('StudentTimesheetCurrent').classList.toggle('d-none');
+    if (!['tabAssignment', 'tabTimeSheet'].includes(source)) {
+        return;
+    }
+
+    const assignmentActive = source === 'tabAssignment';
+    const assignmentButton = document.getElementById('tabAssignment');
+    const timesheetButton = document.getElementById('tabTimeSheet');
+
+    if (assignmentButton) {
+        assignmentButton.classList.toggle('is-active', assignmentActive);
+        assignmentButton.setAttribute('aria-pressed', String(assignmentActive));
+    }
+    if (timesheetButton) {
+        timesheetButton.classList.toggle('is-active', !assignmentActive);
+        timesheetButton.setAttribute('aria-pressed', String(!assignmentActive));
+    }
+
+    const assignmentPanel = document.getElementById('StudentAssignmentCurrent');
+    const timesheetPanel = document.getElementById('StudentTimesheetCurrent');
+    if (assignmentPanel) {
+        assignmentPanel.classList.toggle('d-none', !assignmentActive);
+    }
+    if (timesheetPanel) {
+        timesheetPanel.classList.toggle('d-none', assignmentActive);
     }
 };
 

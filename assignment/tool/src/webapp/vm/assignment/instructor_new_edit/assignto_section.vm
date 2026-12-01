@@ -28,12 +28,12 @@ can be either all members of the site, all members of selected groups, or the se
 <p class="text-muted small">$tlang.getString("gen.cant.change.after.draft")</p>
 
 #if ($isGradebookGroupEnabled)
-	<div class="sak-banner-info">$tlang.getString("group.sitegradebook.info")</div>
+	<div class="sakai-banner sakai-banner--info">$tlang.getString("group.sitegradebook.info")</div>
 #end
 
 ## Radio Option 1: Each individual member of the site
 #if($allowAddSiteAssignment)
-	<div class="radio">
+	<div class="sakai-form-choice">
 		<label for="site">
 		#set($showGB = "")
 		#set($disableIndividual = $!assignment && !$assignment.draft && $value_AssignTo == $value_AssignTo_Groups)
@@ -50,7 +50,7 @@ can be either all members of the site, all members of selected groups, or the se
 #end
 
 ## Radio Option 2: Each individual member of the selected groups
-	<div class="radio">
+	<div class="sakai-form-choice">
 		<label class="$class" for="groups">
 		#set($hideGB = "")
 		#if( !$!allowGroupAssignmentsInGradebook )
@@ -68,7 +68,7 @@ can be either all members of the site, all members of selected groups, or the se
 ## Radio Option 3: Group assignment (selected groups)
 #if($group_submissions_enabled)
 	#set($disableGroupAssignment = !$!groupsList || ($!assignment && !$assignment.draft && $value_AssignTo != $value_AssignTo_Groups))
-	<div class="radio">
+	<div class="sakai-form-choice">
 		<label for="groupAssignment" id="groupAssignmentCheckboxLabel" class="#if($disableGroupAssignment)disabled#end">
 			<input type="radio" id="groupAssignment" name="$name_AssignTo" value="$value_AssignTo_Groups"
 				onclick="$hideGB$('#groupTableContainer').fadeIn('slow'); ASN_INE.validateGroupSelection(); ASN.resizeFrame(); if($!isTimesheet){ASN.disableTimesheetSetupSection();}"
@@ -83,12 +83,12 @@ can be either all members of the site, all members of selected groups, or the se
 ## Message Area 1
 	<div id="messages">
 	#if( !$!groupsList )
-		<div id="msgNoGroupsPresent" class="sak-banner-info">$tlang.getString( "settings.access.noGroupsPresent" )</div>
+		<div id="msgNoGroupsPresent" class="sakai-banner sakai-banner--info">$tlang.getString( "settings.access.noGroupsPresent" )</div>
 	#elseif( $selectedGroupsNotFound )
 		#if( $!groupsList.size() > 0 )
-			<div id="msgSelectedGroupsGoneOtherGroupsPresent" class="sak-banner-info">$tlang.getFormattedMessage("settings.access.selectedGroupsGoneOtherGroupsPresent", $releaseToSiteMsg.toArray())</div>
+			<div id="msgSelectedGroupsGoneOtherGroupsPresent" class="sakai-banner sakai-banner--info">$tlang.getFormattedMessage("settings.access.selectedGroupsGoneOtherGroupsPresent", $releaseToSiteMsg.toArray())</div>
 		#else
-			<div id="msgSelectedGroupsGoneNoGroups" class="sak-banner-info">$tlang.getFormattedMessage("settings.access.selectedGroupsGoneNoGroups", $releaseToSiteMsg.toArray())</div>
+			<div id="msgSelectedGroupsGoneNoGroups" class="sakai-banner sakai-banner--info">$tlang.getFormattedMessage("settings.access.selectedGroupsGoneNoGroups", $releaseToSiteMsg.toArray())</div>
 		#end
 	#end
 	</div>

@@ -7,7 +7,15 @@
 </script>
 <!-- END GRADER JAVASCRIPT -->
 
-<div class="portletBody">
+<div class="portletBody sakai-tool-body sakai-assignments">
+
+    <header class="sakai-tool-header">
+        <a class="sakai-back-link" href="#toolLinkParam("$action" "doGrade_assignment" "assignmentId=$formattedText.escapeUrl($assignmentReference)")">
+            <span class="si si-arrow-left" aria-hidden="true"></span>
+            <span>$tlang.getString("gen.subm2")</span>
+        </a>
+        <h1 class="sakai-tool-header__title">$tlang.getString("grading.title")</h1>
+    </header>
 
     <sakai-grader
         id="sakai-grader-$assignment.Id"

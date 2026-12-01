@@ -1,16 +1,11 @@
 <!-- start: chef_assignments_instructor_report_submissions.vm  -->
-<div class="portletBody sakai-asn-grade-report">
-	#navBarHREF( $allowAddAssignment $allowGradeSubmission $allowAddAssignment $allowRecoverAssignment $allowAllGroups $assignmentscheck $allowUpdateSite $enableViewOption $view "" )
+<div class="portletBody sakai-tool-body sakai-assignments sakai-asn-grade-report">
+	#set($assignmentsPageTitle = $tlang.getString('gen.grarep'))
+	#assignmentsPeerHeader( $assignmentsPageTitle "grarep" )
 
-	#if ($alertMessage)<div class="sak-banner-error"><strong>$tlang.getString("gen.alert")</strong> $alertMessage</div>#end
+	#if ($alertMessage)<div class="sakai-banner sakai-banner--error"><strong>$tlang.getString("gen.alert")</strong> $alertMessage</div>#end
 
-	<div class="page-header">
-		<h1>
-			$!tlang.getString('gen.grarep')
-		</h1>
-	</div>
-
-	<div class="sakai-table-toolBar">
+	<div class="sakai-table-toolbar sakai-table-toolBar">
 		<div class="sakai-table-filterContainer">
 		#if (!$hasAtLeastOneAnonAssignment)
 			#if ($!groups.hasNext())
@@ -30,7 +25,7 @@
 			#searchFilterPanel("$form_search", $searchString, "doView_submission_list_search", "doView_submission_list_search_clear")
 		#end
 		</div>
-		<div class="sakai-table-toolBar-centre">
+		<div class="sakai-table-toolbar sakai-table-toolBar-centre">
 			<a href="$accessPointUrl" title="$!tlang.getString('downspr')" id="downloadAll">$!tlang.getString('downspr')</a> - 
 			<a href="$accessPointUrlByColumns" title="$!tlang.getString('downsprByColumns')" id="downloadAllByColumns">$!tlang.getString('downsprByColumns')</a>
 		</div>
@@ -43,22 +38,24 @@
 	#else
 		<form name="reportForm" action="#toolForm("AssignmentAction")" method="post">
 			#if ($submissions.size()==0)
-				<p class="instruction">
-					$tlang.getString("gen.thearecur2")
-				</p>
+				<div class="sakai-empty-state">
+					<div class="sakai-empty-state__text">$tlang.getString("gen.thearecur2")</div>
+				</div>
 			#else
 				<div class="table-responsive">
-				<table class="table table-striped table-hover table-bordered" summary="$tlang.getString("gen.viewasslistreportsummary")">
+				<table class="sakai-table sakai-table--hover" summary="$tlang.getString("gen.viewasslistreportsummary")">
+					<caption class="visually-hidden">$tlang.getString("gen.viewasslistreportsummary")</caption>
+					<thead>
 					<tr>
-						<th id="studentname">
+						<th id="studentname" scope="col" class="sakai-table__primary">
 							<a href="javascript:void(0)" onclick="location='#toolLinkParam("AssignmentAction" "doSort_submission" "criteria=$!sortedBy_lastName")'; return false;"
 								 title=" $tlang.getString("gen.sorbylas")">
 								 $tlang.getString("gen.stunam")
 								#if ($sortedBy.equals($!sortedBy_lastName))
 									#if ($sortedAsc.equals("true"))
-										<i id="sortascendinglastname" class="fa fa-sort-asc" aria-hidden="true" tittle="$tlang.getString("gen.sorasc")"></i>
+										<i id="sortascendinglastname" class="si si-sort-up" aria-hidden="true" tittle="$tlang.getString("gen.sorasc")"></i>
 									#else
-										<i id="sortdescendinglastname" class="fa fa-sort-desc" aria-hidden="true" tittle="$tlang.getString("gen.sordes")"></i>
+										<i id="sortdescendinglastname" class="si si-sort-down" aria-hidden="true" tittle="$tlang.getString("gen.sordes")"></i>
 									#end
 								#end
 							</a>
@@ -69,9 +66,9 @@
 								$tlang.getString("gen.assig")
 								#if ($sortedBy.equals($!sortedBy_assignment))
 									#if ($sortedAsc.equals("true"))
-										<i id="sortascendingassignment" class="fa fa-sort-asc" aria-hidden="true" tittle="$tlang.getString("gen.sorasc")"></i>
+										<i id="sortascendingassignment" class="si si-sort-up" aria-hidden="true" tittle="$tlang.getString("gen.sorasc")"></i>
 									#else
-										<i id="sortdescendingassignment" class="fa fa-sort-desc" aria-hidden="true" tittle="$tlang.getString("gen.sordes")"></i>
+										<i id="sortdescendingassignment" class="si si-sort-down" aria-hidden="true" tittle="$tlang.getString("gen.sordes")"></i>
 									#end
 								#end
 							</a>
@@ -87,9 +84,9 @@
 								$tlang.getString("gen.gra")
 								#if ($sortedBy.equals($!sortedBy_grade))
 									#if ($sortedAsc.equals("true"))
-										<i id="sort_ascending_grade" class="fa fa-sort-asc" aria-hidden="true" tittle="$tlang.getString("gen.sorasc")"></i>
+										<i id="sort_ascending_grade" class="si si-sort-up" aria-hidden="true" tittle="$tlang.getString("gen.sorasc")"></i>
 									#else
-										<i id="sort_descending_grade" class="fa fa-sort-desc" aria-hidden="true" tittle="$tlang.getString("gen.sordes")"></i>
+										<i id="sort_descending_grade" class="si si-sort-down" aria-hidden="true" tittle="$tlang.getString("gen.sordes")"></i>
 									#end
 								#end
 							</a>
@@ -100,9 +97,9 @@
 								 $tlang.getString("gen.sca")
 								#if ($sortedBy.equals($!sortedBy_maxGrade))
 									#if ($sortedAsc.equals("true"))
-										<i id="sort_ascending_grade" class="fa fa-sort-asc" aria-hidden="true" tittle="$tlang.getString("gen.sorasc")"></i>
+										<i id="sort_ascending_grade" class="si si-sort-up" aria-hidden="true" tittle="$tlang.getString("gen.sorasc")"></i>
 									#else
-										<i id="sort_descending_grade" class="fa fa-sort-desc" aria-hidden="true" tittle="$tlang.getString("gen.sordes")"></i>
+										<i id="sort_descending_grade" class="si si-sort-down" aria-hidden="true" tittle="$tlang.getString("gen.sordes")"></i>
 									#end
 								#end
 							</a>
@@ -113,15 +110,17 @@
 								 $tlang.getString("gen.subm4")
 								#if ($sortedBy.equals($!sortedBy_submitTime))
 									#if ($sortedAsc.equals("true"))
-										<i id="sort_ascending_grade" class="fa fa-sort-asc" aria-hidden="true" tittle="$tlang.getString("gen.sorasc")"></i>
+										<i id="sort_ascending_grade" class="si si-sort-up" aria-hidden="true" tittle="$tlang.getString("gen.sorasc")"></i>
 									#else
-										<i id="sort_descending_grade" class="fa fa-sort-desc" aria-hidden="true" tittle="$tlang.getString("gen.sordes")"></i>
+										<i id="sort_descending_grade" class="si si-sort-down" aria-hidden="true" tittle="$tlang.getString("gen.sordes")"></i>
 									#end
 								#end
 							</a>
 
 						</th>
 					</tr>
+					</thead>
+					<tbody>
 					#foreach ($submission in $submissions)
 						#set ($assignmentSubmission = $!submission.Submission)
 						#set ($assignment = $!assignmentSubmission.Assignment)
@@ -253,13 +252,14 @@
 							</td>
 						</tr>
 					#end
+				</tbody>
 				</table>
 				</div>
 			#end
 			<input type="hidden" name="sakai_csrf_token" value="$sakai_csrf_token" />
 		</form>
 	#end
-	<div class="sakai-table-toolBar">
+	<div class="sakai-table-toolbar sakai-table-toolBar">
 		<div class="sakai-table-pagerContainer">
 			#pagerPanel("pager1")
 		</div>

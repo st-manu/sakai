@@ -14,12 +14,10 @@
 
      });
 </script>
-<div class="portletBody">
-  <div id="rubric-save-error" class="sak-banner-error" role="alert" hidden>$tlang.getString("rubric_save_failed")</div>
-	#if ($allowAddAssignment || $!allowGradeSubmission)
-		## for user who cannot create assignment nor grade submission, no need to show "Assignment List" link at all since there is really no other toolbar choices
-		#navBarOnClick( $allowAddAssignment $allowGradeSubmission $allowAddAssignment $allowRecoverAssignment $allowAllGroups $assignmentscheck $allowUpdateSite $enableViewOption $view "gradeForm" "" )
-	#end
+<div class="portletBody sakai-tool-body sakai-assignments">
+  <div id="rubric-save-error" class="sakai-banner sakai-banner--error" role="alert" hidden>$tlang.getString("rubric_save_failed")</div>
+	#set($assignmentsPageTitle = $tlang.getString("review.submission.title"))
+	#assignmentsFlowHeader($assignmentsPageTitle)
 	## confirmation
 	#if ($!gradingDone)
 		<div class="success">
@@ -38,7 +36,7 @@
 			#end
 		</div>
 	#end
-	#if ($alertMessage)<div class="sak-banner-error"><strong>$tlang.getString("gen.alert")</strong> $alertMessage</div>#end
+	#if ($alertMessage)<div class="sakai-banner sakai-banner--error"><strong>$tlang.getString("gen.alert")</strong> $alertMessage</div>#end
 	
 	## the form
     <form name="gradeForm" id="gradeForm" action="#toolForm("AssignmentAction")" method="post" onsubmit="return true;" enctype="multipart/form-data">
@@ -93,7 +91,7 @@
 				## next button
 				<input type="button" name="nextsubmission1" class="nextsubmission" value="$tlang.getString("nav.next")" #if (!$!goNTButton)disabled="disabled"#end onclick="ASN.submitForm( 'gradeForm', 'nextsubmission_review', '$formattedText.escapeUrl($submissionReference)', null ); return false;"/>
 				#if(!$view_only)
-					<div class="instruction textPanelFooter" style="text-align:center">$tlang.getString("nav.message")</div>
+					<div class="sakai-form-help textPanelFooter" style="text-align:center">$tlang.getString("nav.message")</div>
 				#end
 			</div>
 		</div>
@@ -132,7 +130,7 @@
 					$value_feedback_text
 					</td></tr></table>
 				#else
-					<p class="instruction">$tlang.getString("gradingsub.nosubmittedtext")</p>
+					<p class="sakai-form-help">$tlang.getString("gradingsub.nosubmittedtext")</p>
 				#end
 				## for returned submission, show the instructor comment as well
 				#if ($!prevFeedbackText)
@@ -150,7 +148,7 @@
 					#if ($attachments)
 						#set ($size = $submissionAttachmentReferences.size())
 						#if ($size == 0)
-							<p class="instruction">$tlang.getString("gen.noattsubmitted")</p>
+							<p class="sakai-form-help">$tlang.getString("gen.noattsubmitted")</p>
 						#else
 							<ul class="attachList indnt1">
 								#foreach ($attachmentReference in $attachments)
@@ -223,19 +221,19 @@
 										#if($!display_grade.length() > 0)
 											<span class="highlight">$!display_grade</span>
 										#else
-											<span class="instruction">$tlang.getString("peerassessment.noscore")</span>
+											<span class="sakai-form-help">$tlang.getString("peerassessment.noscore")</span>
 										#end
 									#else
 										<input type="text" name="$name_grade" size="5" maxlength="11" value="$!value_grade" id="grade" onkeypress="return ASN.handleEnterKeyPress(event);" />
 									#end
-									<span class="instruction">($tlang.getString("grade.max") $!service.getMaxPointGradeDisplay($!assignment.ScaleFactor, $!assignment.MaxGradePoint))</span>
+									<span class="sakai-form-help">($tlang.getString("grade.max") $!service.getMaxPointGradeDisplay($!assignment.ScaleFactor, $!assignment.MaxGradePoint))</span>
 								</p>	
 							</div>	
 						<h4>
 							$tlang.getString("peerassessment.reviewerComments")
 						</h4>
 						#if(!$view_only)
-							<p class="instruction">
+							<p class="sakai-form-help">
 								#if ($submissionType==2)
 									$tlang.getString("gradingsub.usethebel2")
 								#else
@@ -261,7 +259,7 @@
 							#if($!value_feedback_comment && $!value_feedback_comment.length() > 0)
 								<div class="textPanel">$formattedText.escapeHtmlFormattedText($!value_feedback_comment)</div>
 							#else
-								<span class="instruction">$tlang.getString("peerassessment.nocomments")</span>
+								<span class="sakai-form-help">$tlang.getString("peerassessment.nocomments")</span>
 							#end
 						#end
 						</td></tr></table>
@@ -282,7 +280,7 @@
 					#end
 				#end
 				#if ($size == 0)
-                    <p class="instruction">$tlang.getString("gen.noatt")</p>
+                    <p class="sakai-form-help">$tlang.getString("gen.noatt")</p>
 				#else
                     <table class="attachList listHier indnt1 centerLines" style="margin-bottom:.5em;margin-top:0; width:auto" summary="$tlang.getString("stuviewsubm.listsummary")">
 						#foreach ($attachment in $peer_attachments)
@@ -371,7 +369,7 @@
                 </ul>
 			#else
                 <div class="tier1 highlightPanel">
-                    <p class="instruction">$tlang.getString("peerassessment.reviewerNoAttachments")</p>
+                    <p class="sakai-form-help">$tlang.getString("peerassessment.reviewerNoAttachments")</p>
                 </div>
 			#end
 		#end
@@ -386,7 +384,7 @@
                         #end
                     </h3>
                     #if ($size == 0)
-                        <p class="instruction">
+                        <p class="sakai-form-help">
                             #if ($submissionType == 5)
                                 $tlang.getString("gen.noatt.single")
                             #else
@@ -494,17 +492,17 @@
 						
 		<div class="navPanel">
 		  <div class="viewNav highlight" style="width:70%;line-height:1.4em;padding-top:.75em;">
-				<span class="act">
+				<div class="sakai-actions">
 					#if($view_only)
 						#if($item_removed)
-							<input type="button" accesskey="s" name="return" value="$tlang.getString('peerassessment.restorereview')" onclick="ASN.submitForm( 'gradeForm', 'toggleremove_review', '$formattedText.escapeUrl($submissionReference)', null ); return false;" title="$tlang.getString("peerassessment.restorereview")" />
+							<input type="button" accesskey="s" class="sakai-btn sakai-btn-secondary" name="return" value="$tlang.getString('peerassessment.restorereview')" onclick="ASN.submitForm( 'gradeForm', 'toggleremove_review', '$formattedText.escapeUrl($submissionReference)', null ); return false;" title="$tlang.getString("peerassessment.restorereview")" />
 						#else
-							<input type="button" accesskey="s" name="return" value="$tlang.getString('peerassessment.removereview')" onclick="ASN.submitForm( 'gradeForm', 'toggleremove_review', '$formattedText.escapeUrl($submissionReference)', null ); return false;" title="$tlang.getString("peerassessment.removereview")" />
+							<input type="button" accesskey="s" class="sakai-btn sakai-btn-secondary" name="return" value="$tlang.getString('peerassessment.removereview')" onclick="ASN.submitForm( 'gradeForm', 'toggleremove_review', '$formattedText.escapeUrl($submissionReference)', null ); return false;" title="$tlang.getString("peerassessment.removereview")" />
 						#end
 					#else
-						<input type="button" id="post" name="returnSubmit" value="$tlang.getString('gen.subm3')" class="active" onclick="ASN.submitForm( 'gradeForm', 'submitgrade_review', '$formattedText.escapeUrl($submissionReference)', null ); return false;" title="$tlang.getString("gen.subm3")" />
-						<input type="button" id="save" accesskey="s" name="return" value="$tlang.getString('gen.sav')" onclick="ASN.submitForm( 'gradeForm', 'savegrade_review', '$formattedText.escapeUrl($submissionReference)', null ); return false;" title="$tlang.getString("gen.sav")" />
-						<input type="button" accesskey="x" name="cancel" value="$tlang.getString('cancel_changes')" onclick="ASN.submitForm( 'gradeForm', 'cancelgrade_review', null, null ); return false;" />
+						<input type="button" id="post" name="returnSubmit" value="$tlang.getString('gen.subm3')" class="sakai-btn sakai-btn-primary" onclick="ASN.submitForm( 'gradeForm', 'submitgrade_review', '$formattedText.escapeUrl($submissionReference)', null ); return false;" title="$tlang.getString("gen.subm3")" />
+						<input type="button" id="save" accesskey="s" class="sakai-btn sakai-btn-secondary" name="return" value="$tlang.getString('gen.sav')" onclick="ASN.submitForm( 'gradeForm', 'savegrade_review', '$formattedText.escapeUrl($submissionReference)', null ); return false;" title="$tlang.getString("gen.sav")" />
+						<input type="button" accesskey="x" class="sakai-btn sakai-btn-ghost" name="cancel" value="$tlang.getString('cancel_changes')" onclick="ASN.submitForm( 'gradeForm', 'cancelgrade_review', null, null ); return false;" />
 					#end
 					#if ($!prevSubmissionId)
 						<input type="hidden" name="prevSubmissionId" value = "$!prevSubmissionId" />
@@ -514,7 +512,7 @@
 						<input type="hidden" name="nextSubmissionId" value = "$!nextSubmissionId" />
 						<input type="hidden" name="nextAssessorId" value = "$!nextAssessorId" />
 					#end
-				</span>		
+				</div>
 			</div>				
 			<div class="itemNav highlightPanel" style="float:right;text-align:right;clear:right;margin-top:0">
 				## prev button				
@@ -524,7 +522,7 @@
 				## next button
 				<input type="button" name="nextsubmission2" class="nextsubmission" value="$tlang.getString("nav.next")" #if (!$!goNTButton)disabled="disabled"#end onclick="ASN.submitForm( 'gradeForm', 'nextsubmission_review', '$formattedText.escapeUrl($submissionReference)', null ); return false;"/>
 				#if(!$view_only)
-					<div class="instruction textPanelFooter" style="text-align:center">$tlang.getString("nav.message")</div>
+					<div class="sakai-form-help textPanelFooter" style="text-align:center">$tlang.getString("nav.message")</div>
 				#end
 			</div>
 		</div>	

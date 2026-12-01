@@ -60,19 +60,22 @@ class AssignmentLessonsDatesTest extends SakaiUiTestBase {
 
         Locator row = assignments.locator("#assignments-list tr")
             .filter(new Locator.FilterOptions().setHasText(title));
+        row.locator(".sakai-overflow-menu__toggle").first().click();
         row.getByRole(AriaRole.LINK, new Locator.GetByRoleOptions().setName("Edit " + title).setExact(true)).click();
         assertThat(dueDate).hasValue(originalDate);
         dueDate.fill(revisedDate);
         dueDate.press("Tab");
         assignments.getByRole(AriaRole.BUTTON, new FrameLocator.GetByRoleOptions().setName("Post").setExact(true)).click();
+        row.locator(".sakai-overflow-menu__toggle").first().click();
         row.getByRole(AriaRole.LINK, new Locator.GetByRoleOptions().setName("Edit " + title).setExact(true)).click();
         assertThat(dueDate).hasValue(revisedDate);
         assignments.getByRole(AriaRole.BUTTON, new FrameLocator.GetByRoleOptions().setName("Cancel").setExact(true)).click();
 
         // Verify through the regular Assignments tool too, after leaving the Lessons iframe.
         sakai.toolClick("Assignments");
-        page.locator("#assignments-list tr").filter(new Locator.FilterOptions().setHasText(title))
-            .getByRole(AriaRole.LINK, new Locator.GetByRoleOptions().setName("Edit " + title).setExact(true)).click();
+        Locator listRow = page.locator("#assignments-list tr").filter(new Locator.FilterOptions().setHasText(title)).first();
+        sakai.openOverflowMenu(listRow);
+        listRow.getByRole(AriaRole.LINK, new Locator.GetByRoleOptions().setName("Edit " + title).setExact(true)).click();
         assertThat(page.locator("#duedate input[type='datetime-local']")).hasValue(revisedDate);
     }
 }

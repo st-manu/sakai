@@ -118,7 +118,7 @@ class AssignmentTeachingAssistantTest extends SakaiUiTestBase {
     private void createAssignment(String siteUrl, String title, boolean grouped) {
         page.navigate(siteUrl);
         sakai.toolClick("Assignments");
-        page.locator(".navIntraTool").getByRole(AriaRole.LINK, new Locator.GetByRoleOptions().setName("Add").setExact(true)).click();
+        page.locator(".sakai-tool-header__actions").getByRole(AriaRole.LINK, new Locator.GetByRoleOptions().setName("Add").setExact(true)).click();
         page.locator("#new_assignment_title").fill(title);
         page.locator("#subType").selectOption("1");
         page.locator("#new_assignment_grade_points").fill("10");

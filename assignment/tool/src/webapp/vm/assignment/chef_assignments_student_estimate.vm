@@ -21,7 +21,7 @@
     <hr>
     ##Checks for Timesheet records
     ##BOOTSTRAP (red)
-    <div id="alertTsheetDelRecord" class="sak-banner-error d-none" role="alert"></div>
+    <div id="alertTsheetDelRecord" class="sakai-banner sakai-banner--error d-none" role="alert"></div>
     
     #if ($!isAnyRegTimeSheet)
         <div>
@@ -68,7 +68,7 @@
     #else
     ##No records
     ##BOOTSTRAP (green)
-    <div class="sak-banner-info" role="alert">
+    <div class="sakai-banner sakai-banner--info" role="alert">
         $!tlang.getString("ts.msg.no.timesheet.record")
     </div>
     #end
@@ -78,8 +78,8 @@
 
     ##Delete records
     #if ($!allowSubmit && $!timeSheetSource == "submission")
-        <div class="act">
-            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target=".bd-example-modal-sm">$!tlang.getString("ts.btn.add.record")</button>
+        <div class="sakai-actions">
+            <button type="button" class="sakai-btn sakai-btn-primary" data-bs-toggle="modal" data-bs-target=".bd-example-modal-sm">$!tlang.getString("ts.btn.add.record")</button>
             #if ($!isAnyRegTimeSheet)
                 <input type="button" name="btnTimesheetDelete" id="btnTimesheetDelete" onclick="ASN.removeTimeSheet(this);" disabled="disabled" value=$!tlang.getString("ts.btn.del.record")>
             #end
@@ -136,7 +136,7 @@
 
                         #if ($isTimesheet && $assignment.Estimate && !$assignment.Estimate.equals("") && !$!nonElectronicType)
                             <div class="modal-footer">
-                                <button name="btnTimesheetAdd" id="btnTimesheetAdd" class="btn btn-primary" onclick="ASN.addTimeSheet(this);">$!tlang.getString("ts.modal.btn.save")</button>
+                                <button name="btnTimesheetAdd" id="btnTimesheetAdd" class="sakai-btn sakai-btn-primary" onclick="ASN.addTimeSheet(this);">$!tlang.getString("ts.modal.btn.save")</button>
                             </div>
                         #end
                 </div>

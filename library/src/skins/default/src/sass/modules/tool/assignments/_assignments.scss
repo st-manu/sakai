@@ -329,14 +329,14 @@
 	  }
 	  .expand {
 		&:before {
-			@extend .fa;
-			@extend .fa-chevron-down;
+			@extend .si;
+			@extend .si-chevron-down;
 		}
 	  }
 	  .collapse {
 		&:before {
-			@extend .fa;
-			@extend .fa-chevron-right;
+			@extend .si;
+			@extend .si-chevron-right;
 		}
 	    display: inline-block;
 	  }
@@ -451,25 +451,25 @@
 	}
 
 	.contentReviewIcon {
-		@extend .fa, .fa-flag;
+		@extend .si, .si-flag;
 	}
 
 	.contentReviewIconDraft {
-		@extend .fa, .fa-pencil-square;
+		@extend .si, .si-edit-square;
 	}
 
 	.contentReviewIconWarn {
-		@extend .fa, .fa-exclamation-triangle;
+		@extend .si, .si-warning;
 		color: var(--warnBanner-color);
 	}
 
 	.contentReviewIconPending {
-		@extend .fa, .fa-hourglass-half;
+		@extend .si, .si-hourglass-split;
 		color: var(--infoBanner-color);
 	}
 
 	.contentReviewIconNoService {
-		@extend .fa, .fa-cog;
+		@extend .si, .si-settings;
 		color: var(--sakai-text-color-1);
 	}
 
@@ -693,4 +693,59 @@
     width: 1em;
     text-align: center;
   }
+}
+.sakai-assignments {
+	#assignments-list {
+		table-layout: fixed;
+
+		.sakai-table__primary {
+			width: 26%;
+			min-width: 0;
+		}
+
+		th:not(.sakai-table__primary):not(.sakai-table__select):not(.sakai-table__actions) {
+			width: 12%;
+		}
+
+		.sakai-table__select,
+		.sakai-table__actions {
+			width: 7%;
+		}
+
+		thead th {
+			white-space: normal;
+		}
+
+		td {
+			overflow-wrap: anywhere;
+		}
+	}
+
+	#assignments-list.sakai-assignments__list-table--timesheet {
+		.sakai-table__primary {
+			width: 22%;
+		}
+
+		th:not(.sakai-table__primary):not(.sakai-table__select):not(.sakai-table__actions) {
+			width: 10%;
+		}
+
+		.sakai-table__select,
+		.sakai-table__actions {
+			width: 9%;
+		}
+	}
+}
+
+@media print {
+	.sakai-assignments {
+		.sakai-tool-header__actions,
+		.sakai-tool-nav,
+		.sakai-actions,
+		.sakai-row-actions,
+		.sakai-table__select,
+		.sakai-table__actions {
+			display: none;
+		}
+	}
 }

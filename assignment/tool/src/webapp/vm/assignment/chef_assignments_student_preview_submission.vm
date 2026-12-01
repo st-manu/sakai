@@ -1,12 +1,11 @@
 <!-- start: chef_assignments_student_preview_submission.vm -->
-<div class="portletBody">
-    <h3>
-        $tlang.getString("gen.assig")<span class="highlight"> - $tlang.getString("gen.pre")</span>
-    </h3>
+<div class="portletBody sakai-tool-body sakai-assignments">
+    #set($assignmentsPageTitle = $tlang.getString("preview.submission.title"))
+    #assignmentsFlowHeader($assignmentsPageTitle)
 
     #set($allowUpdateAssignment = $!service.allowUpdateAssignment($assignmentReference))
     #if ($alertMessage)
-        <div class="sak-banner-error"><strong>$tlang.getString("gen.alert")</strong> $alertMessage</div>
+        <div class="sakai-banner sakai-banner--error"><strong>$tlang.getString("gen.alert")</strong> $alertMessage</div>
     #end
     <table class="itemSummary" summary="$tlang.getString("gen.assdet")" border="0">
         <tr>
@@ -136,14 +135,14 @@
     	## We are allowing the instructor to submit as long as assignment is not non-electronic and not deleted
 		#if (!$submissionType != 4 && !$!deleted.equalsIgnoreCase("true") && $!allowAddAssignment && $!allowSubmitByInstructor && $!student) 
 			<h4>$tlang.getString("submitforstudent")</h4>
-			<p class="instruction">
+			<p class="sakai-form-help">
 				$formattedText.escapeHtml($student.getDisplayName())
 				<input type="hidden" name="submit_on_behalf_of" id="submit_on_behalf_of" value="$student.id" />		
 			</p>
 		#end
 	    #if ($plagiarismNote)
 			<p>
-				<span class="bi bi-award" aria-hidden="true" aria-label="$reviewIndicator"></span>
+				<span class="si si-award" aria-hidden="true" aria-label="$reviewIndicator"></span>
 				<em>
 					$plagiarismNote
 					#if ($plagiarismFileTypes || $plagiarismProviderInfo)
@@ -180,18 +179,18 @@
         <input type="hidden" name="eventSubmit_doRead_add_submission_form" value="x"/>
         <input type="hidden" name="option" id="option" value="cancel"/>
         ## submission information
-        <div class="act">
+        <div class="sakai-actions">
             #if (!$!canSubmit)
-                <input name="eventSubmit_doSave_submission" type="submit" value="$tlang.getString("gen.sav")" disabled="disabled"/>
-                <input name="eventSubmit_doPost_submission" type="submit" value="$tlang.getString("gen.subm3")" disabled="disabled"/>
-                <input name="eventSubmit_doCancel_show_submission" type="submit" value="$tlang.getString("gen.revi")" disabled="disabled"/>
+                <input class="sakai-btn sakai-btn-secondary" name="eventSubmit_doSave_submission" type="submit" value="$tlang.getString("gen.sav")" disabled="disabled"/>
+                <input class="sakai-btn sakai-btn-primary" name="eventSubmit_doPost_submission" type="submit" value="$tlang.getString("gen.subm3")" disabled="disabled"/>
+                <input class="sakai-btn sakai-btn-ghost" name="eventSubmit_doCancel_show_submission" type="submit" value="$tlang.getString("gen.revi")" disabled="disabled"/>
             #else
-                <input type="button" class="active" name="confirm" accesskey="s" id="confirm" value="$tlang.getString("gen.proceed")" aria-label="$!name"
+                <input type="button" class="sakai-btn sakai-btn-primary" name="confirm" accesskey="s" id="confirm" value="$tlang.getString("gen.proceed")" aria-label="$!name"
                        onclick="SPNR.disableControlsAndSpin( this, null ); ASN.submitForm( 'addSubmissionForm', 'confirm', null, null ); return false;"/>
-                <input class="disableme" type="button" accesskey="d" name="save" id="save"
+                <input class="sakai-btn sakai-btn-secondary" type="button" accesskey="d" name="save" id="save"
                        value="$tlang.getString("gen.savdra")"
                        onclick="SPNR.disableControlsAndSpin( this, null ); ASN.submitForm( 'addSubmissionForm', 'save', null, null ); return false;"/>
-                <input class="disableme" type="button" name="revise" accesskey="r" id="revise"
+                <input class="sakai-btn sakai-btn-ghost" type="button" name="revise" accesskey="r" id="revise"
                        value="$tlang.getString("gen.revi")"
                        onclick="SPNR.disableControlsAndSpin( this, null ); ASN.submitForm( 'addSubmissionForm', 'revise', null, null ); return false;"/>
             #end

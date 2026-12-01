@@ -71,10 +71,12 @@ $(document).ready(function(){
 ## Include other javascript specific to this page
 #javascript("/sakai-assignment-tool/js/studentViewSubmission.js")
 
-<div class="portletBody">
+<div class="portletBody sakai-tool-body sakai-assignments">
 #if ($isTimesheet && $assignment.Estimate && !$assignment.Estimate.equals("") && !$!nonElectronicType)
-    #navBarTimesheet("Assignment")
+    #assignmentsTimesheetNav("Assignment")
 #end
+#set($assignmentsPageTitle = $formattedText.escapeHtml($formattedText.unEscapeHtml($assignment.Title)))
+#assignmentsFlowHeader($assignmentsPageTitle)
 ## submission times
 	#set($dateReturned=false)
 	#set($dateReturned=$submission.DateReturned)
@@ -95,35 +97,30 @@ $(document).ready(function(){
         #if ( $value_ContentId && $value_ContentLaunchURL )
             ## It is all good
         #else
-		    <div class="sak-banner-error">$tlang.getString("external.tool.missing")</div>
+		    <div class="sakai-banner sakai-banner--error">$tlang.getString("external.tool.missing")</div>
         #end
 	#end
 
-	#if ($alertMessage)<div class="sak-banner-error"><strong>$tlang.getString("gen.alert")</strong> $alertMessage</div>#end
+	#if ($alertMessage)<div class="sakai-banner sakai-banner--error"><strong>$tlang.getString("gen.alert")</strong> $alertMessage</div>#end
 
 	#if ($!canSubmit)
 		#if ($!submission && $dateSubmitted)
 			## if there is a submitted submission
 			## get the properies
 			#if ($!allowAddAssignment)
-				<h3>$tlang.getString("exampleassign") </h3>
-				<p class="sak-banner-info">$tlang.getString("exampleassign2")</p>
-				#if ($!assignment.isGroup) <p class="sak-banner-warn">$tlang.getString("exampleassign3")</p> #end
+				<h2>$tlang.getString("exampleassign") </h2>
+				<p class="sakai-banner sakai-banner--info">$tlang.getString("exampleassign2")</p>
+				#if ($!assignment.isGroup) <p class="sakai-banner sakai-banner--warn">$tlang.getString("exampleassign3")</p> #end
 			#else
-			<h3>
-				$formattedText.escapeHtml($formattedText.unEscapeHtml($assignment.Title))
-				<span class="highlight">
-					 - $!service.getSubmissionStatus($submission.Id, true)
-				</span>
-			</h3>
+			<p class="highlight">$!service.getSubmissionStatus($submission.Id, true)</p>
 			#end
 			#if ($returned)
 					#if ($dateSubmitted && $dateReturned && $dateReturned.isAfter($dateSubmitted))
-					<p class="instruction">
+					<p class="sakai-form-help">
 						$tlang.getString("stuviewsubm.asshasbee4") $!service.getUsersLocalDateTimeString($submission.DateReturned) $tlang.getString("stuviewsubm.plesub")
 					</p>	
 					#else
-					<p class="instruction">
+					<p class="sakai-form-help">
 						$tlang.getString("stuviewsubm.asshasbee3") $!service.getUsersLocalDateTimeString($submission.DateSubmitted)
 						#if ($dateSubmitted && $dateSubmitted.isAfter($assignment.DueDate))
 							<span class="highlight"> $tlang.getString("gen.late")</span>
@@ -133,25 +130,20 @@ $(document).ready(function(){
 			#elseif ($submission.Graded && ($submission.GradeReleased || $returned))
 					$tlang.getString("stuviewsubm.asshasbee2")
 			#else
-					<p class="instruction">$tlang.getString("gen.hasbee") $!service.getUsersLocalDateTimeString($submission.DateSubmitted)</p>
+					<p class="sakai-form-help">$tlang.getString("gen.hasbee") $!service.getUsersLocalDateTimeString($submission.DateSubmitted)</p>
 					#if ($!dateSubmitted && $!dateSubmitted.isAfter($assignment.DueDate))
 						<span class="highlight"> $tlang.getString("gen.late")</span>
 					#end
 			#end
 		#else
 			#if ($!allowAddAssignment)
-				<h3>$tlang.getString("exampleassign")</h3>
-				<p class="sak-banner-info">$tlang.getString("exampleassign2")</p>
-				#if ($!assignment.isGroup) <p class="sak-banner-warn">$tlang.getString("exampleassign3")</p> #end
-			#else 
-				<h3>$tlang.getString("gen.assig")
-					## no need to show status if this is for an non-electronic submission type of assignment
-					#if (!$!nonElectronicType)
-							<span class="highlight">
-						 	- $tlang.getString("gen.inpro")
-							</span>
-						#end
-				</h3>
+				<h2>$tlang.getString("exampleassign")</h2>
+				<p class="sakai-banner sakai-banner--info">$tlang.getString("exampleassign2")</p>
+				#if ($!assignment.isGroup) <p class="sakai-banner sakai-banner--warn">$tlang.getString("exampleassign3")</p> #end
+			#else
+				#if (!$!nonElectronicType)
+					<p class="highlight">$tlang.getString("gen.inpro")</p>
+				#end
 			#end
 			## TEXT_ONLY_ASSIGNMENT_SUBMISSION = 1;
 			## ATTACHMENT_ONLY_ASSIGNMENT_SUBMISSION = 2;
@@ -160,7 +152,7 @@ $(document).ready(function(){
 			## SINGLE_ATTACHMENT_SUBMISSION = 5
 			## EXTERNAL_TOOL_SUBMISSION = 6
 			## VIDEO_SUBMISSION = 7
-			<p class="instruction">
+			<p class="sakai-form-help">
 				#if (($submissionType==1) || ($submissionType==3))
 					 $tlang.getString("stuviewsubm.asshasnot")
 				#elseif (($submissionType==2) || ($submissionType==5))
@@ -168,7 +160,7 @@ $(document).ready(function(){
 				#elseif ($submissionType == 6)
                     $tlang.getString("stuviewsubm.externaltool")
 				#elseif ($submissionType == 7)
-					<div class="sak-banner-warn">$tlang.getString("stuviewsubm.video")</div>
+					<div class="sakai-banner sakai-banner--warn">$tlang.getString("stuviewsubm.video")</div>
 				#end
 				#if($assignment.AllowPeerAssessment)
 					<div class="highlight">
@@ -182,7 +174,7 @@ $(document).ready(function(){
 			</p>	
 		#end
 	#end
-##		<h4>$tlang.getString("gen.assdet")</h4>
+##		<h2>$tlang.getString("gen.assdet")</h2>
 	#if ($isTimesheet && $assignment.Estimate && !$assignment.Estimate.equals(""))
 		#parse ("/vm/assignment/chef_assignments_student_estimate.vm")
 	#end
@@ -396,9 +388,9 @@ $(document).ready(function(){
 
 		</div>
 		<div class="clearfix"></div>
-		<h4>
+		<h2>
 			$tlang.getString("gen.instr")
-		</h4>
+		</h2>
 
 		#if (!$!assignment.Instructions.isEmpty())
 			<div class="textPanel">$formattedText.escapeHtmlFormattedText($!assignment.Instructions)</div>
@@ -431,9 +423,9 @@ $(document).ready(function(){
 
 		<hr class="itemSeparator" />
 		#if ($returned)
-			<h3>$tlang.getString("gen.resubmission")</h3> 
+			<h2>$tlang.getString("gen.resubmission")</h2>
 		#else
-			<h3>$tlang.getString("gen.submission")</h3> 
+			<h2>$tlang.getString("gen.submission")</h2>
 		#end	
 
 		#set($notes = [])
@@ -448,31 +440,31 @@ $(document).ready(function(){
 			#else 
 				#set($notesstr = "---")
 			#end
-			<div class="instruction">
+			<div class="sakai-form-help">
 				$tlang.getFormattedMessage("assignment.additional.notes.students.explanation", $notesstr)
 			</div>
 		#end
 
 		## show special instruction if this is for an non-electronic submission type of assignment
 		#if ($!nonElectronicType)
-			<p class="sak-banner-info">
+			<p class="sakai-banner sakai-banner--info">
 				$tlang.getString("nonelec_instruction")
 			</p>
 			## show feedbacks if any
 			#if ($returned && $!dateReturned)
 					#if (($!submission.FeedbackComment) && ($submission.FeedbackComment.trim().length()>0))
 						#if ($submissionType==2)
-							<h3>$tlang.getString("gen.addinst2")</h3>
+							<h2>$tlang.getString("gen.addinst2")</h2>
 						#else
-							<h3>$tlang.getString("gen.addinst")</h3>
+							<h2>$tlang.getString("gen.addinst")</h2>
 						#end	
 							<div class="textPanel">$formattedText.escapeHtmlFormattedText($submission.FeedbackComment)</div>
 					#end
 					## for returned (not resubmitted ) submission, show the instructor feedback
 					#if ($!prevFeedbackComment && $!prevFeedbackComment.trim().length() > 0)
-							<h4  id="toggleGen" class="toggleAnchor"><img alt="expand" class="expand" src="/library/image/sakai/expand.gif" /><img alt="collapse" class="collapse" src="/library/image/sakai/collapse.gif" />
+							<h2  id="toggleGen" class="toggleAnchor"><img alt="expand" class="expand" src="/library/image/sakai/expand.gif" /><img alt="collapse" class="collapse" src="/library/image/sakai/collapse.gif" />
 								$tlang.getString("gradingsub.prefee2")
-							</h4>
+							</h2>
 					<div class="toggledContent gencoms">					
 						$cheffeedbackhelper.escapeAssignmentFeedback($!prevFeedbackComment)</div>
 					#end
@@ -491,7 +483,7 @@ $(document).ready(function(){
 		<input type="hidden" name="assignmentId" value="$assignmentReference" />
 
 		#if ($!rubricSelfReport)
-		<p class="instruction">
+		<p class="sakai-form-help">
 			#if ($studentSelfReportMode == 0)
 				$tlang.getString("youhavetorubric")
 			#elseif ($studentSelfReportMode == 1)
@@ -522,7 +514,7 @@ $(document).ready(function(){
 			#set ( $submissionType = $assignment.TypeOfSubmission.ordinal())
 
 #if ($!assignment.IsGroup)
-<h4>$tlang.getString("group.select.represent")</h4>
+<h2>$tlang.getString("group.select.represent")</h2>
 		#if ($!groups)
                     #set ($size = 0)
                     #set ($listDisplay="block")
@@ -578,8 +570,8 @@ $(document).ready(function(){
 
 			## We are allowing the instructor to submit as long as assignment is not non-electronic and not deleted
 			#if (!$submissionType != 4 && !$!deleted.equalsIgnoreCase("true") && $!allowAddAssignment && $!allowSubmitByInstructor && $!student) 
-				<h4>$tlang.getString("submitforstudent")</h4>
-				<p class="instruction">
+				<h2>$tlang.getString("submitforstudent")</h2>
+				<p class="sakai-form-help">
 					$formattedText.escapeHtml($student.getDisplayName())
 					<input type="hidden" name="submit_on_behalf_of" id="submit_on_behalf_of" value="$student.id" />		
 				</p>
@@ -587,12 +579,12 @@ $(document).ready(function(){
 
 			#if (($submissionType==1) || ($submissionType==3))
 				#if ($!deleted.equalsIgnoreCase("true"))
-					<h4>$tlang.getString("gen.yousub") </h4>
+					<h2>$tlang.getString("gen.yousub") </h2>
 					##if the assignment has been deleted, disable the action button
 					$formattedText.escapeHtmlFormattedText($!value_submission_text)
 				#else
-							<h4>$tlang.getString("assignmenttext")</h4>
-							<p class="instruction">
+							<h2>$tlang.getString("assignmenttext")</h2>
+							<p class="sakai-form-help">
 							#if ($returned)
 									$tlang.getString("stuviewsubm.entbelo")
 							#else
@@ -604,7 +596,7 @@ $(document).ready(function(){
 							#end
 							#if ($plagiarismNote)
 								<p>
-									<span class="bi bi-award" aria-hidden="true" aria-label="$reviewIndicator"></span>
+									<span class="si si-award" aria-hidden="true" aria-label="$reviewIndicator"></span>
 									<em>
 										$plagiarismNote
 										#if ($plagiarismFileTypes || $plagiarismProviderInfo)
@@ -655,9 +647,9 @@ $(document).ready(function(){
 						#set($feedbackText = $submission.FeedbackText)
 						#if ($!feedbackText && $feedbackText.length()>0)
 							#if ($!prevFeedbackText)
-								<h3>$tlang.getString("gen.orisub3")</h3>							
+								<h2>$tlang.getString("gen.orisub3")</h2>
 							#else
-								<h3>$tlang.getString("gen.orisub2")</h3>
+								<h2>$tlang.getString("gen.orisub2")</h2>
 							#end
 						<div class="textPanel">
 							$cheffeedbackhelper.escapeAssignmentFeedback($feedbackText)
@@ -665,7 +657,7 @@ $(document).ready(function(){
 						#end
 						## for returned submission, show the instructor commented text as well
 						#if ($!prevFeedbackText)
-							<h4 id="toggleInline" class="toggleAnchor"><img alt="expand" class="expand" src="/library/image/sakai/expand.gif" /><img alt="collapse" class="collapse" src="/library/image/sakai/collapse.gif" />$tlang.getString("gradingsub.prefeetex3")</h4>
+							<h2 id="toggleInline" class="toggleAnchor"><img alt="expand" class="expand" src="/library/image/sakai/expand.gif" /><img alt="collapse" class="collapse" src="/library/image/sakai/collapse.gif" />$tlang.getString("gradingsub.prefeetex3")</h2>
 							<div class="toggledContent inlinecoms">
 								$cheffeedbackhelper.escapeAssignmentFeedback($!prevFeedbackText)
 							</div>
@@ -694,7 +686,7 @@ $(document).ready(function(){
 
 			#if (($submissionType==2) || ($submissionType==3) || ($submissionType==5)) 
 				#if ($submissionType==2 && !$unsubmittableInline)
-					<p class="instruction">
+					<p class="sakai-form-help">
 						#if (($submitted && !$returned) || ($returned && $dateReturned && $dateSubmitted && $dateReturned.isBefore($dateSubmitted)) || ($closeDate && $currentTime.isAfter($closeDate)))
 							## for submitted not yet returned submission; or returned by resubmitted submission; or after close date
 							$tlang.getString("stuviewsubm.youatt")
@@ -706,7 +698,7 @@ $(document).ready(function(){
 				#if (($submissionType == 2) || ($submissionType == 5))
 					#if ($plagiarismNote)
 						<p>
-							<span class="bi bi-award" aria-hidden="true" aria-label="$reviewIndicator"></span>
+							<span class="si si-award" aria-hidden="true" aria-label="$reviewIndicator"></span>
 							<em>
 								$plagiarismNote
 								#if ($plagiarismFileTypes || $plagiarismProviderInfo)
@@ -727,7 +719,7 @@ $(document).ready(function(){
 					#end
 					#if ($unsubmittableInline && ""!="$!value_submission_text")
 						<div class="assignmentUnsubmittable">
-							<h3>$tlang.getString("gen.orisub")</h3>
+							<h2>$tlang.getString("gen.orisub")</h2>
 							<p class="assignmentWarning">$tlang.getString("stuviewsubm.typesubhaschanged.inline")</p>
 							<div class="assignmentInline">
 								$formattedText.escapeHtmlFormattedText($!value_submission_text)
@@ -738,9 +730,9 @@ $(document).ready(function(){
 			#end
 			#if ($isTimesheet && $assignment.Estimate && !$assignment.Estimate.equals(""))
 			<div id="spenttimepanel" class="highlightPanel">
-				<h3>
+				<h2>
 					$tlang.getString("gen.spenttime")
-				</h3>
+				</h2>
 				<div class="row">
 					#if ($assignment.estimateRequired)
 						<div class="col-sm-5 form-required">
@@ -777,15 +769,15 @@ $(document).ready(function(){
 			#end
 			#if (($submissionType==2) || ($submissionType==3) || ($submissionType==5 && $size < 2))
 				<div id="attachmentspanel" class="highlightPanel">
-					<h3 style="margin-top:0;margin-bottom:.5em">
+					<h2 style="margin-top:0;margin-bottom:.5em">
 						#if ($submissionType == 5)
 							$tlang.getString("gen.att.single")
 						#else
 							$tlang.getString("gen.att")
 						#end
-					</h3>	
+					</h2>
 					#if ($size == 0)
-						<p class="instruction">
+						<p class="sakai-form-help">
 							#if ($submissionType == 5)
 								$tlang.getString("gen.noatt.single")
 							#else
@@ -893,13 +885,13 @@ $(document).ready(function(){
 					## attachments > 1, but the assignment type is single uploaded file only
 
 					<div class="assignmentAttachBox">
-					<h3>
+					<h2>
 						#if ($submissionType == 5)
 							$tlang.getString("gen.att.single")
 						#else
 							$tlang.getString("gen.att")
 						#end
-					</h3>
+					</h2>
 					<p> $tlang.getString("stuviewsubm.typesubhaschanged.singleUploadedFileOnly")</p>
 					#foreach ($attachment in $attachments)
 						#set ($props = false)
@@ -946,13 +938,13 @@ $(document).ready(function(){
 				## this is where we show any previous attachments when the submission type doesn't allow them
 				#if ($size != 0)
 					<div class="assignmentUnsubmittableAttachments">
-						<h3>
+						<h2>
 							#if ($submissionType == 5)
 								$tlang.getString("gen.stuatt.single")
 							#else
 								$tlang.getString("gen.stuatt")
 							#end
-						</h3>
+						</h2>
 						<p class="assignmentWarning">$tlang.getString("stuviewsubm.typesubhaschanged.attach")</p>
 						<table class="attachList listHier indnt1 centerLines" style="width:auto;" summary="$tlang.getString("stuviewsubm.listsummary.simple")">
 							#foreach ($attachment in $attachments)
@@ -982,17 +974,17 @@ $(document).ready(function(){
 				#if ($returned && $dateReturned && ($dateSubmitted && $dateReturned && $dateReturned.isAfter($dateSubmitted) || !$dateSubmitted || !$!submitted))
 					#if (($!submission.FeedbackComment) && ($submission.FeedbackComment.trim().length()>0))
 						#if ($submissionType==2)
-							<h3>$tlang.getString("gen.addinst2")</h3>
+							<h2>$tlang.getString("gen.addinst2")</h2>
 						#else
-							<h3>$tlang.getString("gen.addinst")</h3>
+							<h2>$tlang.getString("gen.addinst")</h2>
 						#end	
 							<div class="textPanel">$formattedText.escapeHtmlFormattedText($submission.FeedbackComment)</div>
 					#end
 					## for returned (not resubmitted ) submission, show the instructor feedback
 					#if ($!prevFeedbackComment && $!prevFeedbackComment.trim().length() > 0)
-							<h4  id="toggleGen" class="toggleAnchor"><img alt="expand" class="expand" src="/library/image/sakai/expand.gif" /><img alt="collapse" class="collapse" src="/library/image/sakai/collapse.gif" />
+							<h2  id="toggleGen" class="toggleAnchor"><img alt="expand" class="expand" src="/library/image/sakai/expand.gif" /><img alt="collapse" class="collapse" src="/library/image/sakai/collapse.gif" />
 								$tlang.getString("gradingsub.prefee2")
-							</h4>
+							</h2>
 					<div class="toggledContent gencoms">					
 						$cheffeedbackhelper.escapeAssignmentFeedback($!prevFeedbackComment)</div>
 					#end					
@@ -1000,9 +992,9 @@ $(document).ready(function(){
 					## show previous grading/feedback attachments if any
 					#if ($!prevFeedbackAttachments && $prevFeedbackAttachments.size()>0)
 						## show previous grading/feedback attachments if any
-						<h4 id="toggleAttach" class="toggleAnchor"><img alt="expand" class="expand" src="/library/image/sakai/expand.gif" /><img alt="collapse" class="collapse" src="/library/image/sakai/collapse.gif" />
+						<h2 id="toggleAttach" class="toggleAnchor"><img alt="expand" class="expand" src="/library/image/sakai/expand.gif" /><img alt="collapse" class="collapse" src="/library/image/sakai/collapse.gif" />
 							$tlang.getString("gradingsub.prefeedbackAttachments")
-						</h4>
+						</h2>
 						<div class="attachcoms toggledContent">
 						#set ($size = 0)
 						#set ($props = false)
@@ -1013,7 +1005,7 @@ $(document).ready(function(){
 							#end
 						#end
 						#if ($size == 0)
-							<p class="instruction">
+							<p class="sakai-form-help">
 								#if ($submissionType == 5)
 									$tlang.getString("gen.noatt.single")
 								#else
@@ -1044,9 +1036,9 @@ $(document).ready(function(){
 				#end
 				#set ($previousGrades = $!submission.Properties.get($NamePropSubmissionScaledPreviousGrades))
 				#if ($previousGrades && $previousGrades.length() > 0 )
-					<h4 id="toggleGrade" class="toggleAnchor"><img alt="expand" class="expand" src="/library/image/sakai/expand.gif" /><img alt="collapse" class="collapse" src="/library/image/sakai/collapse.gif" />
+					<h2 id="toggleGrade" class="toggleAnchor"><img alt="expand" class="expand" src="/library/image/sakai/expand.gif" /><img alt="collapse" class="collapse" src="/library/image/sakai/collapse.gif" />
 						$tlang.getString("gradingsub.pregra")
-					</h4>
+					</h2>
 					<div class="gradecoms toggledContent">
 						$!previousGrades
 					</div>
@@ -1069,11 +1061,11 @@ $(document).ready(function(){
 				#else
 				<div id="submitPanel"
 					#if ($!deleted.equalsIgnoreCase("true") || !$!canSubmit)
-					 class="act">
+					 class="sakai-actions">
 						<input type="button" name="cancel" accesskey="x" id="cancel" value="$tlang.getString("gen.don")" onclick="ASN_SVS.confirmDiscardOrSubmit( '$name_submission_text', $!new_attachments ); return false;" />
 					#else
-					 class="act">
-								<input type="button" class="active" name="confirm" accesskey="s" id="confirm" value="$tlang.getString("gen.proceed")"
+					 class="sakai-actions">
+								<input type="button" class="sakai-btn sakai-btn-primary" name="confirm" accesskey="s" id="confirm" value="$tlang.getString("gen.proceed")"
 									onclick="SPNR.disableControlsAndSpin( this, null ); ASN.submitForm( 'addSubmissionForm', 'confirm', null, null ); return false;" 
 								#if ($submitted && ($submissionType == 2 || $submissionType == 5) && !$!new_attachments && !$!newSingleUploadedFile && (!$!newSingleAttachmentList || $!newSingleAttachmentList.isEmpty()))
 									disabled="disabled"
@@ -1081,38 +1073,38 @@ $(document).ready(function(){
 							/>
 					## for single file upload case and video submission, no need for preview or save draft
 					#if ($submissionType != 5 && $submissionType != 7)
-							<input class="disableme" type="button" name="preview" accesskey="v" id="preview" value="$tlang.getString("gen.pre")"
+							<input class="sakai-btn sakai-btn-secondary" type="button" name="preview" accesskey="v" id="preview" value="$tlang.getString("gen.pre")"
 								onclick="SPNR.disableControlsAndSpin( this, null ); ASN.submitForm( 'addSubmissionForm', 'preview', null, null ); return false;" />
-							<input class="disableme" type="button" name="save" accesskey="d" id="save" value="$tlang.getString("gen.savdra")"
+							<input class="sakai-btn sakai-btn-secondary" type="button" name="save" accesskey="d" id="save" value="$tlang.getString("gen.savdra")"
 								onclick="SPNR.disableControlsAndSpin( this, null ); ASN.submitForm( 'addSubmissionForm', 'save', null, null ); return false;" />
 							#end
 							#if (!$!linkInvoked)
-								<input class="disableme" type="button" name="cancel" accesskey="x" id="cancel" value="$tlang.getString("gen.can")"
+								<input class="sakai-btn sakai-btn-ghost" type="button" name="cancel" accesskey="x" id="cancel" value="$tlang.getString("gen.can")"
 									onclick="ASN_SVS.confirmDiscardOrSubmit( '$name_submission_text', $!new_attachments ); return false;" />
 							#end
 
                             #if ($submitted && $!isUserSubmission && ($submissionType == 2 || $submissionType == 5) && !$!new_attachments)
-                                <span class="sak-banner-info">$tlang.getString("stuviewsubm.modifytoresubmit")</span>
+                                <span class="sakai-banner sakai-banner--info">$tlang.getString("stuviewsubm.modifytoresubmit")</span>
                             #elseif ($submissionType == 5)
-                                <span class="sak-banner-warn">$tlang.getString("stuviewsubm.reminder")</span>
+                                <span class="sakai-banner sakai-banner--warn">$tlang.getString("stuviewsubm.reminder")</span>
                             #elseif ($submissionType == 7)
-                                <span class="sak-banner-warn">$tlang.getString("stuviewsubm.submitvideoreminder")</span>
+                                <span class="sakai-banner sakai-banner--warn">$tlang.getString("stuviewsubm.submitvideoreminder")</span>
                             #else
-                                <span class="sak-banner-warn">$tlang.getString("stuviewsubm.submitreminder")</span>
+                                <span class="sakai-banner sakai-banner--warn">$tlang.getString("stuviewsubm.submitreminder")</span>
                             #end
 					#end
 			</div>
 			#end
-			<div id="confirmationDialogue" class="act sak-banner-warn" style="display:none;">
+			<div id="confirmationDialogue" class="sakai-actions sakai-banner sakai-banner--warn" style="display:none;">
 				$tlang.getString("gen.can.discard")
-				<input class="disableme" type="button" name="yes" accesskey="y" id="yes" value="$tlang.getString("gen.yes")" onclick="SPNR.disableControlsAndSpin( this, null ); ASN.submitForm( 'addSubmissionForm', 'cancel', null, null );" />
-				<input class="active" type="button" name="no" accesskey="n" id="no" value="$tlang.getString("gen.no")" onclick="ASN_SVS.undoCancel();" />
+				<input class="sakai-btn sakai-btn-danger" type="button" name="yes" accesskey="y" id="yes" value="$tlang.getString("gen.yes")" onclick="SPNR.disableControlsAndSpin( this, null ); ASN.submitForm( 'addSubmissionForm', 'cancel', null, null );" />
+				<input class="sakai-btn sakai-btn-secondary" type="button" name="no" accesskey="n" id="no" value="$tlang.getString("gen.no")" onclick="ASN_SVS.undoCancel();" />
 			</div>
 		#else
 				#if ($submission.GradeReleased && $!submission.FeedbackText && ($submission.FeedbackText.length()>0))
 					#set ($text = $submission.FeedbackText)
 					#if ($!text)
-						<p class="instruction">
+						<p class="sakai-form-help">
 							$tlang.getString("gen.orisub2")
 						</p>
 						<div class="textPanel">$cheffeedbackhelper.escapeAssignmentFeedback($text)</div>
@@ -1189,15 +1181,15 @@ $(document).ready(function(){
 					#set ($previousGrades =  $!submission.Properties.get($NamePropSubmissionScaledPreviousGrades))
 				#end
 				#if ($!previousGrades && $!previousGrades.length() > 0 )
-					<h4 id="toggleGrade" class="toggleAnchor"><img alt="expand" class="expand" src="/library/image/sakai/expand.gif" /><img alt="collapse" class="collapse" src="/library/image/sakai/collapse.gif" />
+					<h2 id="toggleGrade" class="toggleAnchor"><img alt="expand" class="expand" src="/library/image/sakai/expand.gif" /><img alt="collapse" class="collapse" src="/library/image/sakai/collapse.gif" />
 						$tlang.getString("gradingsub.pregra")
-					</h4>
+					</h2>
 					<div class="gradecoms  toggledContent">
 						$!previousGrades.length()$!previousGrades
 					</div>
 				#end
 		#if (!$!linkInvoked)
-			<p class="act">
+			<p class="sakai-actions">
 				<input type="button" name="cancel" accesskey="x" id="cancel" value="$tlang.getString("gen.don")" onclick="ASN_SVS.confirmDiscardOrSubmit( '$name_submission_text', $!new_attachments ); return false;" />
 			</p>
 		#end

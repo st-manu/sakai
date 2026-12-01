@@ -133,7 +133,7 @@ class AssignmentKeepDropCategoryTest extends SakaiUiTestBase {
     }
 
     private void newAssignment(String title, String points) {
-        page.locator(".navIntraTool a").filter(new Locator.FilterOptions().setHasText(Pattern.compile("^(Add|New)$"))).click();
+        page.locator(".sakai-tool-header__actions a").filter(new Locator.FilterOptions().setHasText(Pattern.compile("^Add$"))).click();
         page.locator("#new_assignment_title").fill(title);
         page.locator("#gradeAssignment").check();
         page.locator("#new_assignment_grade_points").fill(points);
@@ -143,8 +143,9 @@ class AssignmentKeepDropCategoryTest extends SakaiUiTestBase {
     }
 
     private void editAssignment(String title) {
-        page.locator("tr").filter(new Locator.FilterOptions().setHasText(title))
-                .getByRole(AriaRole.LINK, new Locator.GetByRoleOptions().setName(Pattern.compile("^Edit\\b"))).click();
+        Locator row = page.locator("tr").filter(new Locator.FilterOptions().setHasText(title)).first();
+        sakai.openOverflowMenu(row);
+        row.getByRole(AriaRole.LINK, new Locator.GetByRoleOptions().setName(Pattern.compile("^Edit\\b"))).click();
         assertThat(page.locator("#new_assignment_title")).hasValue(title);
     }
 
