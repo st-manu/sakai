@@ -34,8 +34,8 @@ describe("sakai-search tests", () => {
     expect(el.querySelector("input[type='search']")).to.exist;
     document.getElementById("sakai-search-input").value = data.terms;
     document.getElementById("sakai-search-button").click();
-    await waitUntil(() => el.querySelector(".search-result-link"), "Element did not render results");
-    expect(document.querySelectorAll(".search-result-link").length).to.equal(2);
+    await waitUntil(() => el.querySelector(".sakai-search__result-link"), "Element did not render results");
+    expect(document.querySelectorAll(".sakai-search__result-link").length).to.equal(2);
 
     await expect(el).to.be.accessible();
   });
@@ -56,16 +56,16 @@ describe("sakai-search tests", () => {
       expect(status.textContent.trim()).to.equal("");
       el.querySelector("input").value = data.terms;
       el.querySelector("form").requestSubmit();
-      await waitUntil(() => el.querySelector(".search-result-unavailable"));
-      const notice = el.querySelector(".search-result-unavailable");
+      await waitUntil(() => el.querySelector(".sakai-search__result-unavailable"));
+      const notice = el.querySelector(".sakai-search__result-unavailable");
       expect(notice.textContent).to.include(data.siteTitle);
       expect(notice.textContent).to.include("1 item matched the search terms but is not available");
       expect(notice.closest("a")).to.be.null;
-      expect(el.querySelectorAll(".search-result-link").length).to.equal(mixed ? 2 : 0);
+      expect(el.querySelectorAll(".sakai-search__result-link").length).to.equal(mixed ? 2 : 0);
       await el.updateComplete;
       expect(el.querySelector("[role=\"status\"]")).to.equal(status);
       expect(status.textContent.trim()).to.equal(mixed ? "" : "Matching items are not available.");
-      const links = el.querySelectorAll(".search-result-link");
+      const links = el.querySelectorAll(".sakai-search__result-link");
       if (mixed) {
         expect(document.activeElement).to.equal(links[0]);
         links[0].dispatchEvent(new KeyboardEvent("keydown", { code: "ArrowDown", bubbles: true }));
@@ -116,13 +116,13 @@ describe("sakai-search tests", () => {
 
     el.querySelector("input").value = data.terms;
     el.querySelector("form").requestSubmit();
-    await waitUntil(() => el.querySelector(".search-result-link"), "Filtered search did not render results");
+    await waitUntil(() => el.querySelector(".sakai-search__result-link"), "Filtered search did not render results");
     expect(fetchMock.callHistory.called(filteredUrl)).to.be.true;
 
     choose(siteSelect, "");
     await el.updateComplete;
     expect(el.siteId).to.be.undefined;
-    expect(el.querySelector(".search-result-link")).to.not.exist;
+    expect(el.querySelector(".sakai-search__result-link")).to.not.exist;
 
     el.querySelector("form").requestSubmit();
     await waitUntil(() => fetchMock.callHistory.called("pinned"), "Pinned search was not sent");
@@ -171,7 +171,7 @@ describe("sakai-search tests", () => {
     await new Promise(resolve => setTimeout(resolve, 500));
     await el.updateComplete;
 
-    expect(el.querySelector(".search-result-link")).to.not.exist;
+    expect(el.querySelector(".sakai-search__result-link")).to.not.exist;
   });
 
   it ("shows a scoped site that is not one of the user's sites as this site", async () => {

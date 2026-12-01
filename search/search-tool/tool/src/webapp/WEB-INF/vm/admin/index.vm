@@ -39,7 +39,7 @@
                         </div>
                         <div class="card-body">
                             <div class="alert alert-info">
-                                <h4><i class="fa fa-info-circle"></i> ${rlb.searchadmin_index_types_title}</h4>
+                                <h4><i class="si si-info"></i> ${rlb.searchadmin_index_types_title}</h4>
                                 <p><strong>${rlb.searchadmin_default_index_title}:</strong> ${rlb.searchadmin_default_index_description}</p>
                                 <p><strong>${rlb.searchadmin_questions_index_title}:</strong> ${rlb.searchadmin_questions_index_description}</p>
                             </div>
