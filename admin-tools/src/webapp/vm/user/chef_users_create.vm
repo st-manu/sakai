@@ -94,19 +94,19 @@ ${includeLatestJQuery}
 						<div id="status-display" class="col-sm-3">
 							<div class="sak-banner-success" id="strongMsg" style="display:none">
 								<span>$tlang.getString("pw.strong")</span>
-								<i class="fa fa-question-circle" aria-hidden="true"></i>
+								<i class="si si-help" aria-hidden="true"></i>
 							</div>
 							<div class="sak-banner-warn" id="moderateMsg" style="display:none">
 								<span>$tlang.getString("pw.moderate")</span>
-								<i class="fa fa-question-circle" aria-hidden="true"></i>
+								<i class="si si-help" aria-hidden="true"></i>
 							</div>
 							<div class="sak-banner-error" id="weakMsg" style="display:none">
 								<span>$tlang.getString("pw.weak")</span>
-								<i class="fa fa-question-circle" aria-hidden="true"></i>
+								<i class="si si-help" aria-hidden="true"></i>
 							</div>
 							<div class="sak-banner-error" id="failMsg" style="display:none;">
 								<span>$tlang.getString("pw.fail")</span>
-								<i class="fa fa-question-circle" aria-hidden="true"></i>
+								<i class="si si-help" aria-hidden="true"></i>
 							</div>
 						</div>
 					</div>

@@ -101,10 +101,10 @@
 ##		#set ($realm = $realms.getAuthzGroup($site.Reference))
 			<tr>
 				<th scope="row" headers="Id">
-				<a href="#siteLink($site.Id)" class="external-link"><span class="fa fa-external-link" title="$tlang.getString("sitlis.link")"></span></a> | 
+				<a href="#siteLink($site.Id)" class="external-link"><span class="si si-box-arrow-up-right" title="$tlang.getString("sitlis.link")"></span></a> | 
 					#if ($service.allowUpdateSite($site.Id))
 						<a href="#toolLinkParam("$action" "doEdit" "id=$formattedText.escapeUrl($site.Id)")" title="$tlang.getString("sitlis.edit")">
-							$formattedText.escapeHtml($site.Id) <span class="fa fa-pencil-square-o"></span>
+							$formattedText.escapeHtml($site.Id) <span class="si si-edit-square"></span>
 						</a>
 					#else
 						$formattedText.escapeHtml($site.Id)
