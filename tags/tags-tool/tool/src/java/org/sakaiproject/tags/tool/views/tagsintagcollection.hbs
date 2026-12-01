@@ -31,7 +31,7 @@
                     <td>{{this.description}}</td>
                     <td class="actions">
                         {{#if ../canManage}}
-                        <a href="{{{actionURL this 'tags' this.tagId "delete"}}}" class="btn btn-warning btn-xs tagservice-delete-btn" data-record-type="tag" {{isExternallyCreated}} aria-label="{{{t this "Delete Tag"}}}" title="{{{t this "Delete Tag"}}}"><span class="fa fa-trash" aria-hidden="true"></span></a>
+                        <a href="{{{actionURL this 'tags' this.tagId "delete"}}}" class="btn btn-warning btn-xs tagservice-delete-btn" data-record-type="tag" {{isExternallyCreated}} aria-label="{{{t this "Delete Tag"}}}" title="{{{t this "Delete Tag"}}}"><span class="si si-trash" aria-hidden="true"></span></a>
                         <a href="{{{actionURL this 'tags' this.tagId "edit"}}}" class="btn btn-primary btn-xs">{{{t this editLabel}}}</a>
                         {{/if}}
                     </td>
