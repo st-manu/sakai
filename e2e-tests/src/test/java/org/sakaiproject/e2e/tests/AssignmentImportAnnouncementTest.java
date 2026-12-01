@@ -119,8 +119,8 @@ class AssignmentImportAnnouncementTest extends SakaiUiTestBase {
     }
 
     private void openAddAssignmentForm() {
-        Locator addLink = page.locator(".navIntraTool a, .navIntraTool button, .navIntraTool [role=\"button\"]")
-            .filter(new Locator.FilterOptions().setHasText(Pattern.compile("^(Add|New)$", Pattern.CASE_INSENSITIVE)))
+        Locator addLink = page.locator(".sakai-tool-header__actions a")
+            .filter(new Locator.FilterOptions().setHasText(Pattern.compile("^Add$", Pattern.CASE_INSENSITIVE)))
             .first();
         assertThat(addLink).isVisible();
         addLink.click(new Locator.ClickOptions().setForce(true));
