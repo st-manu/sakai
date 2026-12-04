@@ -44,6 +44,7 @@
     "@sakai-ui/sakai-i18n": "workspace:*",
     "@sakai-ui/sakai-icon": "workspace:*",
     "@sakai-ui/sakai-jump-to-top": "workspace:*",
+    "@sakai-ui/sakai-lessons-common-settings": "workspace:*",
     "@sakai-ui/sakai-lti-iframe": "workspace:*",
     "@sakai-ui/sakai-lti-popup": "workspace:*",
     "@sakai-ui/sakai-gradebook-item-selector": "workspace:*",

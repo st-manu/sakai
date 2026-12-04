@@ -23,4 +23,5 @@ import "@sakai-ui/sakai-timer-bar/sakai-timer-bar.js";
 import "@sakai-ui/sakai-gradebook-item-selector/sakai-gradebook-item-selector.js";
 import "@sakai-ui/sakai-conditions/sakai-condition-editor.js";
 import "@sakai-ui/sakai-conditions/sakai-condition-picker.js";
+import "@sakai-ui/sakai-lessons-common-settings/sakai-lessons-common-settings.js";
 import "@sakai-ui/sakai-rubrics/sakai-dynamic-rubric.js";
