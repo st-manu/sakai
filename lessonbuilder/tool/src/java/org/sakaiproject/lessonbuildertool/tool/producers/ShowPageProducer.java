@@ -4538,6 +4538,11 @@ public class ShowPageProducer implements ViewComponentProducer, DefaultView, Nav
 
 		params = new GeneralViewParameters();
 		params.setSendingPage(currentPage.getPageId());
+		params.viewID = VideoTrainingPickerProducer.VIEW_ID;
+		UIInternalLink.make(form, "change-video-training", messageLocator.getMessage("simplepage.change_video_training"), params);
+
+		params = new GeneralViewParameters();
+		params.setSendingPage(currentPage.getPageId());
 		params.viewID = QuizPickerProducer.VIEW_ID;
 		UIInternalLink.make(form, "change-quiz", messageLocator.getMessage("simplepage.change_quiz"), params);
 

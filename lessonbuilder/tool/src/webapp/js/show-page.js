@@ -346,6 +346,7 @@ $(document).ready(function () {
       oldloc = $(this);
       var row = $(this).closest('div.item');
       $("#change-assignment-p").hide();
+      $("#change-video-training-p").hide();
       $("#change-quiz-p").hide();
       $("#change-scorm-p").hide();
       $("#configure-scorm-p").hide();
@@ -1573,6 +1574,7 @@ $(document).ready(function () {
       $("#assignment-points").val("");
       $("#assignment-points-label").hide();
       $("#change-assignment-p").hide();
+      $("#change-video-training-p").hide();
       $("#change-quiz-p").hide();
       $("#change-scorm-p").hide();
       $("#configure-scorm-p").hide();
@@ -1898,6 +1900,16 @@ $(document).ready(function () {
 
           $("#edit-item-object-p").show();
           fixitemshows();
+
+        } else if (type === '22') {
+          $("#change-video-training-p").show();
+          $("#change-video-training").attr("href",
+               $("#change-video-training").attr("href").replace("itemId=-1", "itemId=" + itemid));
+          $("#require-label").text(msg("simplepage.require_complete_video_training"));
+          $("#edit-item-object-p").show();
+          $("#edit-item-object").attr("href",
+            $("#edit-item-object").attr("href").replace(/(itemId=).*?(&)/, '$1' + itemid + '$2'));
+          $("#edit-item-text").text(msg("simplepage.edit_video_training"));
 
         } else {
           $("#change-assignment-p").show();
