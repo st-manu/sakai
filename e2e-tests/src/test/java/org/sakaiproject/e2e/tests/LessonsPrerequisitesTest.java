@@ -66,7 +66,13 @@ class LessonsPrerequisitesTest extends SakaiUiTestBase {
 
     private void setPageOption(String option) {
         Locator settings = lessons.openPageSettings();
-        settings.locator(option).check();
+        if ("#page-required".equals(option)) {
+            settings.locator("sakai-lessons-common-settings input").nth(1).check();
+        } else if ("#page-prerequisites".equals(option)) {
+            settings.locator("sakai-lessons-common-settings input").first().check();
+        } else {
+            settings.locator(option).check();
+        }
         lessons.savePageSettings(settings);
     }
 
@@ -80,9 +86,9 @@ class LessonsPrerequisitesTest extends SakaiUiTestBase {
         Locator section = commentsSection();
         section.hover();
         section.locator("a.edit-comments").click();
-        Locator dialog = page.locator("#comments-dialog");
+        Locator dialog = page.locator("#edit-lesson-item-dialog");
         assertThat(dialog).isVisible();
-        dialog.locator("#comments-required").check();
+        dialog.locator("sakai-lessons-common-settings input").nth(1).check();
         page.waitForNavigation(() -> dialog.locator("#update-comments").click());
         page.waitForLoadState(LoadState.DOMCONTENTLOADED);
     }
@@ -119,8 +125,7 @@ class LessonsPrerequisitesTest extends SakaiUiTestBase {
 
     private void markSubpageRequired(String subpage) {
         Locator editor = lessons.openItemEditor(lessons.item(subpage));
-        editor.locator("#prereqstuff button.accordionBtn").click();
-        editor.locator("#item-required").check();
+        lessons.checkCommonRequired(editor);
         lessons.saveItemEditor(editor);
     }
 
@@ -149,9 +154,9 @@ class LessonsPrerequisitesTest extends SakaiUiTestBase {
             new Locator.GetByRoleOptions().setName("Add New Answer").setExact(true)).click();
         answers.nth(1).fill("Wrong");
         page.locator(".question-multiplechoice-answer-correct:visible").first().check();
-        page.locator("#question-required").check();
+        page.locator("#lesson-item-common-settings input").nth(1).check();
         if (prerequisite) {
-            page.locator("#question-prerequisite").check();
+            page.locator("#lesson-item-common-settings input").first().check();
         }
         page.locator("#update-question").click();
         assertThat(question(text).locator(".questionText")).isVisible();

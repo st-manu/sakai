@@ -94,7 +94,7 @@ class LessonsCommentsTest extends SakaiUiTestBase {
         Locator section = commentsSection();
         section.hover();
         section.locator("a.edit-comments").click();
-        Locator dialog = page.locator("#comments-dialog");
+        Locator dialog = page.locator("#edit-lesson-item-dialog");
         assertThat(dialog).isVisible();
         return dialog;
     }
@@ -203,13 +203,12 @@ class LessonsCommentsTest extends SakaiUiTestBase {
         lessons.addSubpage(subpage);
         sakai.toolClick(title);
         Locator subpageEditor = lessons.openItemEditor(lessons.item(subpage));
-        subpageEditor.locator("#prereqstuff button.accordionBtn").click();
-        subpageEditor.locator("#item-required").check();
+        lessons.checkCommonRequired(subpageEditor);
         lessons.saveItemEditor(subpageEditor);
         lessons.addComments();
         Locator settings = openCommentsSettings();
-        settings.locator("#comments-prerequisite").check();
-        settings.locator("#comments-required").check();
+        settings.locator("sakai-lessons-common-settings input").first().check();
+        settings.locator("sakai-lessons-common-settings input").nth(1).check();
         saveCommentsSettings(settings);
 
         try (TestUser student = student("lessons-comments-prereq", "Diego")) {
@@ -238,9 +237,7 @@ class LessonsCommentsTest extends SakaiUiTestBase {
             page.reload();
             lessons.addComments();
             Locator settings = openCommentsSettings();
-            settings.locator("#editgroups-comments a").click();
-            settings.locator("#grouplist div").filter(new Locator.FilterOptions().setHasText(groupTitle))
-                .locator("input[type=checkbox]").check();
+            lessons.selectCommonSettingsGroup(settings, groupTitle);
             saveCommentsSettings(settings);
             assertThat(commentsSection()).containsText(groupTitle);
 

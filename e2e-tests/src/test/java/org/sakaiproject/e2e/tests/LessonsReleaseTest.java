@@ -82,13 +82,13 @@ class LessonsReleaseTest extends SakaiUiTestBase {
         String required = newPage("Required");
         lessons.addText("<p>Required content</p>");
         Locator settings = lessons.openPageSettings();
-        settings.locator("#page-required").check();
+        settings.locator("sakai-lessons-common-settings input").nth(1).check();
         lessons.savePageSettings(settings);
 
         String locked = newPage("Locked");
         lessons.addText("<p>Locked content</p>");
         settings = lessons.openPageSettings();
-        settings.locator("#page-prerequisites").check();
+        settings.locator("sakai-lessons-common-settings input").first().check();
         lessons.savePageSettings(settings);
 
         try (TestUser student = newStudent("lessons-prerequisites")) {

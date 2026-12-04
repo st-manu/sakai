@@ -104,25 +104,7 @@ class LessonsTest extends SakaiUiTestBase {
         page.navigate(sakaiUrl);
         sakai.toolClick("Lessons");
 
-        page.locator("#addcontent").click();
-        Locator menu = page.locator("#addContentDiv");
-        assertThat(menu).isFocused();
-        menu.locator(".add-checklist-link").click();
-
-        Locator nameInput = page.locator("form.checklistForm #name");
-        assertThat(nameInput).isVisible();
-        nameInput.fill("Checklist");
-
-        page.locator("#addChecklistItemButton > :nth-child(2)").click(new Locator.ClickOptions().setForce(true));
-        page.locator("#checklistItemDiv1 > .checklist-item-name").fill("A");
-        page.locator("#addChecklistItemButton").click(new Locator.ClickOptions().setForce(true));
-        page.locator("#checklistItemDiv2 > .checklist-item-name").fill("B");
-        page.locator("#addChecklistItemButton").click(new Locator.ClickOptions().setForce(true));
-        page.locator("#checklistItemDiv3 > .checklist-item-name").fill("C");
-        page.locator("#addChecklistItemButton").click(new Locator.ClickOptions().setForce(true));
-        page.locator("#checklistItemDiv4 > .checklist-item-name").fill("D");
-
-        page.locator("#save").click(new Locator.ClickOptions().setForce(true));
+        new LessonsUi(page, sakai).addChecklist("Checklist", "A", "B", "C", "D");
         Locator checklist = page.locator(".portletBody .item")
             .filter(new Locator.FilterOptions().setHasText("Checklist"));
         assertThat(checklist.locator("input[type=checkbox].checklist-checkbox")).hasCount(4);
@@ -245,7 +227,7 @@ class LessonsTest extends SakaiUiTestBase {
             assertThat(embeddedImage).isVisible();
             embeddedImage.hover();
             page.locator(".image-col .multimedia-edit").click();
-            Locator editDialog = page.locator("#edit-multimedia-dialog");
+            Locator editDialog = page.locator("#edit-lesson-item-dialog");
             assertThat(editDialog).isVisible();
             editDialog.locator("#width").fill("120");
             editDialog.locator("#height").fill("80");
@@ -303,7 +285,9 @@ class LessonsTest extends SakaiUiTestBase {
             createTopLevelPage("Hidden navigation page");
 
             page.locator("#edit-title").click();
-            Locator settings = page.locator("#edit-title-dialog");
+            Locator settings = page.locator("#edit-lesson-item-dialog");
+            assertThat(settings).isVisible();
+            settings.locator(".lesson-visibility-accordion button.accordionBtn").first().click();
             settings.locator("input[type=radio][value=hideFromNav]").check();
             savePageSettings(settings);
             page.navigate(siteUrl);
@@ -321,6 +305,8 @@ class LessonsTest extends SakaiUiTestBase {
             page.navigate(siteUrl);
             sakai.toolClick("Hidden navigation page");
             page.locator("#edit-title").click();
+            assertThat(settings).isVisible();
+            settings.locator(".lesson-visibility-accordion button.accordionBtn").first().click();
             settings.locator("input[type=radio][value=visible]").check();
             savePageSettings(settings);
             sakai.login(student.username());
@@ -486,7 +472,7 @@ class LessonsTest extends SakaiUiTestBase {
         addContentDialog.getByRole(AriaRole.BUTTON,
             new Locator.GetByRoleOptions().setName("Add Subpage").setExact(true)).click();
 
-        Locator subpageDialog = page.locator("#subpage-dialog");
+        Locator subpageDialog = page.locator("#edit-lesson-item-dialog");
         assertThat(subpageDialog).isVisible();
         subpageDialog.locator("#subpage-title").fill(title);
         subpageDialog.getByRole(AriaRole.BUTTON,

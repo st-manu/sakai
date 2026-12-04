@@ -20,6 +20,7 @@ import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertTha
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.AriaRole;
+import com.microsoft.playwright.options.SelectOption;
 import java.util.List;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.BeforeEach;
@@ -36,10 +37,12 @@ class LessonsChecklistTest extends SakaiUiTestBase {
     private static String siteUrl;
 
     private LessonsUi lessons;
+    private Locator dialog;
 
     @BeforeEach
     void openCourse() {
         lessons = new LessonsUi(page, sakai);
+        dialog = page.locator("#edit-lesson-item-dialog");
         sakai.login(INSTRUCTOR);
         if (siteUrl == null) {
             siteUrl = sakai.createFreshCourse(INSTRUCTOR, TOOLS);
@@ -57,13 +60,13 @@ class LessonsChecklistTest extends SakaiUiTestBase {
     private void editChecklist(String name) {
         Locator checklist = lessons.item(name);
         checklist.hover();
-        checklist.locator("a[title='Edit Checklist " + name + "']").click();
-        assertThat(page.locator("#name")).hasValue(name);
+        checklist.locator(".edit-checklist").click();
+        assertThat(dialog.locator("#checklist-name")).hasValue(name);
     }
 
     private void saveChecklist() {
-        page.locator("#save").click();
-        assertThat(page.locator("#addcontent")).isAttached();
+        dialog.locator("#checklist-save").click();
+        assertThat(dialog).isHidden();
     }
 
     @Test
@@ -72,8 +75,8 @@ class LessonsChecklistTest extends SakaiUiTestBase {
         String name = "Hidden name " + sakai.randomId();
         lessons.addChecklist(name, "Read the syllabus");
         editChecklist(name);
-        page.locator("#isNameHidden").check();
-        page.locator("#description").fill("Tasks for the first week");
+        dialog.locator("#checklist-hide-name").check();
+        dialog.locator("#checklist-description").fill("Tasks for the first week");
         saveChecklist();
 
         Locator checklist = lessons.item("Tasks for the first week");
@@ -97,9 +100,9 @@ class LessonsChecklistTest extends SakaiUiTestBase {
         String name = "Styled checklist " + sakai.randomId();
         lessons.addChecklist(name, "Watch the video");
         editChecklist(name);
-        page.locator(".checklist-settings-header").filter(new Locator.FilterOptions().setHasText("Appearance")).click();
-        page.locator("#indent-level-selection").selectOption("2");
-        page.locator("#customCssClass").fill("lessons-e2e-checklist");
+        dialog.locator("summary").click();
+        dialog.locator("#checklist-indent-selection").selectOption("2");
+        dialog.locator("#checklist-css").fill("lessons-e2e-checklist");
         saveChecklist();
 
         Locator checklist = lessons.item(name);
@@ -114,10 +117,10 @@ class LessonsChecklistTest extends SakaiUiTestBase {
             .locator("xpath=ancestor::*[.//a[contains(@class,'edit-link')]][1]");
         row.hover();
         row.locator(".edit-col a.edit-link").first().click();
-        Locator dialog = page.locator("#edit-item-dialog");
+        Locator dialog = page.locator("#edit-lesson-item-dialog");
         assertThat(dialog).isVisible();
         dialog.locator("#prereqstuff button.accordionBtn").click();
-        dialog.locator("#item-required").check();
+        dialog.locator("sakai-lessons-common-settings input").nth(1).check();
         dialog.locator("#edit-item").click();
         assertThat(dialog).isHidden();
     }
@@ -134,18 +137,11 @@ class LessonsChecklistTest extends SakaiUiTestBase {
         page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Add Content")).first().click();
         assertThat(page.locator("#addContentDiv")).isVisible();
         page.locator("#addContentDiv .add-checklist-link").first().click();
-        page.locator("#name").fill(name);
-        page.locator("#addChecklistItemButton").click();
-        page.locator("#checklistItemDiv1 > .checklist-item-name").fill("Do the reading");
-        page.locator("#external-link-1").click();
-        Locator linkDialog = page.locator("#externalLink-dialog");
-        assertThat(linkDialog).isVisible();
-        assertThat(linkDialog).containsText("It is only possible to link to required items.");
-        linkDialog.locator(".checklistList-item").filter(new Locator.FilterOptions().setHasText(subpage))
-            .locator("input[type=radio]").check();
-        page.locator("#externalLink-dialog-submit").click();
-        assertThat(linkDialog).isHidden();
-        assertThat(page.locator("#external-link-unlink-1")).isVisible();
+        dialog.locator("#checklist-name").fill(name);
+        dialog.locator("#checklist-add-entry").click();
+        dialog.locator("#checklist-entries .checklist-entry-name").fill("Do the reading");
+        assertThat(dialog).containsText("It is only possible to link to required items.");
+        dialog.locator("#checklist-entries select").selectOption(new SelectOption().setLabel(subpage));
         saveChecklist();
 
         try (TestUser student = lessons.newStudent(siteUrl, "lessons-checklist-link")) {
@@ -168,16 +164,35 @@ class LessonsChecklistTest extends SakaiUiTestBase {
     }
 
     @Test
+    void reorderingAndRemovingEntriesPreservesThePrerequisite() {
+        newPage("Checklist settings");
+        String name = "Ordered tasks " + sakai.randomId();
+        lessons.addChecklist(name, "A", "B", "C");
+        editChecklist(name);
+        lessons.checkCommonPrerequisite(dialog);
+        Locator entries = dialog.locator("#checklist-entries > div");
+        entries.nth(1).locator("[data-action='up']").click();
+        entries.last().locator("[data-action='delete']").click();
+        saveChecklist();
+
+        assertThat(lessons.item(name).locator("input.checklist-checkbox + label")).hasText(new String[] {"B", "A"});
+        editChecklist(name);
+        assertThat(dialog.locator("sakai-lessons-common-settings input").first()).isChecked();
+    }
+
+    @Test
     void cancelledEditKeepsTheChecklist() {
         newPage("Cancelled checklist");
         String name = "Original checklist " + sakai.randomId();
         lessons.addChecklist(name, "Submit the form");
         editChecklist(name);
-        page.locator("#name").fill("Renamed checklist");
-        page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Cancel").setExact(true)).click();
-        assertThat(page.locator("#addcontent")).isAttached();
+        dialog.locator("#checklist-name").fill("Renamed checklist");
+        dialog.getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("Cancel").setExact(true)).click();
+        assertThat(dialog).isHidden();
 
         assertThat(lessons.item(name).locator(".checklistTitle")).hasText(name);
         assertThat(lessons.item("Renamed checklist")).hasCount(0);
+        editChecklist(name);
+        assertThat(dialog.locator("#checklist-entries .checklist-entry-name")).hasValue("Submit the form");
     }
 }

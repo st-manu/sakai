@@ -116,14 +116,8 @@ class LessonsGroupsTest extends SakaiUiTestBase {
             assertThat(groupTitles(secondAssignment)).hasCount(0);
 
             Locator editor = lessons.openItemEditor(lessons.item(secondAssignment));
-            Locator editGroups = editor.locator("#editgroups a");
-            if (!editGroups.isVisible()) {
-                editor.locator("button.accordionBtn").filter(new Locator.FilterOptions().setHasText("Visibility"))
-                    .click();
-            }
-            editGroups.click();
-            editor.locator("#grouplist div").filter(new Locator.FilterOptions().setHasText(secondGroup))
-                .locator("input[type=checkbox]").check();
+            editor.locator("#prereqstuff button.accordionBtn").click();
+            lessons.selectCommonSettingsGroup(editor, secondGroup);
             lessons.saveItemEditor(editor);
             assertThat(groupTitles(secondAssignment)).containsText(secondGroup);
 

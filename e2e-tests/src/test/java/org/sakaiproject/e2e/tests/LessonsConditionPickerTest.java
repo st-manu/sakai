@@ -41,14 +41,13 @@ class LessonsConditionPickerTest extends SakaiUiTestBase {
             }
         });
 
+        LessonsUi lessons = new LessonsUi(page, sakai);
         addContent(".add-text-link");
-        sakai.typeCkEditor(sakai.findFirstCkEditorId(), "Original lesson text");
-        saveText();
+        lessons.saveText("Original lesson text");
         editText("Original lesson text");
-        Locator picker = page.locator("#edit-condition-picker");
+        Locator picker = page.locator("#edit-lesson-item-dialog #text-condition-picker");
         assertThat(picker.locator(".alert-info")).isVisible();
-        sakai.typeCkEditor(sakai.findFirstCkEditorId(), "Updated lesson text");
-        saveText();
+        lessons.saveText("Updated lesson text");
         page.reload();
         assertThat(page.locator(".textbox")).containsText("Updated lesson text");
 
@@ -66,15 +65,15 @@ class LessonsConditionPickerTest extends SakaiUiTestBase {
         picker.locator(".condition-form select").first().selectOption(conditionId);
         picker.locator(".condition-form button").click();
         assertThat(picker.locator(".condition-row")).containsText(questionLabel);
-        sakai.typeCkEditor(sakai.findFirstCkEditorId(), "Text with a prerequisite");
-        saveText();
+        lessons.saveText("Text with a prerequisite");
 
         editText("Text with a prerequisite");
         assertThat(picker.locator(".condition-row")).containsText(questionLabel);
         assertThat(picker.locator(".condition-form")).hasCount(0);
         picker.locator(".condition-row button").click();
         assertThat(picker.locator(".condition-row")).hasCount(0);
-        saveText();
+        page.locator("#edit-lesson-item-dialog #text-save").click();
+        assertThat(page.locator("#edit-lesson-item-dialog")).isHidden();
         editText("Text with a prerequisite");
         assertThat(picker.locator("optgroup option")).isEnabled();
         assertThat(picker.locator(".condition-row")).hasCount(0);
@@ -90,12 +89,7 @@ class LessonsConditionPickerTest extends SakaiUiTestBase {
         Locator item = page.locator(".right-col").filter(new Locator.FilterOptions()
                 .setHas(page.locator(".textbox").filter(new Locator.FilterOptions().setHasText(text))));
         item.hover();
-        item.locator(".itemLink").click();
-        assertThat(page.locator("#edit-condition-picker")).isVisible();
-    }
-
-    private void saveText() {
-        page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Save").setExact(true)).click();
-        assertThat(page.locator("#content")).isVisible();
+        item.locator(".edit-text").click();
+        assertThat(page.locator("#edit-lesson-item-dialog #text-condition-picker")).isVisible();
     }
 }

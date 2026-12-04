@@ -31,8 +31,8 @@ import com.microsoft.playwright.options.AriaRole;
 import com.microsoft.playwright.options.FormData;
 import com.microsoft.playwright.options.RequestOptions;
 import java.util.List;
-import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
 import org.sakaiproject.e2e.support.AbstractToolSearchTest;
@@ -41,6 +41,12 @@ import org.sakaiproject.e2e.support.AbstractToolSearchTest;
 class LessonsSearchTest extends AbstractToolSearchTest {
 
     private String subpageTitle;
+    private LessonsUi lessons;
+
+    @BeforeEach
+    void setUpLessons() {
+        lessons = new LessonsUi(page, sakai);
+    }
 
     @Override
     protected String toolId() {
@@ -74,12 +80,7 @@ class LessonsSearchTest extends AbstractToolSearchTest {
         page.locator("#addContentDiv .add-text-link").click();
         saveText(body);
 
-        String href = page.locator(".edit-col a.itemLink").first().getAttribute("href");
-        Matcher id = Pattern.compile("itemId=(\\d+)").matcher(href);
-        if (!id.find()) {
-            throw new IllegalStateException("no item id in " + href);
-        }
-        return "/lessonbuilder/item/" + id.group(1);
+        return "/lessonbuilder/item/" + page.locator(".edit-text").first().getAttribute("data-item-id");
     }
 
     @Override
@@ -92,7 +93,7 @@ class LessonsSearchTest extends AbstractToolSearchTest {
     protected void deleteItem(String siteId, String itemKey) {
         openTextEditor(siteId);
         page.onceDialog(dialog -> dialog.accept());
-        page.locator("input.deleteButton").click();
+        page.locator("#edit-lesson-item-dialog #text-delete").click();
         assertThat(page.locator("#subpage-breadcrumb-div")).containsText(subpageTitle);
     }
 
@@ -137,7 +138,7 @@ class LessonsSearchTest extends AbstractToolSearchTest {
         assertTrue(awaitItem(body, text).get("title").getAsString().contains(oldWord));
 
         page.locator("#edit-title").click();
-        Locator dialog = page.locator("#edit-title-dialog");
+        Locator dialog = page.locator("#edit-lesson-item-dialog");
         assertThat(dialog).isVisible();
         dialog.locator("#pageTitle").fill("Introduction " + newWord);
         dialog.locator("button[type=submit], input[type=submit]").first().click();
@@ -197,7 +198,7 @@ class LessonsSearchTest extends AbstractToolSearchTest {
         assertThat(addContentDialog).isVisible();
         addContentDialog.getByRole(AriaRole.BUTTON,
             new Locator.GetByRoleOptions().setName("Add Subpage").setExact(true)).click();
-        page.locator("#subpage-dialog #subpage-choose").click();
+        page.locator("#edit-lesson-item-dialog #subpage-choose").click();
         page.locator(".page-picker-item").filter(new Locator.FilterOptions().setHasText(title)).first()
             .locator("input[type=radio]").check();
         page.locator(".PagePicker").getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions()
@@ -210,11 +211,10 @@ class LessonsSearchTest extends AbstractToolSearchTest {
             .locator("xpath=ancestor::*[.//a[contains(@class,'edit-link')]][1]");
         row.hover();
         row.locator(".edit-col a.edit-link").first().click();
-        Locator dialog = page.locator("#edit-item-dialog");
+        Locator dialog = page.locator("#edit-lesson-item-dialog");
         assertThat(dialog).isVisible();
-        dialog.locator("#editgroups a").click();
-        dialog.locator("#grouplist p.checkbox").filter(new Locator.FilterOptions().setHasText(group))
-            .locator("input[type=checkbox]").check();
+        dialog.locator("#prereqstuff button.accordionBtn").click();
+        lessons.selectCommonSettingsGroup(dialog, group);
         dialog.locator("button[type=submit].btn-primary").first().click();
         assertThat(dialog).isHidden();
     }
@@ -264,7 +264,7 @@ class LessonsSearchTest extends AbstractToolSearchTest {
         openSubpage(siteId);
         // the edit button only shows while the text box is hovered
         page.locator(".textbox").first().hover();
-        page.locator(".edit-col a.itemLink").first().click();
+        page.locator(".edit-text").first().click();
     }
 
     // as LessonsTest does
@@ -274,7 +274,7 @@ class LessonsSearchTest extends AbstractToolSearchTest {
         assertThat(addContentDialog).isVisible();
         addContentDialog.getByRole(AriaRole.BUTTON,
             new Locator.GetByRoleOptions().setName("Add Subpage").setExact(true)).click();
-        Locator subpageDialog = page.locator("#subpage-dialog");
+        Locator subpageDialog = page.locator("#edit-lesson-item-dialog");
         assertThat(subpageDialog).isVisible();
         subpageDialog.locator("#subpage-title").fill(title);
         subpageDialog.getByRole(AriaRole.BUTTON,
@@ -283,10 +283,7 @@ class LessonsSearchTest extends AbstractToolSearchTest {
     }
 
     private void saveText(String html) {
-        if (!sakai.typeFirstCkEditorIfPresent(html)) {
-            throw new IllegalStateException("no editor on the text form");
-        }
-        page.locator("input[type=submit].active").first().click();
+        lessons.saveText(html);
         assertThat(page.locator("#subpage-breadcrumb-div")).containsText(subpageTitle);
     }
 }

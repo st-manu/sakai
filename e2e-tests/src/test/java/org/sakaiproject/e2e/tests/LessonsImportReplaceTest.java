@@ -121,7 +121,7 @@ class LessonsImportReplaceTest extends SakaiUiTestBase {
         addContentDialog.getByRole(AriaRole.BUTTON,
             new Locator.GetByRoleOptions().setName("Add Subpage").setExact(true)).click();
 
-        Locator subpageDialog = page.locator("#subpage-dialog");
+        Locator subpageDialog = page.locator("#edit-lesson-item-dialog");
         assertThat(subpageDialog).isVisible();
         subpageDialog.locator("#subpage-title").fill(title);
         subpageDialog.getByRole(AriaRole.BUTTON,
@@ -144,7 +144,7 @@ class LessonsImportReplaceTest extends SakaiUiTestBase {
         addContentDialog.getByRole(AriaRole.BUTTON,
             new Locator.GetByRoleOptions().setName("Add Subpage").setExact(true)).click();
 
-        Locator subpageDialog = page.locator("#subpage-dialog");
+        Locator subpageDialog = page.locator("#edit-lesson-item-dialog");
         assertThat(subpageDialog).isVisible();
         subpageDialog.getByRole(AriaRole.BUTTON,
             new Locator.GetByRoleOptions().setName("Pick a Page").setExact(true)).click();

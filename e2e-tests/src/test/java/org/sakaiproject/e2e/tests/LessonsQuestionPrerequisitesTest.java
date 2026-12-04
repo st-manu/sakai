@@ -77,8 +77,8 @@ class LessonsQuestionPrerequisitesTest extends SakaiUiTestBase {
         } else {
             page.locator(".question-shortanswer-answer:visible").first().fill("Correct");
         }
-        page.locator("#question-required").setChecked(required);
-        page.locator("#question-prerequisite").setChecked(prerequisite);
+        page.locator("#lesson-item-common-settings input").nth(1).setChecked(required);
+        page.locator("#lesson-item-common-settings input").first().setChecked(prerequisite);
         page.locator("#update-question").click();
         assertThat(page.locator(".questionText").filter(new Locator.FilterOptions().setHasText(text))).isVisible();
     }

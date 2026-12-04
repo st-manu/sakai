@@ -178,7 +178,7 @@ class LessonsQuestionEditingTest extends SakaiUiTestBase {
         page.locator("#question-graded").check();
         page.locator("#question-gradebook-title").fill(gradebookTitle);
         page.locator("#question-max").fill("10");
-        page.locator("#question-required").check();
+        page.locator("#lesson-item-common-settings input").nth(1).check();
         saveQuestion(text);
     }
 
@@ -325,7 +325,7 @@ class LessonsQuestionEditingTest extends SakaiUiTestBase {
         openNewQuestion(true);
         sakai.typeCkEditor(QUESTION_EDITOR, "<p>" + text + "</p>");
         fillAnswers(true, true, "E", "K", "T", "S");
-        page.locator("#question-required").check();
+        page.locator("#lesson-item-common-settings input").nth(1).check();
         saveQuestion(text);
 
         Locator question = question(text);

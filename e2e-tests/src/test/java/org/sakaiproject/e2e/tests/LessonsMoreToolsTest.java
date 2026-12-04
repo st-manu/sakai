@@ -76,8 +76,11 @@ class LessonsMoreToolsTest extends SakaiUiTestBase {
 
     private void markRequired(String item, String option) {
         Locator editor = lessons.openItemEditor(lessons.item(item));
-        editor.locator("#prereqstuff button.accordionBtn").click();
-        editor.locator(option).check();
+        if ("#item-prerequisites".equals(option)) {
+            lessons.checkCommonPrerequisite(editor);
+        } else {
+            lessons.checkCommonRequired(editor);
+        }
         lessons.saveItemEditor(editor);
     }
 
