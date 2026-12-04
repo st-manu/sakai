@@ -312,7 +312,6 @@
 	<bean class="org.sakaiproject.lessonbuildertool.tool.producers.ChecklistProducer" >
 		<property name="messageLocator" ref="messageLocator"/>
 		<property name="simplePageBean" ref="simplePageBean" />
-		<property name="showPageProducer" ref="showPageProducer" />
 		<property name="localeGetter" ref="requestLocaleProxy" />
 	</bean>
 
