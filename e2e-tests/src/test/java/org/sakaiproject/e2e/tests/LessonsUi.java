@@ -31,8 +31,6 @@ import org.sakaiproject.e2e.support.SakaiHelper;
 /** Shared steps for building and reading Lessons pages. */
 final class LessonsUi {
 
-    private static final String TEXT_EDITOR_ID = "page::input";
-
     private final Page page;
     private final SakaiHelper sakai;
 
@@ -101,7 +99,7 @@ final class LessonsUi {
     }
 
     private Locator openAddContent() {
-        page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Add Content")).first().click();
+        page.locator("#addcontent").click();
         Locator menu = page.locator("#addContentDiv");
         assertThat(menu).isVisible();
         return menu;
@@ -118,9 +116,15 @@ final class LessonsUi {
 
     private void saveTextFrom(Locator menu, String html) {
         menu.locator(".add-text-link").first().click();
-        sakai.typeCkEditor(TEXT_EDITOR_ID, html);
-        page.locator("input[type=submit].active").first().click();
-        assertThat(page.locator("#addcontent")).isAttached();
+        saveText(html);
+    }
+
+    void saveText(String html) {
+        Locator dialog = page.locator("#edit-lesson-item-dialog");
+        assertThat(dialog).isVisible();
+        sakai.typeCkEditor(dialog.locator("textarea[name='text-contents']").getAttribute("id"), html);
+        dialog.locator("#text-save").click();
+        assertThat(dialog).isHidden();
     }
 
     private Locator openAddContentFrom(Locator addButton) {
@@ -197,7 +201,7 @@ final class LessonsUi {
 
     Locator openSubpageDialogFrom(Locator addButton, String title) {
         openAddContentFrom(addButton).locator(".subpage-link").first().click();
-        Locator dialog = page.locator("#subpage-dialog");
+        Locator dialog = page.locator("#edit-lesson-item-dialog");
         assertThat(dialog).isVisible();
         dialog.locator("#subpage-title").fill(title);
         return dialog;
@@ -261,7 +265,7 @@ final class LessonsUi {
 
     Locator openSubpageDialog(String title) {
         openAddContent().locator(".subpage-link").first().click();
-        Locator dialog = page.locator("#subpage-dialog");
+        Locator dialog = page.locator("#edit-lesson-item-dialog");
         assertThat(dialog).isVisible();
         dialog.locator("#subpage-title").fill(title);
         return dialog;
@@ -279,8 +283,8 @@ final class LessonsUi {
     Locator openItemEditor(Locator item) {
         item.hover();
         item.locator(".edit-col a.edit-link").first().click();
-        Locator dialog = page.locator("#edit-item-dialog");
-        assertThat(dialog).isFocused();
+        Locator dialog = page.locator("#edit-lesson-item-dialog");
+        assertThat(dialog).isVisible();
         return dialog;
     }
 
@@ -288,6 +292,36 @@ final class LessonsUi {
         page.waitForNavigation(() -> dialog.locator("#edit-item").click());
         page.waitForLoadState(LoadState.DOMCONTENTLOADED);
         assertThat(dialog).isHidden();
+    }
+
+    private void openAccessAccordion(Locator editor) {
+        Locator accordion = editor.locator(".lesson-access-accordion button.accordionBtn").first();
+        if (accordion.count() == 0) {
+            accordion = editor.locator("#prereqstuff button.accordionBtn").first();
+        }
+        if (accordion.count() > 0) {
+            accordion.click();
+        }
+    }
+
+    void checkCommonRequired(Locator editor) {
+        openAccessAccordion(editor);
+        editor.locator("sakai-lessons-common-settings input").nth(1).check();
+    }
+
+    void checkCommonPrerequisite(Locator editor) {
+        openAccessAccordion(editor);
+        editor.locator("sakai-lessons-common-settings input").first().check();
+    }
+
+    void selectCommonSettingsGroup(Locator editor, String groupTitle) {
+        Locator settings = editor.locator("sakai-lessons-common-settings").first();
+        Locator details = settings.locator("details.lessons-common-settings__groups");
+        if (details.count() > 0 && !"true".equals(details.getAttribute("open"))) {
+            details.locator("summary").click();
+        }
+        settings.locator(".form-check").filter(new Locator.FilterOptions().setHasText(groupTitle))
+            .locator("input[type=checkbox]").check();
     }
 
     void openSubpageFromParent(String title) {
@@ -339,9 +373,11 @@ final class LessonsUi {
     /** Embeds the listing of a Resources folder of the site. */
     Locator addResourcesFolder(String folder) {
         openAddContent().locator("a.add-folder").click();
-        page.locator("#workspace li.directory > a").filter(new Locator.FilterOptions().setHasText(folder)).click();
+        Locator dialog = page.locator("#edit-lesson-item-dialog");
+        assertThat(dialog).isVisible();
+        dialog.locator("#folder-workspace li.directory > a").filter(new Locator.FilterOptions().setHasText(folder)).click();
         page.waitForFunction("folder => document.querySelector('#folder-path').value.endsWith('/' + folder + '/')", folder);
-        page.locator("#folder-picker input[type=submit].bold").click();
+        dialog.locator("#folder-submit").click();
         Locator item = page.locator(".item.resourceFolderType").filter(new Locator.FilterOptions().setHasText(folder));
         assertThat(item).isVisible();
         return item;
@@ -356,7 +392,7 @@ final class LessonsUi {
 
     Locator embedAnnouncements(String count) {
         openAddContent().getByText("Embed Announcements", new Locator.GetByTextOptions().setExact(true)).click();
-        Locator dialog = page.locator("#add-announcements-dialog");
+        Locator dialog = page.locator("#edit-lesson-item-dialog");
         assertThat(dialog).isVisible();
         dialog.locator("#announcementsNumberDropdown-selection").selectOption(count);
         dialog.locator("#announcements-add-item").click();
@@ -367,7 +403,7 @@ final class LessonsUi {
 
     Locator embedForumConversations(String count) {
         openAddContent().locator("a.forum-summary-link").click();
-        Locator dialog = page.locator("#add-forum-summary-dialog");
+        Locator dialog = page.locator("#edit-lesson-item-dialog");
         assertThat(dialog).isVisible();
         dialog.locator("#forumNumberDropdown-selection").selectOption(count);
         dialog.locator("#forum-summary-add-item").click();
@@ -406,8 +442,16 @@ final class LessonsUi {
 
     Locator openPageSettings() {
         page.locator("#edit-title").click();
-        Locator dialog = page.locator("#edit-title-dialog");
-        assertThat(dialog).isFocused();
+        Locator dialog = page.locator("#edit-lesson-item-dialog");
+        assertThat(dialog).isVisible();
+        Locator accessBtn = dialog.locator(".lesson-access-accordion button.accordionBtn");
+        if (accessBtn.count() > 0) {
+            accessBtn.first().click();
+        }
+        Locator visibilityBtn = dialog.locator(".lesson-visibility-accordion button.accordionBtn");
+        if (visibilityBtn.count() > 0) {
+            visibilityBtn.first().click();
+        }
         return dialog;
     }
 
@@ -424,18 +468,15 @@ final class LessonsUi {
     /** Opens the text editor of an item and shows it only to the given group. */
     void restrictTextToGroup(Locator item, String groupTitle) {
         item.hover();
-        item.locator("a.itemLink").click();
-        page.locator("#editgroups a").click();
-        page.locator("#grouplist div").filter(new Locator.FilterOptions().setHasText(groupTitle))
-            .locator("input[type=checkbox]").check();
-        page.locator("input[type=submit].active").first().click();
-        assertThat(page.locator("#addcontent")).isAttached();
+        item.locator(".edit-text").click();
+        Locator dialog = page.locator("#edit-lesson-item-dialog");
+        selectCommonSettingsGroup(dialog, groupTitle);
+        dialog.locator("#text-save").click();
+        assertThat(dialog).isHidden();
     }
 
     void rename(String newTitle) {
-        page.locator("#edit-title").click();
-        Locator dialog = page.locator("#edit-title-dialog");
-        assertThat(dialog).isVisible();
+        Locator dialog = openPageSettings();
         dialog.locator("#pageTitle").fill(newTitle);
         dialog.locator("input[type=submit].bold").click();
         assertThat(page.locator(".neoPortletTitleWrap")).containsText(newTitle);
@@ -443,12 +484,13 @@ final class LessonsUi {
 
     void addChecklist(String name, String... entries) {
         openAddContent().locator(".add-checklist-link").first().click();
-        page.locator("#name").fill(name);
-        for (int i = 0; i < entries.length; i++) {
-            page.locator("#addChecklistItemButton").click();
-            page.locator("#checklistItemDiv" + (i + 1) + " > .checklist-item-name").fill(entries[i]);
+        Locator dialog = page.locator("#edit-lesson-item-dialog");
+        dialog.locator("#checklist-name").fill(name);
+        for (String entry : entries) {
+            dialog.locator("#checklist-add-entry").click();
+            dialog.locator("#checklist-entries .checklist-entry-name").last().fill(entry);
         }
-        page.locator("#save").click();
+        dialog.locator("#checklist-save").click();
         assertThat(item(name)).isVisible();
     }
 

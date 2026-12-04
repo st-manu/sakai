@@ -134,7 +134,7 @@ $(function() {
 
     deleteNotLast = function (btn) {
 
-      if (document.querySelectorAll("#student-dialog .peer-eval-input-row").length > 1) {
+      if (document.querySelectorAll("#edit-lesson-item-dialog .peer-eval-input-row, #student-dialog .peer-eval-input-row").length > 1) {
         btn.closest("tr").remove();
       }
     };

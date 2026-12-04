@@ -259,6 +259,153 @@ $(document).ready(function () {
   });
   // We don't need to run all of this javascript if the user isn't an admin
   if ($("#subpage-dialog").length > 0) {
+    const shell = document.getElementById("edit-lesson-item-dialog");
+    const menu = document.getElementById("addContentDiv");
+    const entries = document.getElementById("checklist-entries");
+    const entryTemplate = document.getElementById("checklist-entry-template");
+    let entryNumber = 0;
+
+    function refreshChecklistEntries() {
+      const links = Array.from(entries.querySelectorAll("select"));
+      const used = new Set(links.map(select => select.value).filter(Boolean));
+      links.forEach(select => {
+        for (const option of select.options) {
+          option.disabled = option.value !== select.value && used.has(option.value);
+        }
+      });
+      for (const entry of entries.children) {
+        entry.querySelector("[data-action='up']").disabled = !entry.previousElementSibling;
+        entry.querySelector("[data-action='down']").disabled = !entry.nextElementSibling;
+      }
+    }
+
+    function addChecklistEntry({ id = "-1", name = "", link = -1 } = {}) {
+      const entry = entryTemplate.cloneNode(true);
+      entry.removeAttribute("id");
+      entry.hidden = false;
+      entry.dataset.entryId = id;
+      entry.querySelector(".checklist-entry-name").value = name;
+      const select = entry.querySelector("select");
+      select.removeAttribute("name");
+      const value = String(link);
+      if (link != null && value !== "-1") {
+        if (!Array.from(select.options).some(option => option.value === value)) {
+          select.add(new Option(msg("simplepage.checklist.external.link.details.broken"), value));
+        }
+        select.value = value;
+      }
+      select.closest("label").hidden = select.options.length === 1;
+      entry.querySelectorAll("[id]").forEach(input => input.removeAttribute("id"));
+      entryNumber++;
+      for (const field of entry.querySelectorAll("[name^='checklist-entry-data']")) {
+        field.name = field.name.replace("checklist-entry-data", `checklist-entry-data${entryNumber}`);
+      }
+      entries.append(entry);
+      return entry;
+    }
+
+    document.getElementById("checklist-add-entry")?.addEventListener("click", () => {
+      const entry = addChecklistEntry();
+      refreshChecklistEntries();
+      entry.querySelector(".checklist-entry-name").focus();
+    });
+    entries?.addEventListener("change", refreshChecklistEntries);
+    entries?.addEventListener("click", event => {
+      const button = event.target.closest("[data-action]");
+      if (!button) return;
+      const entry = button.closest("[data-entry-id]");
+      if (button.dataset.action === "delete") {
+        entry.remove();
+      } else if (button.dataset.action === "up") {
+        entry.previousElementSibling.before(entry);
+      } else {
+        entry.nextElementSibling.after(entry);
+      }
+      refreshChecklistEntries();
+    });
+    document.getElementById("checklist-form")?.addEventListener("submit", () => {
+      Array.from(entries.children).forEach((entry, index) => {
+        entry.querySelector("input[name^='checklist-entry-data']:not([name$='-fossil'])").value = JSON.stringify({
+          index, id: entry.dataset.entryId, text: entry.querySelector(".checklist-entry-name").value.trim(),
+          link: entry.querySelector("select").value,
+        });
+      });
+    });
+
+    document.querySelectorAll("a[data-editor]").forEach(trigger => {
+      trigger.addEventListener("click", event => {
+        event.preventDefault();
+        const { editor: type, itemId, prerequisite, groups } = trigger.dataset;
+        const showEditor = () => {
+          const form = document.getElementById(`${type}-form`);
+          form.reset();
+          document.getElementById(`${type}-item-id`).value = itemId || "-1";
+          document.getElementById(`${type}-add-before`).value = itemId ? "" : addAboveItem;
+          document.getElementById(`${type}-delete`).hidden = !itemId;
+          form.querySelector(".modal-title").textContent = itemId ? trigger.title : trigger.textContent.trim();
+          if (type === "text") {
+            const input = form.querySelector("textarea");
+            input.value = trigger.dataset.html || "";
+            input.id = `text-contents-${itemId || "new"}`;
+            form.querySelector("label").htmlFor = input.id;
+            const picker = document.getElementById("text-condition-picker");
+            if (picker) {
+              picker.hidden = !itemId;
+              if (itemId) picker.setAttribute("item-id", itemId);
+              else picker.removeAttribute("item-id");
+            }
+            // Remount CKEditor after the slot moves into the shell.
+            shell.addEventListener("shown.bs.modal", () => {
+              sakai.editor.launch(input.id, { baseFloatZIndex: 100010 });
+            }, { once: true });
+            shell.addEventListener("hide.bs.modal", () => {
+              window.CKEDITOR?.instances[input.id]?.destroy(true);
+            }, { once: true });
+          } else {
+            const attributes = JSON.parse(trigger.dataset.attributes || "{}");
+            document.getElementById("checklist-name").value = trigger.dataset.name || "";
+            document.getElementById("checklist-description").value = trigger.dataset.description || "";
+            document.getElementById("checklist-hide-name").checked = attributes.namehidden === "true";
+            document.getElementById("checklist-indent-selection").value = attributes.indentLevel || "0";
+            document.getElementById("checklist-css").value = attributes.customCssClass || "";
+            document.getElementById("checklist-appearance-body")?.classList.remove("show");
+            entries.replaceChildren();
+            entryNumber = 0;
+            (attributes.checklistItems || []).forEach(addChecklistEntry);
+            refreshChecklistEntries();
+          }
+          LessonsCommonSettings.openLessonItemEditor({
+            type,
+            itemId,
+            showGroups: true,
+            commonSettings: {
+              prerequisite: prerequisite === "true",
+              selectedGroups: LessonsCommonSettings.parseGroupIds(groups),
+            },
+          });
+          shell.addEventListener("hidden.bs.modal", () => {
+            (itemId ? trigger : document.getElementById("addcontent")).focus();
+          }, { once: true });
+        };
+        if (menu.contains(trigger)) {
+          const hideMenu = () => bootstrap.Modal.getInstance(menu).hide();
+          menu.addEventListener("shown.bs.modal", hideMenu, { once: true });
+          menu.addEventListener("hidden.bs.modal", () => {
+            menu.removeEventListener("shown.bs.modal", hideMenu);
+            showEditor();
+          }, { once: true });
+          hideMenu();
+        } else {
+          showEditor();
+        }
+      });
+    });
+    for (const id of ["text-delete", "checklist-delete"]) {
+      document.getElementById(id)?.addEventListener("click", event => {
+        if (!window.confirm(msg("simplepage.delete_page_confirm"))) event.preventDefault();
+      });
+    }
+
     //Only number allowed for twitter height
     $("#widget-height").keypress(function (e) {
       //if the letter is not digit then display error
@@ -297,6 +444,11 @@ $(document).ready(function () {
     $("#select-resource-group").hide();
 
     $('.subpage-link').click(function () {
+      LessonsCommonSettings.openLessonItemEditor({
+        type: "subpage",
+        commonSettings: {
+        },
+      });
       oldloc = $(this);
       if ($(this).hasClass("add-at-end")) {
         addAboveItem = '';
@@ -338,6 +490,28 @@ $(document).ready(function () {
         $("#page-releasedate").prop('checked', false);
       }
 
+      const pagePrereq = $("#page-prerequisites").prop("checked");
+      const pageRequired = $("#page-required").prop("checked");
+      LessonsCommonSettings.openLessonItemEditor({
+        type: "pageSettings",
+        showGroups: false,
+        showRequired: true,
+        prerequisiteLabel: msg("simplepage.page_prerequisites_label"),
+        requiredLabel: msg("simplepage.page_require"),
+        commonSettings: {
+          prerequisite: pagePrereq,
+          required: pageRequired,
+        },
+      });
+
+      if (pagePrereq || pageRequired) {
+        $("#page-settings-access-body").addClass("show");
+      }
+      if ($("#page-releasedate").prop("checked")
+          || $("input[name='visibility']:checked").val() !== "visible") {
+        $("#page-settings-visibility-body").addClass("show");
+      }
+
       return false;
     });
 
@@ -358,31 +532,40 @@ $(document).ready(function () {
       $("#edit-item-object-p").hide();
       $("#edit-item-settings-p").hide();
       $(".pageItem").hide();
+      $("#visibility-card").addClass("d-none");
       $("#newwindowstuff").hide();
       $("#formatstuff").hide();
       $("#edit-height").hide();
-      $("#prereqstuff").hide();
+      $("#prereqstuff").show();
       $(".reqCheckbox").hide();
       $("#pathdiv").hide();
-      $("#editgroups").hide();
       $("#resource-group-inherited").hide();
       $("#assignment-points").hide();
       $("#assignment-points-label").hide();
+      document.getElementById("common-condition-editor")?.classList.add("hidden");
+      document.getElementById("common-condition-editor")?.previousElementSibling?.classList.add("hidden");
+      document.getElementById("common-condition-picker")?.classList.add("hidden");
+      document.getElementById("common-condition-picker")?.previousElementSibling?.classList.add("hidden");
       $("#name").val($(".calendar-name").text());
       $("#description").val($(".calendar-description").text());
       $("select[name=indent-level-selection]").val($(".calendar-indentLevel").text());
       $("#customCssClass").val($(".calendar-custom-css-class").text());
-      $("#item-id").val(row.find(".calendar-item-id").text());
+      const calendarItemId = row.find(".calendar-item-id").text();
+      $("#item-id").val(calendarItemId);
 
       const groups = row.find(".calendar-item-groups").text();
-      const grouplist = $("#grouplist");
-      if ($('#grouplist input').size() > 0) {
-        $("#editgroups-student").show();
-        $("#grouplist").show();
-        if (groups !== null) {
-          checkgroups(grouplist, groups);
-        }
-      }
+      LessonsCommonSettings.openLessonItemEditor({
+        type: "item",
+        itemId: calendarItemId,
+        showGroups: true,
+        showRequired: false,
+        commonSettings: {
+          prerequisite: row.find(".calendar-prerequisite").text() === "true",
+          required: false,
+          selectedGroups: LessonsCommonSettings.parseGroupIds(groups),
+        },
+        groupsExpanded: false,
+      });
 
       $("#edit-item-error-container").hide();
       return false;
@@ -396,9 +579,60 @@ $(document).ready(function () {
       $("#page-releasedate2").prop('checked', true);
     });
 
+    $('#add-folder').click(function () {
+
+      oldloc = $(this);
+      $('div.item').removeClass('editInProgress');
+      $("#folder-item-id").val("-1");
+      $("#folder-add-before").val(addAboveItem);
+      $("#folder-delete-span").hide();
+      $("#folder-submit").attr("value", msg("simplepage.save_message"));
+      LessonsCommonSettings.openLessonItemEditor({
+        type: "folder",
+        showRequired: false,
+        commonSettings: {},
+      });
+      if (window.LessonFolderPicker) {
+        LessonFolderPicker.initFolderListing({ itemId: "-1" });
+      }
+      return false;
+    });
+
+    $(".edit-resourceFolder").click(function () {
+
+      oldloc = $(this);
+      const row = $(this).closest("div.item");
+      const itemId = row.find(".resourceFolder-id").text();
+      const dataDirectory = row.find(".resourceFolder-data-directory").text();
+      $("#folder-item-id").val(itemId);
+      $("#folder-add-before").val("");
+      $("#folder-delete-span").show();
+      $("#folder-submit").attr("value", msg("simplepage.edit"));
+      $('.edit-col').addClass('edit-colHidden');
+      row.addClass('editInProgress');
+      LessonsCommonSettings.openLessonItemEditor({
+        type: "folder",
+        itemId,
+        showRequired: false,
+        commonSettings: {
+          prerequisite: row.find(".resourceFolder-prerequisite").text() === "true",
+          selectedGroups: LessonsCommonSettings.parseGroupIds(row.find(".resourceFolder-item-groups").text()),
+        },
+      });
+      if (window.LessonFolderPicker) {
+        LessonFolderPicker.initFolderListing({ itemId, dataDirectory });
+      }
+      return false;
+    });
+
     $('#announcements-link').click(function () {
 
       oldloc = $(this);
+      LessonsCommonSettings.openLessonItemEditor({
+        type: "announcements",
+        commonSettings: {
+        },
+      });
       $('div.item').removeClass('editInProgress');
       var position =  $(this).position();
       $("#announcements-error-container").hide();
@@ -426,6 +660,15 @@ $(document).ready(function () {
       $("#announcements-add-item").attr("value", msg("simplepage.edit"));
       //display delete link
       $("#announcements-delete-span").show();
+      LessonsCommonSettings.openLessonItemEditor({
+        type: "announcements",
+        itemId,
+        showRequired: false,
+        commonSettings: {
+          prerequisite: row.find(".announcements-prerequisite").text() === "true",
+          selectedGroups: LessonsCommonSettings.parseGroupIds(row.find(".announcements-item-groups").text()),
+        },
+      });
       return false;
     });
 
@@ -613,6 +856,15 @@ $(document).ready(function () {
       $("#forum-summary-add-item").attr("value", msg("simplepage.edit"));
       //display delete link
       $("#forum-summary-delete-span").show();
+      LessonsCommonSettings.openLessonItemEditor({
+        type: "forumSummary",
+        itemId,
+        showRequired: false,
+        commonSettings: {
+          prerequisite: row.find(".forum-summary-prerequisite").text() === "true",
+          selectedGroups: LessonsCommonSettings.parseGroupIds(row.find(".forum-summary-item-groups").text()),
+        },
+      });
       return false;
     });
 
@@ -654,45 +906,28 @@ $(document).ready(function () {
 
       oldloc = $(this);
       $('div.item').removeClass('editInProgress');
-      $("#editgroups-youtube").after($("#grouplist"));
-      $("#grouplist").hide();
-      $("#editgroups-youtube").hide();
 
       const row = $(this).closest('div.item');
-
       const groups = row.find(".item-groups").text();
-      const grouplist = $("#grouplist");
-      if ($('#grouplist input').size() > 0) {
-        $("#editgroups-youtube").show();
-        $("#grouplist").show();
-        if (groups !== null) {
-          checkgroups(grouplist, groups);
-        }
-      }
+      const itemid = row.find(".youtube-id").text();
 
-      if (row.find(".prerequisite-info").text() === 'true') {
-        $('#youtube-prerequisite').prop('checked',true);
-      } else {
-        $('#youtube-prerequisite').prop('checked', false);
-      }
-
-      const itemid = row.find(".mm-item-id").text();
-
-      $("#youtubeEditId").val(row.find(".youtube-id").text());
+      $("#youtubeEditId").val(itemid);
       $("#youtubeURL").val(row.find(".youtube-url").text());
       $("#youtubeHeight").val(row.find(".mm-height").text());
       $("#youtubeWidth").val(row.find(".mm-width").text());
       $("#description4").val(row.find(".description").text());
       $('.edit-col').addClass('edit-colHidden');
       $(this).closest('div.item').addClass('editInProgress');
-      $("#grouplist").hide();
+      LessonsCommonSettings.openLessonItemEditor({
+        type: "youtube",
+        itemId: itemid,
+        commonSettings: {
+          prerequisite: row.find(".prerequisite-info").text() === "true",
+          selectedGroups: LessonsCommonSettings.parseGroupIds(groups),
+        },
+        groupsExpanded: false,
+      });
       return false;
-    });
-
-    $("#editgroups-youtube").click(function () {
-
-      $("#editgroups-youtube").hide();
-      $("#grouplist").show();
     });
 
     $('.edit-movie').click(function () {
@@ -701,9 +936,6 @@ $(document).ready(function () {
       $('div.item').removeClass('editInProgress');
       $("#expert-movie").hide();
       $("#expert-movie-toggle-div").show();
-      $("#editgroups-movie").after($("#grouplist"));
-      $("#grouplist").hide();
-      $("#editgroups-movie").hide();
 
       const row = $(this).closest('div.item');
 
@@ -724,30 +956,24 @@ $(document).ready(function () {
       }
 
       const groups = row.find(".item-groups").text();
-      const grouplist = $("#grouplist");
-      if ($('#grouplist input').size() > 0) {
-        $("#editgroups-movie").show();
-        $("#grouplist").show();
-        if (groups !== null) {
-          checkgroups(grouplist, groups);
-        }
-      }
+      const itemid = row.find(".movie-id").text();
 
-      const itemid = row.find(".mm-item-id").text();
-
-      $("#movieEditId").val(row.find(".movie-id").text());
+      $("#movieEditId").val(itemid);
       $("#movie-height").val(row.find(".mm-height").text());
       $("#movie-width").val(row.find(".mm-width").text());
       $("#description3").val(row.find(".description").text());
-      if (row.find(".movie-prerequisite").text() === 'true') {
-        $('#movie-prerequisite').prop('checked', true);
-      } else {
-        $('#movie-prerequisite').prop('checked', false);
-      }
       $("#mimetype4").val(row.find(".mm-type").text());
       $('.edit-col').addClass('edit-colHidden');
       $(this).closest('div.item').addClass('editInProgress');
-      $("#grouplist").hide();
+      LessonsCommonSettings.openLessonItemEditor({
+        type: "movie",
+        itemId: itemid,
+        commonSettings: {
+          prerequisite: row.find(".movie-prerequisite").text() === "true",
+          selectedGroups: LessonsCommonSettings.parseGroupIds(groups),
+        },
+        groupsExpanded: false,
+      });
       return false;
     });
 
@@ -755,23 +981,11 @@ $(document).ready(function () {
 
       oldloc = $(this);
       $('div.item').removeClass('editInProgress');
-      $("#editgroups-comments").after($("#grouplist"));
-      $("#grouplist").hide();
-      $("#editgroups-comments").hide();
 
       const row = $(this).parent().parent().parent();
       editrow = row;
 
       const groups = row.find(".item-groups").text();
-      const grouplist = $("#grouplist");
-      if ($('#grouplist input').size() > 0) {
-        $("#editgroups-comments").show();
-        $("#grouplist").show();
-        if (groups !== null) {
-          checkgroups(grouplist, groups);
-        }
-      }
-
       const itemId = row.find(".comments-id").text();
       $("#commentsEditId").val(itemId);
 
@@ -781,20 +995,6 @@ $(document).ready(function () {
         $("#comments-anonymous").attr("defaultChecked", true);
       } else {
         $("#comments-anonymous").prop("checked", false);
-      }
-
-      const required = row.find(".commentsitem-required").text();
-      if (required === "true") {
-        $("#comments-required").prop("checked", true);
-      } else {
-        $("#comments-required").prop("checked", false);
-      }
-
-      var prerequisite = row.find(".commentsitem-prerequisite").text();
-      if (prerequisite === "true") {
-        $("#comments-prerequisite").prop("checked", true);
-      } else {
-        $("#comments-prerequisite").prop("checked", false);
       }
 
       const commentsConditionPicker = document.getElementById("comments-condition-picker");
@@ -819,41 +1019,33 @@ $(document).ready(function () {
 
       $('.edit-col').addClass('edit-colHidden');
       $(this).closest('div.item').addClass('editInProgress');
-      $("#grouplist").hide();
+      LessonsCommonSettings.openLessonItemEditor({
+        type: "comments",
+        itemId: itemId,
+        commonSettings: {
+          prerequisite: row.find(".commentsitem-prerequisite").text() === "true",
+          required: row.find(".commentsitem-required").text() === "true",
+          selectedGroups: LessonsCommonSettings.parseGroupIds(groups),
+        },
+        groupsExpanded: false,
+      });
       return false;
-    });
-
-    $("#editgroups-comments").click(function () {
-
-      $("#editgroups-comments").hide();
-      $("#grouplist").show();
     });
 
     $(".edit-student").click(function () {
 
       oldloc = $(this);
       $('div.item').removeClass('editInProgress');
-      $("#editgroups-student").after($("#grouplist"));
-      $("#grouplist").hide();
-      $("#editgroups-student").hide();
       $("#student-group-show").hide();
       $("#student-group-errors-container").hide();
 
       var row = $(this).parent().parent().parent();
       editrow = row;
 
-      let groups = row.find(".item-groups").text();
-      let grouplist = $("#grouplist");
-      if ($('#grouplist input').size() > 0) {
-        $("#editgroups-student").show();
-        $("#grouplist").show();
-        if (groups !== null) {
-          checkgroups(grouplist, groups);
-        }
-      }
+      const itemGroups = row.find(".item-groups").text();
 
-      groups = row.find(".student-owner-groups").text();
-      grouplist = $("#student-grouplist");
+      let groups = row.find(".student-owner-groups").text();
+      let grouplist = $("#student-grouplist");
       if ($('#student-grouplist input').size() > 0) {
         $("#student-grouplist").show();
         if (groups !== null) {
@@ -921,19 +1113,6 @@ $(document).ready(function () {
         $("#student-comments-anon").attr("defaultChecked", true);
       } else {
         $("#student-comments-anon").prop("checked", false);
-      }
-
-      const required = row.find(".studentitem-required").text();
-      if (required === "true") {
-        $("#student-required").prop("checked", true);
-      } else {
-        $("#student-required").prop("checked", false);
-      }
-      const prerequisite = row.find(".studentitem-prerequisite").text();
-      if (prerequisite === "true") {
-        $("#student-prerequisite").prop("checked", true);
-      } else {
-        $("#student-prerequisite").prop("checked", false);
       }
 
       if (!$("#student-comments").prop("checked")) {
@@ -1034,7 +1213,16 @@ $(document).ready(function () {
       $("#student-group-errors").text("");
       $('.edit-col').addClass('edit-colHidden');
       $(this).closest('div.item').addClass('editInProgress');
-      $("#grouplist").hide();
+      LessonsCommonSettings.openLessonItemEditor({
+        type: "student",
+        itemId: itemId,
+        commonSettings: {
+          prerequisite: row.find(".studentitem-prerequisite").text() === "true",
+          required: row.find(".studentitem-required").text() === "true",
+          selectedGroups: LessonsCommonSettings.parseGroupIds(itemGroups),
+        },
+        groupsExpanded: false,
+      });
       return false;
     });
 
@@ -1064,11 +1252,6 @@ $(document).ready(function () {
       $("#open_date_string").val($("#peer_eval_open_dateISO8601").val());
       $("#due_date_string").val($("#peer_eval_due_dateISO8601").val());
       return true;
-    });
-
-    $("#editgroups-student").click(function () {
-      $("#editgroups-student").hide();
-      $("#grouplist").show();
     });
 
     $("#student-group-owned").click(function () {
@@ -1119,12 +1302,6 @@ $(document).ready(function () {
       }
     });
 
-    $("#editgroups-movie").click(function () {
-
-      $("#editgroups-movie").hide();
-      $("#grouplist").show();
-    });
-
     // IE8 was handling this event oddly.  This is the only pattern I could
     // get to work.
     $("[name='question-select-selection']").bind('click', function () {
@@ -1139,6 +1316,11 @@ $(document).ready(function () {
     });
 
     $('.forum-summary-link').click(function () {
+      LessonsCommonSettings.openLessonItemEditor({
+        type: "forumSummary",
+        commonSettings: {
+        },
+      });
       oldloc = $(this);
       $('div.item').removeClass('editInProgress');
       $("#forum-summary-error-container").hide();
@@ -1160,14 +1342,6 @@ $(document).ready(function () {
       oldloc = $(this);
       $('div.item').removeClass('editInProgress');
 
-      $("#question-editgroups").after($("#grouplist"));
-      $("#question-editgroups").hide();
-      const grouplist = $("#grouplist");
-      if ($('#grouplist input').size() > 0) {
-        $("#question-editgroups").show();
-        $("#grouplist").show();
-      }
-
       $('#question-error-container').hide();
       $("#questionEditId").val("-1");
       $("#question-text-area-evolved\\:\\:input").val("");
@@ -1175,8 +1349,6 @@ $(document).ready(function () {
       $("#question-graded").prop("checked", false);
       $("#question-gradebook-title").val("");
       $("#question-max").val("");
-      $("#question-required").prop("checked", false);
-      $("#question-prerequisite").prop("checked", false);
       $("#question-show-poll").prop("checked", false);
       $("#multipleChoiceSelect").click();
       $("#multipleChoiceSelect").prop('checked',true);  //the Click above will trigger the right hide/show of things itself, but it will not actually display multipleChoiceSelect as Checked, so we do it explicitly here.
@@ -1192,7 +1364,16 @@ $(document).ready(function () {
       $("#update-question").attr("value", msg("simplepage.save_message"));
 
       $("#question-addBefore").val(addAboveItem);
-      $("#grouplist").hide();
+      LessonsCommonSettings.openLessonItemEditor({
+        type: "question",
+        itemId: "",
+        commonSettings: {
+          prerequisite: false,
+          required: false,
+          selectedGroups: [],
+        },
+        groupsExpanded: false,
+      });
       return false;
     });
 
@@ -1202,21 +1383,8 @@ $(document).ready(function () {
 
       oldloc = $(this);
 
-      $("#question-editgroups").after($("#grouplist"));
-      $("#question-editgroups").hide();
-
       const row = $(this).parent().parent().parent();
-
       const groups = row.find(".item-groups").text();
-      const grouplist = $("#grouplist");
-      if ($('#grouplist input').size() > 0) {
-        $("#question-editgroups").show();
-        $("#grouplist").show();
-        if (groups !== null) {
-          checkgroups(grouplist, groups);
-        }
-      }
-
       const itemId = row.find(".question-id").text();
       $("#questionEditId").val(itemId);
 
@@ -1325,20 +1493,6 @@ $(document).ready(function () {
       var questionIncorrectText = row.find(".questionIncorrectText").text();
       $("#question-incorrect-text").val(questionIncorrectText);
 
-      var required = row.find(".questionitem-required").text();
-      if (required === "true") {
-        $("#question-required").prop("checked", true);
-      } else {
-        $("#question-required").prop("checked", false);
-      }
-
-      var prerequisite = row.find(".questionitem-prerequisite").text();
-      if (prerequisite === "true") {
-        $("#question-prerequisite").prop("checked", true);
-      } else {
-        $("#question-prerequisite").prop("checked", false);
-      }
-
       $("#delete-question-div").show();
 
       $("#delete-question-div").hide();
@@ -1347,7 +1501,16 @@ $(document).ready(function () {
       $('#question-error-container').hide();
       $("#update-question").attr("value", msg("simplepage.edit"));
 
-      $("#grouplist").hide();
+      LessonsCommonSettings.openLessonItemEditor({
+        type: "question",
+        itemId: itemId,
+        commonSettings: {
+          prerequisite: row.find(".questionitem-prerequisite").text() === "true",
+          required: row.find(".questionitem-required").text() === "true",
+          selectedGroups: LessonsCommonSettings.parseGroupIds(groups),
+        },
+        groupsExpanded: false,
+      });
       return false;
     });
     //when edit twitter link is clicked twitterDialog is opened
@@ -1372,13 +1535,16 @@ $(document).ready(function () {
       $("#twitter-add-item").attr("value", msg("simplepage.edit"));
       //make delete twitter link visible
       $("#twitter-delete-span").show();
+      LessonsCommonSettings.openLessonItemEditor({
+        type: "twitter",
+        itemId,
+        showRequired: false,
+        commonSettings: {
+          prerequisite: row.find(".twitter-prerequisite").text() === "true",
+          selectedGroups: LessonsCommonSettings.parseGroupIds(row.find(".twitter-item-groups").text()),
+        },
+      });
       return false;
-    });
-
-    $("#question-editgroups").click(function () {
-
-      $("#question-editgroups").hide();
-      $("#grouplist").show();
     });
 
     $('.layout-option').click(function () {
@@ -1469,7 +1635,7 @@ $(document).ready(function () {
     });
 
     $('.change-resource-movie').click(function () {
-      const deleteEl = document.querySelector("#movie-dialog");
+      const deleteEl = document.querySelector("#edit-lesson-item-dialog");
       const modal = bootstrap.Modal.getInstance(deleteEl);
       modal && modal.hide();
       const mmEl = document.querySelector("#add-multimedia-dialog");
@@ -1571,7 +1737,6 @@ $(document).ready(function () {
       $("#assignment-points").hide();
       $("#assignment-points").hide();
       $("#grouplist").hide();
-      $("#editgroups").hide();
       $("#resource-group-inherited").hide();
       $("#assignment-points").val("");
       $("#assignment-points-label").hide();
@@ -1587,16 +1752,15 @@ $(document).ready(function () {
       $("#edit-item-object-p").hide();
       $("#edit-item-settings-p").hide();
       $(".pageItem").hide();
+      $("#visibility-card").addClass("d-none");
       $("#newwindowstuff").hide();
       $("#formatstuff").hide();
       $("#format-inline").show();
       $('label[for="format-inline"]').show();
       $("#edit-height").hide();
       $("#pathdiv").hide();
-      $("#editgroups").after($("#grouplist"));
       $("#stylingstuff").show();
       $("#prereqstuff").show();
-      $("#visibility-header").show();
 
       var row = $(this).parent().parent().parent();
       var itemid = row.find(".current-item-id2").text();
@@ -1647,22 +1811,11 @@ $(document).ready(function () {
       var forcedColumnColor = row.parent().parent().parent();
       var forcedColor = (forcedColorSection.hasClass("hasColor")  && !forcedColumnColor.hasClass("noColor"));
 
-      var prereq = row.find(".prerequisite-info").text();
-
-      if (prereq === "true") {
-        $("#item-prerequisites").prop("checked", true);
-        $("#item-prerequisites").attr("defaultChecked", true);
-      } else {
-        $("#item-prerequisites").prop("checked", false);
-      }
-
-      const itemRequired = row.find(".required-info").text();
-      if (itemRequired === "true") {
-        $("#item-required").prop("checked", true);
-        $("#item-required").attr("defaultChecked", true);
-      } else {
-        $("#item-required").prop("checked", false);
-      }
+      var prereq = row.find(".prerequisite-info").text() === "true";
+      const itemRequired = row.find(".required-info").text() === "true";
+      let commonRequiredLabel = "";
+      let commonGroupsText = row.find(".item-groups").text();
+      let hideCommonGroups = false;
 
       var samewindow = row.find(".item-samewindow").text();
       if (samewindow !== '') {
@@ -1731,6 +1884,7 @@ $(document).ready(function () {
 
       if (type === 'page') {
         $(".pageItem").show();
+        $("#visibility-card").removeClass("d-none");
         $(".reqCheckbox").hide();
 
         var sbpgreleasedate = row.find(".subpagereleasedate").text();
@@ -1793,33 +1947,16 @@ $(document).ready(function () {
 
         $("#change-page-p").show();
         $("#change-page").attr("href", $("#change-page").attr("href").replace("itemId=-1", "itemId=" + itemid));
-
-        let groups = row.find(".item-groups").text();
-        let grouplist = $("#grouplist");
-        if ($('#grouplist input').size() > 0) {
-          $("#editgroups").show();
-          $("#grouplist").show();
-          if (groups !== null) {
-            checkgroups(grouplist, groups);
-          }
-        }
+        commonGroupsText = row.find(".item-groups").text();
 
       } else if (type !== '' && type !== '1') { // empty type or type 1 handled in else
-        var groups = row.find(".item-groups").text();
-        var grouplist = $("#grouplist");
-        if ($('#grouplist input').size() > 0) {
-            $("#editgroups").show();
-            $("#grouplist").show();
-            if (groups !== null) {
-              checkgroups(grouplist, groups);
-            }
-        }
+        commonGroupsText = row.find(".item-groups").text();
 
         if (type === '6') {
           $("#change-quiz-p").show();
           $("#change-quiz").attr("href",
                 $("#change-quiz").attr("href").replace("itemId=-1", "itemId=" + itemid));
-          $("#require-label").text(msg("simplepage.require_submit_assessment"));
+          commonRequiredLabel = msg("simplepage.require_submit_assessment");
           $("#edit-item-object-p").show();
           $("#edit-item-object").attr("href",
             $("#edit-item-object").attr("href").replace(/(itemId=).*?(&)/, '$1' + itemid + '$2'));
@@ -1840,7 +1977,7 @@ $(document).ready(function () {
           if ($("#configure-scorm").length > 0) {
             $("#configure-scorm-p").show();
           }
-          $("#require-label").text(msg("simplepage.require_completed_scorm"));
+          commonRequiredLabel = msg("simplepage.require_completed_scorm");
 
           // format: page (iframe) or window (new tab); inline is not applicable for SCORM
           if (format !== 'window') format = 'page';
@@ -1866,7 +2003,7 @@ $(document).ready(function () {
           $("#change-forum-p").show();
           $("#change-forum").attr("href",
                 $("#change-forum").attr("href").replace("itemId=-1", "itemId=" + itemid));
-          $("#require-label").text(msg("simplepage.require_submit_forum"));
+          commonRequiredLabel = msg("simplepage.require_submit_forum");
           $("#edit-item-object-p").show();
           $("#edit-item-object").attr("href",
             $("#edit-item-object").attr("href").replace(/(itemId=).*?(&)/, '$1' + itemid + '$2'));
@@ -1879,7 +2016,7 @@ $(document).ready(function () {
           $("#change-blti-p").show();
           $("#change-blti").attr("href",
                 $("#change-blti").attr("href").replace("itemId=-1", "itemId=" + itemid));
-          $("#require-label").text(msg("simplepage.require_submit_blti"));
+          commonRequiredLabel = msg("simplepage.require_submit_blti");
           if (format != 'window' && format != 'page'  && format != 'inline' ) format = (contentNewPage == 1) ? 'window' : 'page';
           $(".format").prop("checked", false);
           if ( toolNewPage == '1' ) {  // Always launch in popup
@@ -1907,7 +2044,7 @@ $(document).ready(function () {
           $("#change-video-training-p").show();
           $("#change-video-training").attr("href",
                $("#change-video-training").attr("href").replace("itemId=-1", "itemId=" + itemid));
-          $("#require-label").text(msg("simplepage.require_complete_video_training"));
+          commonRequiredLabel = msg("simplepage.require_complete_video_training");
           $("#edit-item-object-p").show();
           $("#edit-item-object").attr("href",
             $("#edit-item-object").attr("href").replace(/(itemId=).*?(&)/, '$1' + itemid + '$2'));
@@ -1917,7 +2054,7 @@ $(document).ready(function () {
           $("#change-assignment-p").show();
           $("#change-assignment").attr("href",
                $("#change-assignment").attr("href").replace("itemId=-1", "itemId=" + itemid));
-          $("#require-label").text(msg("simplepage.require_submit_assignment"));
+          commonRequiredLabel = msg("simplepage.require_submit_assignment");
           $("#edit-item-object-p").show();
           $("#edit-item-object").attr("href",
             $("#edit-item-object").attr("href").replace(/(itemId=).*?(&)/, '$1' + itemid + '$2'));
@@ -2009,17 +2146,12 @@ $(document).ready(function () {
         $("#change-resource").attr("href",
             $("#change-resource").attr("href").replace("pageItemId=-1", "pageItemId=" + itemid));
         $("#change-resource").attr("target", "_blank");
-        var groups = row.find(".item-groups").text();
-        var grouplist = $("#grouplist");
-        if (groups === "--inherited--") {
+        commonGroupsText = row.find(".item-groups").text();
+        if (commonGroupsText === "--inherited--") {
           $("#resource-group-inherited").show();
-        } else if ($('#grouplist input').size() > 0) {
-          $("#editgroups").show();
-          $("#grouplist").show();
+          hideCommonGroups = true;
+        } else {
           $("#select-resource-group").show();
-          if (groups !== null) {
-            checkgroups(grouplist, groups);
-          }
         }
         row.find(".path-url").attr("href", row.find(".itemlink").attr('href'));
         var path = row.find(".item-path").html();
@@ -2033,10 +2165,40 @@ $(document).ready(function () {
       $("#item-id").val(row.find(".current-item-id2").text());
       $("#edit-item-error-container").hide();
       $("#grouplist").hide();
+      const selectedGroups = LessonsCommonSettings.parseGroupIds(commonGroupsText);
+      const commonSettingsOptions = {
+        itemId: itemid,
+        prerequisite: prereq,
+        required: itemRequired,
+        requiredLabel: commonRequiredLabel,
+        groupsExpanded: selectedGroups.length > 0,
+        selectedGroups: selectedGroups,
+      };
+      if (hideCommonGroups) {
+        commonSettingsOptions.showGroups = false;
+      }
+      LessonsCommonSettings.openLessonItemEditor({
+        type: "item",
+        itemId: commonSettingsOptions.itemId,
+        commonSettings: {
+          prerequisite: commonSettingsOptions.prerequisite,
+          required: commonSettingsOptions.required,
+          selectedGroups: commonSettingsOptions.selectedGroups,
+        },
+        groupsExpanded: commonSettingsOptions.groupsExpanded,
+        requiredLabel: commonSettingsOptions.requiredLabel,
+        showGroups: commonSettingsOptions.showGroups,
+      });
+      document.getElementById("prereqstuffbody")?.classList.add("show");
       return false;
     });
 
-    document.getElementById("add-twitter-dialog")?.addEventListener("shown.bs.modal", () => {
+    document.getElementById("twitter-link")?.addEventListener("click", () => {
+      LessonsCommonSettings.openLessonItemEditor({
+        type: "twitter",
+        commonSettings: {
+        },
+      });
 
       $('#twitter-error-container').hide();
       $("#twitterEditId").val("-1");
@@ -2047,18 +2209,13 @@ $(document).ready(function () {
       return false;
     });
 
-    $("#editgroups").click(function () {
-      $("#editgroups").hide();
-      $("#grouplist").show();
-    });
-
     $(".format").change(function () {
       fixitemshows();
     });
 
     $('#change-resource').click(function () {
 
-      const deleteEl = document.querySelector("#edit-item-dialog");
+      const deleteEl = document.querySelector("#edit-lesson-item-dialog");
       const modal = bootstrap.Modal.getInstance(deleteEl);
       modal && modal.hide();
       const mmEl = document.querySelector("#add-multimedia-dialog");
@@ -2212,9 +2369,6 @@ $(document).ready(function () {
       $('div.item').removeClass('editInProgress');
       $("#expert-multimedia").hide();
       $("#expert-multimedia-toggle-div").show();
-      $("#editgroups-mm").after($("#grouplist"));
-      $("#grouplist").hide();
-      $("#editgroups-mm").hide();
 
       var row = $(this).parent().parent().parent();
       var itemId = row.find(".mm-itemid").text();
@@ -2229,20 +2383,6 @@ $(document).ready(function () {
       }
 
       const groups = row.find(".item-groups").text();
-      const grouplist = $("#grouplist");
-      if ($('#grouplist input').size() > 0) {
-        $("#editgroups-mm").show();
-        $("#grouplist").show();
-        if (groups !== null) {
-          checkgroups(grouplist, groups);
-        }
-      }
-
-      if (row.find(".prerequisite-info").text() === 'true') {
-        $('#multi-prerequisite').prop('checked', true);
-      } else {
-        $('#multi-prerequisite').prop('checked', false);
-      }
 
       const multimediaConditionPicker = document.getElementById("multimedia-condition-picker");
       multimediaConditionPicker.setAttribute("item-id", itemId);
@@ -2286,18 +2426,20 @@ $(document).ready(function () {
       $('.edit-col').addClass('edit-colHidden');
       $(this).closest('div.item').addClass('editInProgress');
 
-      $("#grouplist").hide();
+      LessonsCommonSettings.openLessonItemEditor({
+        type: "multimedia",
+        itemId: itemId,
+        commonSettings: {
+          prerequisite: row.find(".prerequisite-info").text() === "true",
+          selectedGroups: LessonsCommonSettings.parseGroupIds(groups),
+        },
+        groupsExpanded: false,
+      });
       return false;
     });
 
-    $("#editgroups-mm").click(function () {
-
-      $("#editgroups-mm").hide();
-      $("#grouplist").show();
-    });
-
     $('#change-resource-mm').click(function () {
-      const deleteEl = document.querySelector("#edit-multimedia-dialog");
+      const deleteEl = document.querySelector("#edit-lesson-item-dialog");
       const modal = bootstrap.Modal.getInstance(deleteEl);
       modal && modal.hide();
       const mmEl = document.querySelector("#add-multimedia-dialog");

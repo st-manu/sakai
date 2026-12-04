@@ -58,6 +58,9 @@
   <script src="$context/js/hoverIntent.js"></script>
   <script src="/library/editor/ckextraplugins/folder-listing/js/file-tree.js"></script>
   <script src="/library/editor/ckextraplugins/folder-listing/js/folder-listing.js"></script>
+  <script src="/library/editor/ckextraplugins/folder-listing/js/get-available-sites.js"></script>
+  <script src="$context/js/folder-picker.js"></script>
+  <script src="$context/js/lessons-common-settings.js"></script>
   <script src="$context/js/show-page.js"></script>
   <script rsf:id="twitter-library" src="$context/js/twitter.js"></script>
   <script src="$context/js/announcements.js"></script>
@@ -133,7 +136,7 @@
         </li>
         <li class="contentButton">
           <span rsf:id="title-descrip">
-            <button class="btn btn-link my-1" rsf:id="edit-title" id="edit-title" type="button" data-bs-toggle="modal" data-bs-target="#edit-title-dialog" aria-controls="edit-title-dialog" aria-expanded="false">
+            <button class="btn btn-link my-1" rsf:id="edit-title" id="edit-title" type="button" aria-controls="edit-lesson-item-dialog" aria-expanded="false">
               <span rsf:id="edit-title-text" class="d-none d-xl-inline-block me-1"></span>
               <i class="bi-gear-fill"></i>
             </button>
@@ -273,8 +276,8 @@
                     <div class="card-body">
                       <ul>
                         <li class="list-group-item m-1">
-                          <a role="button" href="#" rsf:id="add-text" class="add-text-link add-before-param">
-                            <span rsf:id="msg.simplepage.text"></span>
+                          <a role="button" href="#" rsf:id="add-text" class="add-text-link" data-editor="text" aria-controls="edit-lesson-item-dialog">
+                            <span rsf:id="msg=simplepage.text"></span>
                           </a>
                         </li>
                         <li class="list-group-item m-1">
@@ -283,7 +286,7 @@
                           </a>
                         </li>
                         <li class="list-group-item m-1">
-                          <a role="button" rsf:id="subpage-link" class="subpage-link" data-bs-toggle="modal" data-bs-target="#subpage-dialog" aria-controls="subpage-dialog" aria-expanded="false" href="#">
+                          <a role="button" rsf:id="subpage-link" class="subpage-link" aria-controls="edit-lesson-item-dialog" aria-expanded="false" href="#">
                             <span rsf:id="msg=simplepage.subpage"></span>
                           </a>
                         </li>
@@ -338,8 +341,8 @@
                             <span rsf:id="msg.simplepage.forum"></span>
                           </a>
                         </li>
-                        <li class="list-group-item m-1">
-                          <a role="menuitem" href="#" rsf:id="add-folder" class="add-folder add-before-param">
+                        <li class="list-group-item m-1" rsf:id="folder-li">
+                          <a role="menuitem" href="#" id="add-folder" rsf:id="add-folder" class="add-folder" aria-controls="edit-lesson-item-dialog" aria-expanded="false">
                             <span rsf:id="msg.simplepage.folder"></span>
                           </a>
                         </li>
@@ -354,17 +357,17 @@
                           </form>
                         </li>
                         <li class="list-group-item m-1" rsf:id="announcements-li">
-                          <a role="menuitem" href="#" id="announcements-link" rsf:id="announcements-link" data-bs-toggle="modal" data-bs-target="#add-announcements-dialog" aria-controls="add-announcements-dialog" aria-expanded="false">
+                          <a role="menuitem" href="#" id="announcements-link" rsf:id="announcements-link" aria-controls="edit-lesson-item-dialog" aria-expanded="false">
                             <span rsf:id="msg=simplepage.announcementsLinkText"></span>
                           </a>
                         </li>
                         <li class="list-group-item m-1" rsf:id="forum-summary-li">
-                          <a role="menuitem" href="#" rsf:id="forum-summary-link" class="forum-summary-link" data-bs-toggle="modal" data-bs-target="#add-forum-summary-dialog" aria-controls="add-forum-summary-dialog" aria-expanded="false">
+                          <a role="menuitem" href="#" rsf:id="forum-summary-link" class="forum-summary-link" aria-controls="edit-lesson-item-dialog" aria-expanded="false">
                             <span rsf:id="msg=simplepage.forumSummaryLinkText"></span>
                           </a>
                         </li>
                         <li class="list-group-item m-1" rsf:id="twitter-li">
-                          <a href="#" role="menuitem" id="twitter-link" rsf:id="add-twitter" data-bs-toggle="modal" data-bs-target="#add-twitter-dialog" aria-controls="add-twitter-dialog" aria-expanded="false" >
+                          <a href="#" role="menuitem" id="twitter-link" rsf:id="add-twitter" aria-controls="edit-lesson-item-dialog" aria-expanded="false" >
                             <span rsf:id="msg=simplepage.twitter"></span>
                           </a>
                         </li>
@@ -382,12 +385,12 @@
                     <div class="card-body">
                       <ul>
                         <li class="list-group-item m-1" rsf:id="checklist-li">
-                          <a role="button" class="add-checklist-link add-before-param" href="#" rsf:id="add-checklist">
-                            <span rsf:id="msg.simplepage.checklist"></span>
+                          <a role="button" class="add-checklist-link" href="#" rsf:id="add-checklist" data-editor="checklist" aria-controls="edit-lesson-item-dialog">
+                            <span rsf:id="msg=simplepage.checklist"></span>
                           </a>
                         </li>
                         <li class="list-group-item m-1" rsf:id="question-li">
-                          <a role="button" rsf:id="question-link" class="question-link" data-bs-toggle="modal" data-bs-target="#question-dialog" aria-controls="question-dialog" aria-expanded="false" href="#">
+                          <a role="button" rsf:id="question-link" class="question-link" aria-controls="edit-lesson-item-dialog" aria-expanded="false" href="#">
                             <span rsf:id="msg=simplepage.questionLinkText"></span>
                           </a>
                         </li>
@@ -460,7 +463,16 @@
       </div>
     </div>
 
-    <div class="modal fade" id="subpage-dialog" rsf:id="subpage-dialog" tabindex="-1" aria-labelledby="subpageLabel" aria-hidden="true">
+
+    <div id="edit-lesson-item-dialog" class="modal fade" tabindex="-1" aria-labelledby="edit-lesson-item-title" aria-hidden="true">
+    </div>
+    <div id="edit-lesson-item-slot-host" class="d-none" aria-hidden="true"></div>
+
+    <div id="lesson-item-common-settings-park" class="d-none" aria-hidden="true">
+      <sakai-lessons-common-settings rsf:id="lesson-item-common-settings" id="lesson-item-common-settings"></sakai-lessons-common-settings>
+    </div>
+
+    <div class="edit-slot d-none" id="subpage-dialog" data-edit-slot="subpage" rsf:id="subpage-dialog" tabindex="-1" aria-labelledby="subpageLabel" aria-hidden="true">
       <form action="#" rsf:id="subpage-form" class="controlsPanel">
         <div class="modal-dialog modal-lg">
           <div class="modal-content">
@@ -494,13 +506,20 @@
                 <select rsf:id="subpage-btncolor" id="subpage-btncolor"></select>
               </div>
               <input type="hidden" rsf:id="subpage-add-before" id="subpage-add-before" />
+              <input type="checkbox" name="subpage-prerequisite" id="subpage-prerequisite" rsf:id="subpage-prerequisite" class="d-none" tabindex="-1" aria-hidden="true" />
+              <section class="lesson-edit-section lesson-access-accordion">
+                <header class="lesson-edit-section__header">
+                  <button type="button" class="lesson-edit-section__toggle collapsed accordionBtn" rsf:id="msg=simplepage.prereqs" data-bs-toggle="collapse" data-bs-target="#subpage-access-body"></button>
+                </header>
+                <div id="subpage-access-body" class="collapse lesson-edit-section__body">
+                    <div class="lesson-common-settings-slot" data-common-settings-slot="subpage"></div>
+                </div>
+              </section>
             </div>
             <div class="modal-footer">
-             <div>
-              <button class="btn-primary" type="submit" rsf:id="create-subpage" onclick="event.returnValue = checkSubpageForm(); return checkSubpageForm();"></button>
-             </div>
-              <a class="button" id="subpage-choose" role="button" rsf:id="subpage-choose"><span rsf:id="msg=simplepage.page.chooser"></span></a>
-              <button class="btn btn-secondary" type="submit" data-bs-dismiss="modal" rsf:id="cancel-subpage"></button>
+              <button class="btn btn-primary" type="submit" rsf:id="create-subpage" onclick="event.returnValue = checkSubpageForm(); return checkSubpageForm();"></button>
+              <a class="btn btn-link" id="subpage-choose" role="button" rsf:id="subpage-choose"><span rsf:id="msg=simplepage.page.chooser"></span></a>
+              <button class="btn btn-secondary" type="button" data-bs-dismiss="modal" rsf:id="cancel-subpage"></button>
             </div>
           </div>
         </div>
@@ -645,7 +664,7 @@
       </div>
     </div>
 
-    <div id="edit-item-dialog" rsf:id="edit-item-dialog" class="modal fade" tabindex="-1" aria-labelledby="editItemModalLabel" aria-hidden="true">
+    <div id="edit-item-dialog" rsf:id="edit-item-dialog" class="edit-slot d-none" data-edit-slot="item" tabindex="-1" aria-labelledby="editItemModalLabel" aria-hidden="true">
       <form action="#" rsf:id="edit-form" class="controlsPanel">
         <div class="modal-dialog modal-lg">
           <div class="modal-content">
@@ -660,25 +679,24 @@
               </div>
               <input type="hidden" rsf:id="csrf8" id="csrf8" />
               <div id="accordion">
-                <div class="card mt-2 displayPanel">
-                  <div class="card-header edit-header">
+                <section class="lesson-edit-section displayPanel">
+                  <header class="lesson-edit-section__header">
                     <span rsf:id="msg=simplepage.display"></span>
-                  </div>
-                  <div class="card-body">
+                  </header>
+                  <div class="lesson-edit-section__body">
                     <p id="pathdiv">
                       <label rsf:id="msg=simplepage.path" for="path">Path</label>
                       <span id="path" class="instruction"></span>
                     </p>
 
-                    <p class="shorttext required row">
-                      <label rsf:id="name-label" class="col-sm-2" for="name"></label>
-                      <input type="text" name="name" rsf:id="name" id="name" size="30" maxlength="255" class="edit-form-input col-sm-6" />
-                      <br />
-                    </p>
+                    <div class="lesson-edit-field shorttext">
+                      <label class="required" rsf:id="name-label" for="name"></label>
+                      <input type="text" name="name" rsf:id="name" id="name" maxlength="255" class="form-control edit-form-input" />
+                    </div>
 
-                    <div class="shorttext required row">
-                      <div rsf:id="description-label" for="description" class="col-sm-2 itemDesc"></div>
-                      <textarea name="description" id="description" rsf:id="description" class="edit-form-input" rows="6"></textarea>
+                    <div class="lesson-edit-field shorttext">
+                      <label class="required itemDesc" rsf:id="description-label" for="description"></label>
+                      <textarea name="description" id="description" rsf:id="description" class="form-control edit-form-input" rows="6"></textarea>
                     </div>
 
                     <div rsf:id="changeDiv">
@@ -737,15 +755,14 @@
                       <label for="item-newwindow" id="label-item-newwindow"><span rsf:id="msg=simplepage.usenewwindow"></span></label>
                     </div>
                   </div>
-                </div>
+                </section>
 
                 <div id="formatstuff">
-                  <div class="card mt-2">
-                    <div class="card-header edit-header">
-                      <button type="button" class="accordionBtn collapsed" rsf:id="msg=simplepage.format.heading" data-bs-toggle="collapse" data-bs-target="#formatstuffbody"></button>
-                    </div>
-                    <div id="formatstuffbody" class="collapse">
-                      <div class="card-body">
+                  <section class="lesson-edit-section">
+                    <header class="lesson-edit-section__header">
+                      <button type="button" class="lesson-edit-section__toggle collapsed accordionBtn" rsf:id="msg=simplepage.format.heading" data-bs-toggle="collapse" data-bs-target="#formatstuffbody"></button>
+                    </header>
+                    <div id="formatstuffbody" class="collapse lesson-edit-section__body">
                         <span rsf:id="format-select" />
                         <input rsf:id="format-window" type="radio" name="format" value="window" id="format-window" class="format" />
                         <label for="format-window"><span rsf:id="msg=simplepage.format.window"></span></label>
@@ -759,103 +776,82 @@
 
                         <p class="shorttext required" id="edit-height">
                           <label rsf:id="msg=simplepage.height_label" for="edit-height-value"></label>
-                          <input type="text" name="edit-height-value" rsf:id="edit-height-value" id="edit-height-value" length="30" class="edit-form-input" />
-                          <br />
+                          <input type="text" name="edit-height-value" rsf:id="edit-height-value" id="edit-height-value" class="form-control edit-form-input" />
                         </p>
-                      </div>
                     </div>
-                  </div>
+                  </section>
                 </div>
 
-                <div id="stylingstuff" class="stylingstuff card mt-2">
-                  <div class="edit-header card-header">
-                    <button type="button" rsf:id="msg=simplepage.layoutstyle" data-bs-toggle="collapse" data-bs-target="#stylingstuffbody" class="collapsed accordionBtn"></button>
-                  </div>
-                  <div id="stylingstuffbody" class="collapse">
-                    <div class="card-body">
+                <section id="stylingstuff" class="lesson-edit-section stylingstuff">
+                  <header class="lesson-edit-section__header">
+                    <button type="button" class="lesson-edit-section__toggle collapsed accordionBtn" rsf:id="msg=simplepage.layoutstyle" data-bs-toggle="collapse" data-bs-target="#stylingstuffbody"></button>
+                  </header>
+                  <div id="stylingstuffbody" class="collapse lesson-edit-section__body">
                       <div class="pageItem">
                         <input type="checkbox" name="item-button" id="item-button" rsf:id="item-button" />
                         <label for="item-button" id="label-item-button"><span rsf:id="msg=simplepage.subpage-button"></span></label>
-                        <br />
-                        <div class="row-no-margin color-select-section">
-                          <label for="btncolor" rsf:id="msg=simplepage.btncolor" class="col-sm-1" id="buttonColorLabel"></label>
-                          <select rsf:id="btncolor" class="col-sm-2" id="btncolor">
-                          </select>
-                          <div class="col-sm-6">
-                            <p rsf:id="msg=simplepage.forcebtn.forced" id="btncolor-forced" class="force-btn-msg" style="display: none"></p>
-                            <p rsf:id="msg=simplepage.needbtn" id="needbtn" class="force-btn-msg" style="display: none;"></p>
-                          </div>
-                        </div>
-                        <br />
                       </div>
-                      <p class="shorttext">
+                      <div class="lesson-edit-field color-select-section">
+                        <label for="btncolor" rsf:id="msg=simplepage.btncolor" id="buttonColorLabel"></label>
+                        <select rsf:id="btncolor" class="form-select" id="btncolor"></select>
+                        <p rsf:id="msg=simplepage.forcebtn.forced" id="btncolor-forced" class="form-text force-btn-msg" style="display: none"></p>
+                        <p rsf:id="msg=simplepage.needbtn" id="needbtn" class="form-text force-btn-msg" style="display: none;"></p>
+                      </div>
+                      <div class="lesson-edit-field shorttext">
                         <label for="indent-level"><span rsf:id="msg=simplepage.indent.level" /></label>
-                        <select rsf:id="indent-level" name="indent-level" id="indent-level" />
-                      </p>
-                      <p class="shorttext">
+                        <select rsf:id="indent-level" name="indent-level" id="indent-level" class="form-select" />
+                      </div>
+                      <div class="lesson-edit-field shorttext">
                         <label for="customCssClass" rsf:id="custom-css-label"></label>
-                        <input rsf:id="customCssClass" type="text" id="customCssClass" length="30" maxlength="99" class="edit-form-input" />
-                      </p>
-                    </div>
+                        <input rsf:id="customCssClass" type="text" id="customCssClass" maxlength="99" class="form-control edit-form-input" />
+                      </div>
                   </div>
-                </div>
+                </section>
 
                 <input type="hidden" rsf:id="item-id" id="item-id" />
 
-                <div rsf:id="permDiv">
-                  <div id="prereqstuff" class="card mt-2">
-                    <div class="card-header edit-header">
-                      <button type="button" rsf:id="msg=simplepage.prereqs" data-bs-toggle="collapse" data-bs-target="#prereqstuffbody" class="collapsed accordionBtn"></button>
-                    </div>
-                    <div id="prereqstuffbody" class="collapse">
-                      <div class="card-body">
-                        <p class="checkbox">
-                          <input type="checkbox" name="item-prerequisites" id="item-prerequisites" rsf:id="item-prerequisites" />
-                          <label for="item-prerequisites"><span rsf:id="msg=simplepage.prerequisites_label"></span></label>
-                        </p>
+                <div id="permDiv" rsf:id="permDiv">
+                  <section class="lesson-edit-section lesson-access-accordion" id="prereqstuff">
+                    <header class="lesson-edit-section__header">
+                      <button type="button" rsf:id="msg=simplepage.prereqs" data-bs-toggle="collapse" data-bs-target="#prereqstuffbody" class="lesson-edit-section__toggle collapsed accordionBtn"></button>
+                    </header>
+                    <div id="prereqstuffbody" class="collapse lesson-edit-section__body">
+                        <input type="checkbox" name="item-prerequisites" id="item-prerequisites" rsf:id="item-prerequisites" class="d-none" tabindex="-1" aria-hidden="true" />
+                        <input type="checkbox" name="item-required" id="item-required" rsf:id="item-required" class="d-none" tabindex="-1" aria-hidden="true" />
+                        <div class="lesson-common-settings-slot" data-common-settings-slot="edit-item-common-settings"></div>
 
-                        <p class="checkbox">
-                          <input type="checkbox" name="item-required" id="item-required" rsf:id="item-required" />
-                          <label for="item-required"><span rsf:id="msg=simplepage.require" id="require-label"></span></label>
-                        </p>
-
-                        <p class="checkbox reqCheckbox">
-                          <input type="checkbox" class="indent" name="item-required2" id="item-required2" rsf:id="item-required2" />
+                        <div class="lesson-score-requirement reqCheckbox">
+                          <input type="checkbox" name="item-required2" id="item-required2" rsf:id="item-required2" />
                           <label for="item-required2"><span rsf:id="msg=simplepage.require" id="require-label2"></span></label>
-                        </p>
-
-                        <select id="assignment-dropdown" rsf:id="assignment-dropdown">
+                          <input type="text" id="assignment-points" rsf:id="assignment-points" class="lesson-score-requirement__points" inputmode="decimal" />
+                          <label for="assignment-points" id="assignment-points-label"> points on the assignment</label>
+                        </div>
+                        <select id="assignment-dropdown" rsf:id="assignment-dropdown" class="form-select">
                           <option rsf:id="option:"><span rsf:id="optionText"></span></option>
                         </select>
-                        <p class="indnt3">
-                          <span class="shorttext">
-                             <input id="assignment-points" rsf:id="assignment-points" size="5" type="text"/>
-                           </span>
-                          <label for="assignment-points" id="assignment-points-label"> points on the assignment</label>
-                        </p>
                         <hr />
                         <sakai-condition-editor rsf:id="common-condition-editor" id="common-condition-editor"></sakai-condition-editor>
                         <hr />
                         <sakai-condition-picker rsf:id="common-condition-picker" id="common-condition-picker"></sakai-condition-picker>
-                      </div>
                     </div>
-                  </div>
+                  </section>
 
-                  <div class="card mt-2">
-                    <div class="card-header edit-header" id="visibility-header">
-                      <button type="button" class="accordionBtn" rsf:id="msg=simplepage.visibility" data-bs-toggle="collapse" data-bs-target="#visibilitybody" aria-expanded="true">
+                  <section class="lesson-edit-section lesson-visibility-accordion d-none" id="visibility-card">
+                    <header class="lesson-edit-section__header" id="visibility-header">
+                      <button type="button" class="lesson-edit-section__toggle accordionBtn" rsf:id="msg=simplepage.visibility" data-bs-toggle="collapse" data-bs-target="#visibilitybody" aria-expanded="true">
                       </button>
-                    </div>
-                    <div id="visibilitybody" class="collapse show">
-                      <div class="card-body">
-                        <div class="pageItem">
-                          <input type="checkbox" id="page-releasedate2" rsf:id="page-releasedate2" />
-                          <label for="releaseDate2:1:date-field"><span rsf:id="msg=simplepage.page.releasedate2"></span></label>
-                          <div id="releaseDiv2" style="margin-left:3em">
+                    </header>
+                    <div id="visibilitybody" class="collapse show lesson-edit-section__body">
+                        <div class="lesson-release-date pageItem">
+                          <div class="form-check">
+                            <input type="checkbox" class="form-check-input" id="page-releasedate2" rsf:id="page-releasedate2" />
+                            <label class="form-check-label" for="releaseDate2:1:date-field"><span rsf:id="msg=simplepage.page.releasedate2"></span></label>
+                          </div>
+                          <div id="releaseDiv2" class="lesson-release-date__picker">
                             <span rsf:id="releaseDate2:" id="releaseDate2">
                               <span style="display:none" rsf:id="sbReleaseDate" id="sbReleaseDate"></span>
                               <input style="display:none" rsf:id="release_date2_string" type="hidden" id="release_date2_string" />
-                              <input rsf:id="release_date2" type="text" id="release_date2" />
+                              <input rsf:id="release_date2" type="text" id="release_date2" class="form-control" />
                             </span>
                           </div>
                         </div>
@@ -877,29 +873,25 @@
                             <label for="visibility-hideFromNav-2"><span rsf:id="msg=simplepage.hide_page_from_navigation"></span></label>
                           </div>
                         </div>
-                        <p id="editgroups" class="edit-group">
-                          <a role="button" href="javascript:void(0);"><span rsf:id="msg=simplepage.edit-group"></span></a>
-                        </p>
                         <p id="resource-group-inherited" rsf:id="msg=simplepage.resource-group-inherited"></p>
-                        <div id="grouplist" rsf:id="grouplist" class="grouplist">
-                          <span rsf:id="group-list-span" />
-                          <p rsf:id="msg=simplepage.select-group"></p>
-                          <p id="select-resource-group" rsf:id="msg=simplepage.select-resource-group"></p>
-                          <div rsf:id="select-group-list:">
-                            <p class="checkbox">
-                              <input type="checkbox" rsf:id="select-group" />
-                              <span rsf:id="select-group-text" class="group-name"></span>
-                            </p>
-                          </div>
-                        </div>
-                      </div>
                     </div>
-                  </div>
+                  </section>
                 </div>
               </div>
             </div>
+            <div id="grouplist" rsf:id="grouplist" class="grouplist d-none" aria-hidden="true">
+              <span rsf:id="group-list-span" />
+              <p rsf:id="msg=simplepage.select-group"></p>
+              <p id="select-resource-group" rsf:id="msg=simplepage.select-resource-group"></p>
+              <div rsf:id="select-group-list:">
+                <p class="checkbox">
+                  <input type="checkbox" rsf:id="select-group" />
+                  <span rsf:id="select-group-text" class="group-name"></span>
+                </p>
+              </div>
+            </div>
             <div class="modal-footer">
-              <button type="submit" class="btn-primary" onclick="event.returnValue = checkEditItemForm(); return checkEditItemForm();" id="edit-item" rsf:id="edit-item"></button>
+              <button type="submit" class="btn btn-primary" onclick="event.returnValue = checkEditItemForm(); return checkEditItemForm();" id="edit-item" rsf:id="edit-item"></button>
               <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" rsf:id="edit-item-cancel"></button>
             </div>
           </div>
@@ -907,9 +899,9 @@
       </form>
     </div>
 
-    <div id="edit-multimedia-dialog" rsf:id="edit-multimedia-dialog" class="modal fade" tabindex="-1" aria-labelledby="editMultimediaLabel" aria-hidden="true">
+    <div id="edit-multimedia-dialog" rsf:id="edit-multimedia-dialog" class="edit-slot d-none" data-edit-slot="multimedia" tabindex="-1" aria-labelledby="editMultimediaLabel" aria-hidden="true">
       <form action="#" rsf:id="edit-multimedia-form" class="controlsPanel">
-      <div class="modal-dialog">
+      <div class="modal-dialog modal-lg">
         <div class="modal-content">
           <div class="modal-header">
             <h5 class="modal-title" id="editMultimediaLabel" rsf:id="msg=simplepage.editMultimedia">simplepage.editMultimedia</h5>
@@ -918,93 +910,73 @@
           <div class="modal-body">
               <input type="hidden" rsf:id="csrf10" />
               <div id="accordion2">
-                <div class="card">
-                  <div class="card-header edit-header">
+                <section class="lesson-edit-section displayPanel">
+                  <header class="lesson-edit-section__header">
                     <span rsf:id="msg=simplepage.display"></span>
-                  </div>
-                  <div class="card-body">
+                  </header>
+                  <div class="lesson-edit-section__body">
                     <p class="shorttext required mm-path">
                       <label rsf:id="msg=simplepage.path" for="path">Path</label>
                       <span id="mm-path" class="instruction"></span>
-                      <br />
                     </p>
 
                     <p class="shorttext required" id="width-p">
                       <label rsf:id="width-label" for="width" class="col-sm-2">Page Title</label>
-                      <input type="text" name="width" rsf:id="width" id="width" length="30" class="edit-multimedia-input" />
-                      <br />
+                      <input type="text" name="width" rsf:id="width" id="width" class="form-control edit-multimedia-input" />
                     </p>
 
                     <p class="shorttext required" id="height-p">
                       <label rsf:id="height-label" for="height" class="col-sm-2">Page Title</label>
-                      <input type="text" name="height" rsf:id="height" id="height" length="30" class="edit-multimedia-input" />
-                      <br />
+                      <input type="text" name="height" rsf:id="height" id="height" class="form-control edit-multimedia-input" />
                     </p>
                     <p class="shorttext required" id="iframe-note" rsf:id="msg=simplepage.iframe.auto">
                     </p>
 
                     <p class="shorttext required">
                       <label rsf:id="alt-label" for="alt" class="col-sm-1">Page Title</label>
-                      <input type="text" name="alt" rsf:id="alt" id="alt" class="edit-multimedia-input wideinput" />
-                      <br />
+                      <input type="text" name="alt" rsf:id="alt" id="alt" class="form-control edit-multimedia-input wideinput" />
                     </p>
 
                     <p class="shorttext required">
                       <label rsf:id="description2-label" for="description2">Page Title</label>
-                      <br />
-                      <textarea name="description2" rsf:id="description2" id="description2" rows="5" class="edit-multimedia-input" style="width:98%"></textarea>
+                      <textarea name="description2" rsf:id="description2" id="description2" rows="5" class="form-control edit-multimedia-input"></textarea>
                     </p>
                     <p class="shorttext required" id="change-resource-mm-p">
                       <a role="button" href="#" rsf:id="change-resource-mm" id="change-resource-mm"><span rsf:id="msg.simplepage.change_resource"></span></a>
                     </p>
                   </div>
-                </div>
+                </section>
 
-                <div class="card mt-2">
-                  <div class="card-header edit-header">
-                    <button type="button" class="accordionBtn collapsed" rsf:id="msg=simplepage.prereqs" data-bs-toggle="collapse" data-bs-target="#mm-prereqbody"></button>
-                  </div>
-                  <div class="collapse" id="mm-prereqbody">
-                    <div class="card-body">
-                      <p rsf:id="multi-prerequisite-section" class="checkbox">
-                        <input type="checkbox" name="multi-prerequisite" id="multi-prerequisite" rsf:id="multi-prerequisite" />
-                        <label for="multi-prerequisite"><span rsf:id="msg=simplepage.prerequisites_label"></span></label>
-                      </p>
+                <section class="lesson-edit-section lesson-access-accordion">
+                  <header class="lesson-edit-section__header">
+                    <button type="button" class="lesson-edit-section__toggle collapsed accordionBtn" rsf:id="msg=simplepage.prereqs" data-bs-toggle="collapse" data-bs-target="#mm-prereqbody"></button>
+                  </header>
+                  <div class="collapse lesson-edit-section__body" id="mm-prereqbody">
+                      <div rsf:id="multi-prerequisite-section">
+                        <input type="checkbox" name="multi-prerequisite" id="multi-prerequisite" rsf:id="multi-prerequisite" class="d-none" tabindex="-1" aria-hidden="true" />
+                        <div class="lesson-common-settings-slot" data-common-settings-slot="multimedia-common-settings"></div>
+                      </div>
                       <hr />
                       <sakai-condition-picker rsf:id="multimedia-condition-picker" id="multimedia-condition-picker"></sakai-condition-picker>
-                    </div>
                   </div>
-
-                </div>
-                <div class="card mt-2">
-                  <div class="card-header edit-header">
-                    <button type="button" class="accordionBtn collapsed" rsf:id="msg=simplepage.visibility" data-bs-toggle="collapse" data-bs-target="#mm-visibility"></button>
-                  </div>
-                  <div class="collapse in" id="mm-visibility">
-                    <div class="card-body">
-                      <p id="editgroups-mm" class="edit-group">
-                        <a role="button" href="javascript:void(0);"><span rsf:id="msg=simplepage.edit-group"></span></a>
-                      </p>
-                    </div>
-                  </div>
-                </div>
+                </section>
 
               </div>
               <input type="hidden" rsf:id="multimedia-item-id" id="multimedia-item-id" />
           </div>
           <div class="modal-footer">
-            <button class="btn-primary" type="submit" id="edit-multimedia-item" rsf:id="edit-multimedia-item"></button>
+            <button class="btn btn-primary" type="submit" id="edit-multimedia-item" rsf:id="edit-multimedia-item"></button>
             <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" rsf:id="edit-multimedia-cancel"></button>
-            <button type="submit" class="btn btn-secondary deleteButton" rsf:id="delete-multimedia-item"></button>
+            <button type="submit" class="btn btn-link deleteButton" rsf:id="delete-multimedia-item"></button>
           </div>
         </div>
       </div>
       </form>
     </div>
 
-    <div id="movie-dialog" rsf:id="movie-dialog" class="modal fade" tabindex="-1" aria-labelledby="movieModalLabel" aria-hidden="true">
+    <div id="movie-dialog" rsf:id="movie-dialog" class="edit-slot d-none" data-edit-slot="movie" tabindex="-1" aria-labelledby="movieModalLabel" aria-hidden="true">
       <form action="#" rsf:id="movie-form" class="controlsPanel">
-      <div class="modal-dialog">
+      <div class="modal-dialog modal-lg">
         <div class="modal-content">
           <div class="modal-header">
             <h5 class="modal-title" id="movieModalLabel" rsf:id="msg=simplepage.edititem_header">simplepage.edititem_header</h5>
@@ -1048,14 +1020,15 @@
             <p class="shorttext required" id="change-caption-movie-p">
               <a role="button" href="#" class="change-resource-movie" rsf:id="change-caption-movie" id="change-caption-movie"></a>
             </p>
-            <p id="editgroups-movie" class="edit-group">
-              <a role="button" href="#"><span rsf:id="msg=simplepage.edit-group"></span></a>
-            </p>
-
-            <p class="checkbox">
-              <input type="checkbox" name="movie-prerequisite" id="movie-prerequisite" rsf:id="movie-prerequisite" />
-              <label for="movie-prerequisite"><span rsf:id="msg=simplepage.prerequisites_label"></span></label>
-            </p>
+            <input type="checkbox" name="movie-prerequisite" id="movie-prerequisite" rsf:id="movie-prerequisite" class="d-none" tabindex="-1" aria-hidden="true" />
+            <section class="lesson-edit-section lesson-access-accordion">
+              <header class="lesson-edit-section__header">
+                <button type="button" class="lesson-edit-section__toggle collapsed accordionBtn" rsf:id="msg=simplepage.prereqs" data-bs-toggle="collapse" data-bs-target="#movie-access-body"></button>
+              </header>
+              <div id="movie-access-body" class="collapse lesson-edit-section__body">
+                  <div class="lesson-common-settings-slot" data-common-settings-slot="movie-common-settings"></div>
+              </div>
+            </section>
 
             <div class="expert" id="expert-movie-toggle-div">
               <p style="margin-top:0px; margin-bottom:0px">
@@ -1076,17 +1049,17 @@
             </div>
           </div>
           <div class="modal-footer">
-            <button type="submit" class="btn btn-link btn-primary" onclick="event.returnValue = checkMovieForm($('#movie-width').val().trim(), $('#movie-height').val().trim()); return checkMovieForm($('#movie-width').val().trim(), $('#movie-height').val().trim());" id="update-movie" rsf:id="update-movie"></button>
-            <button type="button" class="btn btn-link" rsf:id="movie-cancel" data-bs-dismiss="modal"></button>
+            <button type="submit" class="btn btn-primary" onclick="event.returnValue = checkMovieForm($('#movie-width').val().trim(), $('#movie-height').val().trim()); return checkMovieForm($('#movie-width').val().trim(), $('#movie-height').val().trim());" id="update-movie" rsf:id="update-movie"></button>
+            <button type="button" class="btn btn-secondary" rsf:id="movie-cancel" data-bs-dismiss="modal"></button>
           </div>
         </div>
       </div>
       </form>
     </div>
 
-    <div  id="comments-dialog" rsf:id="comments-dialog" class="modal fade" tabindex="-1" aria-labelledby="commentsModalLabel" aria-hidden="true">
+    <div id="comments-dialog" rsf:id="comments-dialog" class="edit-slot d-none" data-edit-slot="comments" tabindex="-1" aria-labelledby="commentsModalLabel" aria-hidden="true">
       <form action="#" rsf:id="comments-form" class="controlsPanel">
-        <div class="modal-dialog">
+        <div class="modal-dialog modal-lg">
           <div class="modal-content">
             <div class="modal-header">
               <h5 class="modal-title" id="commentsModalLabel" rsf:id="msg=simplepage.edit_commentslink">simplepage.edit_commentslink</h5>
@@ -1095,46 +1068,50 @@
             <div class="modal-body">
               <input type="hidden" rsf:id="csrf19" />
 
-              <div class="">
+              <div class="lesson-edit-sections">
                 <input type="hidden" rsf:id="commentsEditId" id="commentsEditId" />
                 <p class="checkbox">
                   <input type="checkbox" name="comments-anonymous" id="comments-anonymous" rsf:id="comments-anonymous" />
                   <label for="comments-anonymous"><span rsf:id="msg=simplepage.comments-anonymous"></span></label>
                 </p>
-                <div rsf:id="gradeBookCommentsDiv">
-                  <p class="checkbox">
-                    <input type="checkbox" name="comments-graded" id="comments-graded" rsf:id="comments-graded" />
-                    <label for="comments-graded"><span rsf:id="msg=simplepage.comments-graded"></span></label>
-                  </p>
-                  <p class="shorttext">
-                    <label for="comments-max" class="pageTitle indnt2"><span rsf:id="msg=simplepage.comments-max"></span></label>
-                    <input type="text" name="comments-max" id="comments-max" rsf:id="comments-max" size="5" maxlength="5" />
-                  </p>
-                </div>
-                <p class="checkbox">
-                  <input type="checkbox" name="comments-prerequisite" id="comments-prerequisite" rsf:id="comments-prerequisite" />
-                  <label for="comments-prerequisite"><span rsf:id="msg=simplepage.prerequisites_label"></span></label>
-                </p>
-                <p class="checkbox">
-                  <input type="checkbox" name="comments-required" id="comments-required" rsf:id="comments-required" />
-                  <label for="comments-required"><span rsf:id="msg=simplepage.require" id="require-label"></span></label>
-                </p>
-                <sakai-condition-picker rsf:id="comments-condition-picker" id="comments-condition-picker"></sakai-condition-picker>
-                <p id="editgroups-comments">
-                  <a role="button" href="#"><span rsf:id="msg=simplepage.edit-group"></span></a>
-                </p>
+                <section class="lesson-edit-section" rsf:id="gradeBookCommentsDiv">
+                  <header class="lesson-edit-section__header">
+                    <button type="button" class="lesson-edit-section__toggle collapsed accordionBtn" rsf:id="msg=simplepage.gradebook.settings" data-bs-toggle="collapse" data-bs-target="#comments-gradebook-body"></button>
+                  </header>
+                  <div id="comments-gradebook-body" class="collapse lesson-edit-section__body">
+                    <p class="checkbox">
+                      <input type="checkbox" name="comments-graded" id="comments-graded" rsf:id="comments-graded" />
+                      <label for="comments-graded"><span rsf:id="msg=simplepage.comments-graded"></span></label>
+                    </p>
+                    <p class="shorttext">
+                      <label for="comments-max" class="pageTitle indnt2"><span rsf:id="msg=simplepage.comments-max"></span></label>
+                      <input type="text" name="comments-max" id="comments-max" rsf:id="comments-max" size="5" maxlength="5" />
+                    </p>
+                  </div>
+                </section>
+                <input type="checkbox" name="comments-prerequisite" id="comments-prerequisite" rsf:id="comments-prerequisite" class="d-none" tabindex="-1" aria-hidden="true" />
+                <input type="checkbox" name="comments-required" id="comments-required" rsf:id="comments-required" class="d-none" tabindex="-1" aria-hidden="true" />
+                <section class="lesson-edit-section lesson-access-accordion">
+                  <header class="lesson-edit-section__header">
+                    <button type="button" class="lesson-edit-section__toggle collapsed accordionBtn" rsf:id="msg=simplepage.prereqs" data-bs-toggle="collapse" data-bs-target="#comments-access-body"></button>
+                  </header>
+                  <div id="comments-access-body" class="collapse lesson-edit-section__body">
+                      <div class="lesson-common-settings-slot" data-common-settings-slot="comments-common-settings"></div>
+                      <sakai-condition-picker rsf:id="comments-condition-picker" id="comments-condition-picker"></sakai-condition-picker>
+                  </div>
+                </section>
               </div>
             </div>
             <div class="modal-footer">
-              <button class="btn btn-link btn-primary" type="submit" onclick="event.returnValue = checkCommentsForm(); return checkCommentsForm();" id="update-comments" rsf:id="update-comments"></button>
-              <button type="button" class="btn btn-link" rsf:id="cancel-comments" data-bs-dismiss="modal"></button>
+              <button class="btn btn-primary" type="submit" onclick="event.returnValue = checkCommentsForm(); return checkCommentsForm();" id="update-comments" rsf:id="update-comments"></button>
+              <button type="button" class="btn btn-secondary" rsf:id="cancel-comments" data-bs-dismiss="modal"></button>
             </div>
           </div>
         </div>
       </form>
     </div>
 
-    <div id="student-dialog" rsf:id="student-dialog" class="modal fade" tabindex="-1" aria-labelledby="studentModalLabel" aria-hidden="true">
+    <div id="student-dialog" rsf:id="student-dialog" class="edit-slot d-none" data-edit-slot="student" tabindex="-1" aria-labelledby="studentModalLabel" aria-hidden="true">
       <form action="#" rsf:id="student-form" id="student-form" class="controlsPanel">
       <div class="modal-dialog modal-lg">
         <div class="modal-content">
@@ -1145,26 +1122,12 @@
           <div class="modal-body">
             <input type="hidden" rsf:id="csrf20" />
             <input type="hidden" rsf:id="studentEditId" id="studentEditId" />
+            <div class="lesson-edit-sections">
+            <div class="lesson-edit-primary">
             <p class="checkbox">
               <input type="checkbox" name="student-anonymous" id="student-anonymous" rsf:id="student-anonymous" />
               <label for="student-anonymous"><span rsf:id="msg=simplepage.student-anonymous"></span></label>
             </p>
-            <div rsf:id="gradeBookStudentsDiv">
-              <p class="checkbox">
-                <input type="checkbox" name="student-graded" id="student-graded" rsf:id="student-graded" />
-                <label for="student-graded"><span rsf:id="msg=simplepage.comments-graded"></span></label>
-              </p>
-              <p class="shorttext">
-                <label for="gradebook-title" class="indnt2 pageTitle"><span rsf:id="msg=simplepage.gradebook-title"></span></label>
-                <input type="text" name="gradebook-title" id="gradebook-title" rsf:id="gradebook-title" maxlength="255" />
-              </p>
-              <p class="shorttext">
-                <label for="student-max" class="indnt2 pageTitle"><span rsf:id="msg=simplepage.comments-max"></span></label>
-                <input type="text" name="student-max" id="student-max" rsf:id="student-max" size="5" maxlength="5" />
-              </p>
-              <br />
-              <br />
-            </div>
             <p class="checkbox">
               <input type="checkbox" name="student-comments" id="student-comments" rsf:id="student-comments" />
               <label for="student-comments"><span rsf:id="msg=simplepage.student-comments"></span></label>
@@ -1173,17 +1136,38 @@
               <input type="checkbox" name="student-comments-anon" id="student-comments-anon" class="indent" rsf:id="student-comments-anon" />
               <label for="student-comments-anon"><span rsf:id="msg=simplepage.student-comments-anon"></span></label>
             </p>
-            <div rsf:id="gradeBookStudentCommentsDiv">
-              <p class="checkbox">
-                <input type="checkbox" name="student-comments-graded" id="student-comments-graded" class="indent" rsf:id="student-comments-graded" />
-                <label for="student-comments-graded"><span rsf:id="msg=simplepage.student-comments-graded"></span></label>
-              </p>
-              <p class="shorttext">
-                <label for="student-comments-max" class="indnt3 pageTitle"><span rsf:id="msg=simplepage.comments-max"></span></label>
-                <input type="text" name="student-comments-max" id="student-comments-max" rsf:id="student-comments-max" size="5" maxlength="5" />
-              </p>
-              <br />
             </div>
+            <section class="lesson-edit-section" rsf:id="studentGradebookSection">
+              <header class="lesson-edit-section__header">
+                <button type="button" class="lesson-edit-section__toggle collapsed accordionBtn" rsf:id="msg=simplepage.gradebook.settings" data-bs-toggle="collapse" data-bs-target="#student-gradebook-body"></button>
+              </header>
+              <div id="student-gradebook-body" class="collapse lesson-edit-section__body">
+                <div rsf:id="gradeBookStudentsDiv">
+                  <p class="checkbox">
+                    <input type="checkbox" name="student-graded" id="student-graded" rsf:id="student-graded" />
+                    <label for="student-graded"><span rsf:id="msg=simplepage.comments-graded"></span></label>
+                  </p>
+                  <p class="shorttext">
+                    <label for="gradebook-title" class="indnt2 pageTitle"><span rsf:id="msg=simplepage.gradebook-title"></span></label>
+                    <input type="text" name="gradebook-title" id="gradebook-title" rsf:id="gradebook-title" maxlength="255" />
+                  </p>
+                  <p class="shorttext">
+                    <label for="student-max" class="indnt2 pageTitle"><span rsf:id="msg=simplepage.comments-max"></span></label>
+                    <input type="text" name="student-max" id="student-max" rsf:id="student-max" size="5" maxlength="5" />
+                  </p>
+                </div>
+                <div rsf:id="gradeBookStudentCommentsDiv">
+                  <p class="checkbox">
+                    <input type="checkbox" name="student-comments-graded" id="student-comments-graded" class="indent" rsf:id="student-comments-graded" />
+                    <label for="student-comments-graded"><span rsf:id="msg=simplepage.student-comments-graded"></span></label>
+                  </p>
+                  <p class="shorttext">
+                    <label for="student-comments-max" class="indnt3 pageTitle"><span rsf:id="msg=simplepage.comments-max"></span></label>
+                    <input type="text" name="student-comments-max" id="student-comments-max" rsf:id="student-comments-max" size="5" maxlength="5" />
+                  </p>
+                </div>
+              </div>
+            </section>
 
             <div rsf:id="peer-evaluation-creation">
               <input type="checkbox" name="peer-eval-check" id="peer-eval-check" rsf:id="peer-eval-check" />
@@ -1272,18 +1256,17 @@
               <input type="checkbox" name="student-group-owned-see-only-own" id="student-group-owned-see-only-own" rsf:id="student-group-owned-see-only-own" />
               <label for="student-group-owned-see-only-own"><span rsf:id="msg=simplepage.owner-groups.see-only-own"></span></label>
             </p>
-            <p class="checkbox">
-              <input type="checkbox" name="student-prerequisite" id="student-prerequisite" rsf:id="student-prerequisite" />
-              <label for="student-prerequisite"><span rsf:id="msg=simplepage.prerequisites_label"></span></label>
-            </p>
-            <p class="checkbox">
-              <input type="checkbox" name="student-required" id="student-required" rsf:id="student-required" />
-              <label for="student-required"><span rsf:id="msg=simplepage.require" id="require-label"></span></label>
-            </p>
-            <sakai-condition-picker rsf:id="student-condition-picker" id="student-condition-picker"></sakai-condition-picker>
-            <p id="editgroups-student" class="editgroups-student">
-              <a role="button" href="#"><span rsf:id="msg=simplepage.edit-group"></span></a>
-            </p>
+            <input type="checkbox" name="student-prerequisite" id="student-prerequisite" rsf:id="student-prerequisite" class="d-none" tabindex="-1" aria-hidden="true" />
+            <input type="checkbox" name="student-required" id="student-required" rsf:id="student-required" class="d-none" tabindex="-1" aria-hidden="true" />
+            <section class="lesson-edit-section lesson-access-accordion">
+              <header class="lesson-edit-section__header">
+                <button type="button" class="lesson-edit-section__toggle collapsed accordionBtn" rsf:id="msg=simplepage.prereqs" data-bs-toggle="collapse" data-bs-target="#student-access-body"></button>
+              </header>
+              <div id="student-access-body" class="collapse lesson-edit-section__body">
+                  <div class="lesson-common-settings-slot" data-common-settings-slot="student-common-settings"></div>
+                  <sakai-condition-picker rsf:id="student-condition-picker" id="student-condition-picker"></sakai-condition-picker>
+              </div>
+            </section>
 
             <!-- RU Rubrics **************************************************** -->
             <!--div id="peer-eval-input-cloneable" style="display:none;">
@@ -1299,12 +1282,13 @@
               <div class="sak-banner-error" id="student-group-errors">
               </div>
             </div>
+            </div>
 
           </div>
           <div class="modal-footer">
-            <button type="submit" class="btn btn-link btn-primary" id="update-student" rsf:id="update-student"></button>
-            <button type="button" class="btn btn-link" rsf:id="cancel-student" data-bs-dismiss="modal"></button>
-            <button type="submit" class="btn btn-link" id="delete-student-item" rsf:id="delete-student-item"></button>
+            <button type="submit" class="btn btn-primary" id="update-student" rsf:id="update-student"></button>
+            <button type="button" class="btn btn-secondary" rsf:id="cancel-student" data-bs-dismiss="modal"></button>
+            <button type="submit" class="btn btn-link deleteButton" id="delete-student-item" rsf:id="delete-student-item"></button>
           </div>
         </div>
       </div>
@@ -1316,7 +1300,119 @@
       </div>
     </div>
 
-    <div id="question-dialog" rsf:id="question-dialog" class="modal fade" tabindex="-1" aria-labelledby="questionModalLabel" aria-hidden="true">
+    <div id="text-dialog" rsf:id="text-dialog" class="edit-slot d-none" data-edit-slot="text">
+      <form id="text-form" rsf:id="text-form" class="controlsPanel">
+        <div class="modal-dialog modal-lg">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title" id="text-modal-title" rsf:id="msg=simplepage.text"></h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal"><span class="visually-hidden" rsf:id="msg=simplepage.reorder.close"></span></button>
+            </div>
+            <div class="modal-body">
+              <input type="hidden" rsf:id="text-csrf" />
+              <input type="hidden" id="text-item-id" rsf:id="text-item-id" />
+              <input type="hidden" id="text-add-before" rsf:id="text-add-before" />
+              <label for="text-contents" class="visually-hidden" rsf:id="msg=simplepage.editor"></label>
+              <textarea rsf:id="text-contents" id="text-contents" class="form-control"></textarea>
+              <div class="my-3" rsf:id="text-settings">
+                <input type="checkbox" id="text-prerequisite" rsf:id="text-prerequisite" hidden="hidden" />
+                <section class="lesson-edit-section lesson-access-accordion">
+                  <header class="lesson-edit-section__header">
+                    <button type="button" class="lesson-edit-section__toggle collapsed accordionBtn" rsf:id="msg=simplepage.prereqs" data-bs-toggle="collapse" data-bs-target="#text-access-body"></button>
+                  </header>
+                  <div id="text-access-body" class="collapse lesson-edit-section__body">
+                      <div class="lesson-common-settings-slot" data-common-settings-slot="text"></div>
+                      <sakai-condition-picker id="text-condition-picker" rsf:id="text-condition-picker" hidden="hidden"></sakai-condition-picker>
+                  </div>
+                </section>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button type="submit" class="btn btn-primary" id="text-save" rsf:id="text-save"></button>
+              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" rsf:id="msg=simplepage.cancel_message"></button>
+              <button type="submit" class="btn btn-link" formnovalidate="formnovalidate" id="text-delete" rsf:id="text-delete"></button>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <div id="checklist-dialog" rsf:id="checklist-dialog" class="edit-slot d-none" data-edit-slot="checklist">
+      <form id="checklist-form" rsf:id="checklist-form" class="controlsPanel">
+        <div class="modal-dialog modal-lg">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title" id="checklist-modal-title" rsf:id="msg=simplepage.checklist"></h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal"><span class="visually-hidden" rsf:id="msg=simplepage.reorder.close"></span></button>
+            </div>
+            <div class="modal-body">
+              <input type="hidden" rsf:id="checklist-csrf" />
+              <input type="hidden" id="checklist-item-id" rsf:id="checklist-item-id" />
+              <input type="hidden" id="checklist-add-before" rsf:id="checklist-add-before" />
+              <div class="lesson-edit-sections">
+                <div class="lesson-edit-primary">
+                  <label for="checklist-name" rsf:id="msg=simplepage.new-checklist-title"></label>
+                  <input id="checklist-name" rsf:id="checklist-name" class="form-control mb-2" required="required" />
+                  <div class="form-check">
+                    <input type="checkbox" id="checklist-hide-name" rsf:id="checklist-hide-name" class="form-check-input" />
+                    <label for="checklist-hide-name" rsf:id="msg=simplepage.hide-name"></label>
+                  </div>
+                  <label for="checklist-description" rsf:id="msg=simplepage.new-checklist-description"></label>
+                  <textarea id="checklist-description" rsf:id="checklist-description" class="form-control" rows="3"></textarea>
+                  <fieldset class="lesson-edit-items-fieldset">
+                    <legend rsf:id="msg=simplepage.add-checklist-item"></legend>
+                    <div id="checklist-entry-template" hidden="hidden">
+                      <div class="d-flex align-items-center gap-1">
+                        <label class="flex-grow-1"><span class="visually-hidden" rsf:id="msg=simplepage.checklist-item-name"></span>
+                          <input class="checklist-entry-name form-control" type="text" />
+                        </label>
+                        <button type="button" data-action="up" class="btn btn-link"><i class="fa fa-arrow-up" aria-hidden="true"></i><span class="visually-hidden" rsf:id="msg=simplepage.checklist.move-up"></span></button>
+                        <button type="button" data-action="down" class="btn btn-link"><i class="fa fa-arrow-down" aria-hidden="true"></i><span class="visually-hidden" rsf:id="msg=simplepage.checklist.move-down"></span></button>
+                        <button type="button" data-action="delete" class="btn btn-link"><i class="fa fa-trash" aria-hidden="true"></i><span class="visually-hidden" rsf:id="msg=simplepage.delete"></span></button>
+                      </div>
+                      <label><span rsf:id="msg=simplepage.checklist.external.heading"></span>
+                        <select class="checklist-entry-link form-select" rsf:id="checklist-entry-link"></select>
+                      </label>
+                      <input type="hidden" rsf:id="checklist-entry-data" />
+                    </div>
+                    <div id="checklist-entries"></div>
+                    <p class="form-text" rsf:id="msg=simplepage.checklist.external.link.info"></p>
+                    <button type="button" class="btn btn-secondary" id="checklist-add-entry" rsf:id="msg=simplepage.addChecklistItem"></button>
+                  </fieldset>
+                </div>
+                <section class="lesson-edit-section">
+                  <header class="lesson-edit-section__header">
+                    <button type="button" class="lesson-edit-section__toggle collapsed accordionBtn" rsf:id="msg=simplepage.appearance.settings" data-bs-toggle="collapse" data-bs-target="#checklist-appearance-body"></button>
+                  </header>
+                  <div id="checklist-appearance-body" class="collapse lesson-edit-section__body">
+                      <label for="checklist-indent-selection" rsf:id="msg=simplepage.indent.level"></label>
+                      <select id="checklist-indent-selection" rsf:id="checklist-indent" class="form-select"></select>
+                      <label for="checklist-css" rsf:id="msg=simplepage.custom.css.class"></label>
+                      <input rsf:id="checklist-css" id="checklist-css" class="form-control" maxlength="99" />
+                  </div>
+                </section>
+                <input type="checkbox" id="checklist-prerequisite" rsf:id="checklist-prerequisite" hidden="hidden" />
+                <section class="lesson-edit-section lesson-access-accordion">
+                  <header class="lesson-edit-section__header">
+                    <button type="button" class="lesson-edit-section__toggle collapsed accordionBtn" rsf:id="msg=simplepage.prereqs" data-bs-toggle="collapse" data-bs-target="#checklist-access-body"></button>
+                  </header>
+                  <div id="checklist-access-body" class="collapse lesson-edit-section__body">
+                      <div class="lesson-common-settings-slot" data-common-settings-slot="checklist"></div>
+                  </div>
+                </section>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button type="submit" class="btn btn-primary" id="checklist-save" rsf:id="checklist-save"></button>
+              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" rsf:id="msg=simplepage.cancel_message"></button>
+              <button type="submit" class="btn btn-link" formnovalidate="formnovalidate" id="checklist-delete" rsf:id="checklist-delete"></button>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <div id="question-dialog" rsf:id="question-dialog" class="edit-slot d-none" data-edit-slot="question" tabindex="-1" aria-labelledby="questionModalLabel" aria-hidden="true">
       <form action="#" rsf:id="question-form" class="controlsPanel">
         <div class="modal-dialog modal-lg">
           <div class="modal-content">
@@ -1432,20 +1528,26 @@
                       <label for="question-show-poll"><span rsf:id="msg=simplepage.question-show-poll-option"></span></label>
                     </p>
                   </div>
-                  <div rsf:id="gradeBookQuestionsDiv">
-                    <p class="checkbox">
-                      <input type="checkbox" name="question-graded" id="question-graded" rsf:id="question-graded" />
-                      <label for="question-graded"><span rsf:id="msg=simplepage.question-graded"></span></label>
-                    </p>
-                    <p class="shorttext indnt2">
-                      <label for="question-gradebook-title"><span rsf:id="msg=simplepage.question-gradebook-title"></span></label>
-                      <input type="text" name="question-gradebook-title" id="question-gradebook-title" rsf:id="question-gradebook-title" />
-                    </p>
-                    <p class="shorttext indnt2">
-                      <label for="question-max"><span rsf:id="msg=simplepage.question-max"></span></label>
-                      <input type="text" name="question-max" id="question-max" rsf:id="question-max" />
-                    </p>
-                  </div>
+                  <div class="lesson-edit-sections">
+                  <section class="lesson-edit-section" rsf:id="gradeBookQuestionsDiv">
+                    <header class="lesson-edit-section__header">
+                      <button type="button" class="lesson-edit-section__toggle collapsed accordionBtn" rsf:id="msg=simplepage.gradebook.settings" data-bs-toggle="collapse" data-bs-target="#question-gradebook-body"></button>
+                    </header>
+                    <div id="question-gradebook-body" class="collapse lesson-edit-section__body">
+                      <p class="checkbox">
+                        <input type="checkbox" name="question-graded" id="question-graded" rsf:id="question-graded" />
+                        <label for="question-graded"><span rsf:id="msg=simplepage.question-graded"></span></label>
+                      </p>
+                      <p class="shorttext indnt2">
+                        <label for="question-gradebook-title"><span rsf:id="msg=simplepage.question-gradebook-title"></span></label>
+                        <input type="text" name="question-gradebook-title" id="question-gradebook-title" rsf:id="question-gradebook-title" />
+                      </p>
+                      <p class="shorttext indnt2">
+                        <label for="question-max"><span rsf:id="msg=simplepage.question-max"></span></label>
+                        <input type="text" name="question-max" id="question-max" rsf:id="question-max" />
+                      </p>
+                    </div>
+                  </section>
                   <div class="longtext">
                     <label for="question-correct-text"><span rsf:id="msg=simplepage.correct-text"></span></label>
                     <br />
@@ -1457,43 +1559,44 @@
                     <textarea rsf:id="question-incorrect-text" name="question-incorrect-text" id="question-incorrect-text" rows="3" columns="30"></textarea>
                   </div>
 
-                  <p class="checkbox">
-                    <input type="checkbox" name="question-prerequisite" id="question-prerequisite" rsf:id="question-prerequisite" />
-                    <label for="question-prerequisite"><span rsf:id="msg=simplepage.prerequisites_label"></span></label>
-                  </p>
-                  <p class="checkbox">
-                    <input type="checkbox" name="question-required" id="question-required" rsf:id="question-required" />
-                    <label for="question-required"><span rsf:id="msg=simplepage.require" id="require-label"></span></label>
-                  </p>
-                  <sakai-condition-picker rsf:id="question-condition-picker" id="question-condition-picker"></sakai-condition-picker>
+                  <input type="checkbox" name="question-prerequisite" id="question-prerequisite" rsf:id="question-prerequisite" class="d-none" tabindex="-1" aria-hidden="true" />
+                  <input type="checkbox" name="question-required" id="question-required" rsf:id="question-required" class="d-none" tabindex="-1" aria-hidden="true" />
+                  <section class="lesson-edit-section lesson-access-accordion">
+                    <header class="lesson-edit-section__header">
+                      <button type="button" class="lesson-edit-section__toggle collapsed accordionBtn" rsf:id="msg=simplepage.prereqs" data-bs-toggle="collapse" data-bs-target="#question-access-body"></button>
+                    </header>
+                    <div id="question-access-body" class="collapse lesson-edit-section__body">
+                        <div class="lesson-common-settings-slot" data-common-settings-slot="question-common-settings"></div>
+                        <sakai-condition-picker rsf:id="question-condition-picker" id="question-condition-picker"></sakai-condition-picker>
+                    </div>
+                  </section>
+                  </div>
                 </div>
               </div>
-              <p id="question-editgroups" class="edit-group">
-                <a role="button" href="#"><span rsf:id="msg=simplepage.edit-group"></span></a>
-              </p>
             </div>
             <div class="modal-footer">
               <input type="hidden" rsf:id="question-addBefore" id="question-addBefore" />
-              <button class="btn-primary" type="submit" onclick="return prepareQuestionDialog();" id="update-question" rsf:id="update-question"></button>
+              <button class="btn btn-primary" type="submit" onclick="return prepareQuestionDialog();" id="update-question" rsf:id="update-question"></button>
               <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" rsf:id="cancel-question"></button>
-              <button type="submit" class="btn btn-secondary deleteButton" rsf:id="delete-question-item"></button>
+              <button type="submit" class="btn btn-link deleteButton" rsf:id="delete-question-item"></button>
             </div>
           </div>
         </div>
       </form>
     </div>
 
-    <div id="add-forum-summary-dialog" rsf:id="add-forum-summary-dialog" class="modal fade" tabindex="-1" aria-labelledby="forumSummaryLabel" aria-hidden="true">
-      <div class="modal-dialog">
+    <div id="add-forum-summary-dialog" rsf:id="add-forum-summary-dialog" class="edit-slot d-none" data-edit-slot="forumSummary" tabindex="-1" aria-labelledby="forumSummaryLabel" aria-hidden="true">
+      <div class="modal-dialog modal-lg">
         <div class="modal-content">
-          <div class="modal-header">
-            <h5 class="modal-title" id="forumSummaryLabel" rsf:id="msg=simplepage.forumSummaryLinkText">simplepage.forumSummaryLinkText</h5>
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-          </div>
-          <div class="modal-body">
-            <form action="#" rsf:id="add-forum-summary-form" method="post" enctype="multipart/form-data" class="controlPanel">
+          <form action="#" rsf:id="add-forum-summary-form" method="post" enctype="multipart/form-data" class="controlsPanel">
+            <div class="modal-header">
+              <h5 class="modal-title" id="forumSummaryLabel" rsf:id="msg=simplepage.forumSummaryLinkText">simplepage.forumSummaryLinkText</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
               <input type="hidden" rsf:id="csrf24" />
               <input type="hidden" rsf:id="forumSummaryEditId" id="forumSummaryEditId" />
+              <input type="hidden" rsf:id="forum-summary-add-before" id="forum-summary-add-before" />
               <div class="ui-widget" id="forum-summary-error-container">
                 <div class="sak-banner-error" id="forum-summary-error">
                 </div>
@@ -1503,21 +1606,31 @@
                 </div>
               </div>
               <div class="forum-summary-content">
-                <label for="forumNumberDropdown" rsf:id="forumNumberDropdownLabel"></label>
-                <select style="margin-left: 93px;" rsf:id="forumNumberDropdown" id="forumNumberDropdown" name="forumNumberDropdown">
-                  <option rsf:id="forumOption:"><span rsf:id="forumOptionText"></span></option>
-                </select>
-                <br/>
-                <p class="act">
-                  <input class="bold" type="submit" id="forum-summary-add-item" rsf:id="forum-summary-add-item" />
-                  <input type="hidden" rsf:id="forum-summary-add-before" id="forum-summary-add-before" />
-                  <input type="submit" rsf:id="forum-summary-cancel" onclick="closeForumSummaryDialog(); return false" />
-                  <span id="forum-summary-delete-span" style="display:none"><input type="submit" class="deleteButton" rsf:id="delete-forum-summary-item" id="delete-forum-summary-item" /></span>
-                  <br/>
-                </p>
+                <div class="lesson-edit-field">
+                  <label for="forumNumberDropdown" rsf:id="forumNumberDropdownLabel"></label>
+                  <select rsf:id="forumNumberDropdown" id="forumNumberDropdown" name="forumNumberDropdown" class="form-select">
+                    <option rsf:id="forumOption:"><span rsf:id="forumOptionText"></span></option>
+                  </select>
+                </div>
+                <input type="checkbox" name="forum-summary-prerequisite" id="forum-summary-prerequisite" rsf:id="forum-summary-prerequisite" class="d-none" tabindex="-1" aria-hidden="true" />
+                <section class="lesson-edit-section lesson-access-accordion">
+                  <header class="lesson-edit-section__header">
+                    <button type="button" class="lesson-edit-section__toggle collapsed accordionBtn" rsf:id="msg=simplepage.prereqs" data-bs-toggle="collapse" data-bs-target="#forum-summary-access-body"></button>
+                  </header>
+                  <div id="forum-summary-access-body" class="collapse lesson-edit-section__body">
+                      <div class="lesson-common-settings-slot" data-common-settings-slot="forumSummary"></div>
+                  </div>
+                </section>
               </div>
-            </form>
-          </div>
+            </div>
+            <div class="modal-footer">
+              <button class="btn btn-primary" type="submit" id="forum-summary-add-item" rsf:id="forum-summary-add-item"></button>
+              <button type="button" class="btn btn-secondary" rsf:id="forum-summary-cancel" onclick="closeForumSummaryDialog(); return false"></button>
+              <span id="forum-summary-delete-span" style="display:none">
+                <button type="submit" class="btn btn-link deleteButton" rsf:id="delete-forum-summary-item" id="delete-forum-summary-item"></button>
+              </span>
+            </div>
+          </form>
         </div>
       </div>
     </div>
@@ -1620,70 +1733,120 @@
       </div>
     </div>
 
-    <div id="youtube-dialog" rsf:id="youtube-dialog" class="modal fade" tabindex="-1" aria-labelledby="youtubeModalLabel" aria-hidden="true">
-      <div class="modal-dialog">
+    <div id="youtube-dialog" rsf:id="youtube-dialog" class="edit-slot d-none" data-edit-slot="youtube" tabindex="-1" aria-labelledby="youtubeModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+          <form action="#" rsf:id="youtube-form" id="youtube-form" class="controlsPanel">
+            <div class="modal-header">
+              <h5 class="modal-title" id="youtubeModalLabel" rsf:id="msg=simplepage.edit_youtubelink">simplepage.edit_youtubelink</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+              <div class="ui-widget" id="edit-youtube-error-container">
+                <div class="message-error" id="edit-youtube-error">
+                </div>
+              </div>
+              <input type="hidden" rsf:id="csrf17" />
+              <input type="hidden" rsf:id="youtubeEditId" id="youtubeEditId" />
+              <div class="lesson-edit-field shorttext">
+                <label class="required" for="youtubeURL"><span rsf:id="msg=simplepage.youtube_url"></span></label>
+                <input rsf:id="youtubeURL" id="youtubeURL" class="form-control edit-youtube-input wideinput" />
+              </div>
+              <div class="lesson-edit-field shorttext">
+                <label class="required" for="youtubeWidth"><span rsf:id="msg=simplepage.width_label"></span></label>
+                <input rsf:id="youtubeWidth" id="youtubeWidth" class="form-control edit-youtube-input wideinput" />
+              </div>
+              <div class="lesson-edit-field shorttext">
+                <label class="required" for="youtubeHeight"><span rsf:id="msg=simplepage.height_label"></span></label>
+                <input rsf:id="youtubeHeight" id="youtubeHeight" class="form-control edit-youtube-input wideinput" />
+              </div>
+              <div class="lesson-edit-field longtext">
+                <label class="required" rsf:id="description4-label" for="description4">Page Title</label>
+                <textarea name="description4" rsf:id="description4" id="description4" rows="5" class="form-control edit-multimedia-input"></textarea>
+              </div>
+              <input type="checkbox" name="youtube-prerequisite" id="youtube-prerequisite" rsf:id="youtube-prerequisite" class="d-none" tabindex="-1" aria-hidden="true" />
+              <section class="lesson-edit-section lesson-access-accordion">
+                <header class="lesson-edit-section__header">
+                  <button type="button" class="lesson-edit-section__toggle collapsed accordionBtn" rsf:id="msg=simplepage.prereqs" data-bs-toggle="collapse" data-bs-target="#youtube-access-body"></button>
+                </header>
+                <div id="youtube-access-body" class="collapse lesson-edit-section__body">
+                    <div class="lesson-common-settings-slot" data-common-settings-slot="youtube-common-settings"></div>
+                </div>
+              </section>
+            </div>
+            <div class="modal-footer">
+              <button class="btn btn-primary" type="submit" onclick="event.returnValue = checkYoutubeForm($('#youtubeWidth').val().trim(), $('#youtubeHeight').val().trim()); return checkYoutubeForm($('#youtubeWidth').val().trim(), $('#youtubeHeight').val().trim());" id="update-youtube" rsf:id="update-youtube"></button>
+              <button type="button" class="btn btn-secondary" rsf:id="cancel-youtube" data-bs-dismiss="modal"></button>
+              <button type="submit" class="btn btn-link deleteButton" rsf:id="delete-youtube-item"></button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div id="folder-dialog" rsf:id="folder-dialog" class="edit-slot d-none" data-edit-slot="folder" tabindex="-1" aria-labelledby="folderDialogLabel" aria-hidden="true">
+      <div class="modal-dialog modal-lg">
         <div class="modal-content">
           <div class="modal-header">
-            <h5 class="modal-title" id="youtubeModalLabel" rsf:id="msg=simplepage.edit_youtubelink">simplepage.edit_youtubelink</h5>
+            <h5 class="modal-title" id="folderDialogLabel" rsf:id="msg=simplepage.folder">simplepage.folder</h5>
             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
           </div>
           <div class="modal-body">
-
-            <div class="ui-widget" id="edit-youtube-error-container">
-              <div class="message-error" id="edit-youtube-error">
+            <form action="#" rsf:id="folder-form" id="folder-form" method="post" enctype="multipart/form-data" class="controlsPanel">
+              <input type="hidden" rsf:id="csrf-folder" />
+              <input type="hidden" rsf:id="folder-item-id" id="folder-item-id" />
+              <input type="hidden" rsf:id="folder-path" id="folder-path" />
+              <input type="hidden" rsf:id="folder-add-before" id="folder-add-before" />
+              <span style="display:none" rsf:id="folder-top-folder" id="folder-top-folder"></span>
+              <span style="display:none" rsf:id="folder-site-collection" id="folder-site-collection"></span>
+              <div rsf:id="folder-error-div" class="ui-widget" id="folder-error-div">
+                <div class="sak-banner-error">
+                  <p><span rsf:id="folder-error"></span></p>
+                </div>
               </div>
-            </div>
-
-            <form action="#" rsf:id="youtube-form" class="controlsPanel">
-              <input type="hidden" rsf:id="csrf17" />
-              <input type="hidden" rsf:id="youtubeEditId" id="youtubeEditId" />
-              <p class="shorttext required">
-                <label for="youtubeURL"><span rsf:id="msg=simplepage.youtube_url"></span></label>
-                <input rsf:id="youtubeURL" id="youtubeURL" class="edit-youtube-input wideinput" />
-              </p>
-              <p class="shorttext required">
-                <label for="youtubeWidth"><span rsf:id="msg=simplepage.width_label"></span></label>
-                <input rsf:id="youtubeWidth" id="youtubeWidth" class="edit-youtube-input wideinput" />
-              </p>
-              <p class="shorttext required">
-                <label for="youtubeHeight"><span rsf:id="msg=simplepage.height_label"></span></label>
-                <input rsf:id="youtubeHeight" id="youtubeHeight" class="edit-youtube-input wideinput" />
-              </p>
-              <p class="longtext required">
-                <label rsf:id="description4-label" for="description4">Page Title</label>
-                <br />
-                <textarea name="description4" rsf:id="description4" id="description4" rows="5" cols="20" style="width:100%" class="edit-multimedia-input"></textarea>
-              </p>
-              <p rsf:id="editgroups-youtube" id="editgroups-youtube">
-                <a role="button" href="#"><span rsf:id="msg=simplepage.edit-group"></span></a>
-              </p>
-              <p class="checkbox">
-                <input type="checkbox" name="youtube-prerequisite" id="youtube-prerequisite" rsf:id="youtube-prerequisite" />
-                <label for="youtube-prerequisite"><span rsf:id="msg=simplepage.prerequisites_label"></span></label>
-              </p>
-
-              <p class="act">
-                <input class="bold" type="submit" onclick="event.returnValue = checkYoutubeForm($('#youtubeWidth').val().trim(), $('#youtubeHeight').val().trim()); return checkYoutubeForm($('#youtubeWidth').val().trim(), $('#youtubeHeight').val().trim());" id="update-youtube" rsf:id="update-youtube" />
-                <input type="button" rsf:id="cancel-youtube" data-bs-dismiss="modal" />
-                <input type="submit" class="deleteButton" rsf:id="delete-youtube-item" />
-              </p>
+              <div rsf:id="folder-picker-content" id="folder-picker-content">
+                <p><span rsf:id="folder-choose-label"></span></p>
+                <div class="listing" id="folder-workspace" data-files="true" data-description="true" data-copyright="true" data-multifolder="true"></div>
+                <div id="folder-active-div" class="my-2">
+                  <label for="folder-active-folder"><span rsf:id="msg=simplepage.active-folder"></span></label>
+                  <input type="text" name="folder-active-folder" id="folder-active-folder" class="form-control" readonly="readonly" />
+                </div>
+                <input type="checkbox" name="folder-prerequisite" id="folder-prerequisite" rsf:id="folder-prerequisite" class="d-none" tabindex="-1" aria-hidden="true" />
+                <section class="lesson-edit-section lesson-access-accordion">
+                  <header class="lesson-edit-section__header">
+                    <button type="button" class="lesson-edit-section__toggle collapsed accordionBtn" rsf:id="msg=simplepage.prereqs" data-bs-toggle="collapse" data-bs-target="#folder-access-body"></button>
+                  </header>
+                  <div id="folder-access-body" class="collapse lesson-edit-section__body">
+                      <div class="lesson-common-settings-slot" data-common-settings-slot="folder"></div>
+                      <sakai-condition-picker rsf:id="folder-condition-picker" id="folder-condition-picker" class="hidden"></sakai-condition-picker>
+                  </div>
+                </section>
+              </div>
             </form>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-primary" type="submit" form="folder-form" id="folder-submit" rsf:id="folder-submit"></button>
+            <button type="button" class="btn btn-secondary" rsf:id="folder-cancel" data-bs-dismiss="modal"></button>
+            <span id="folder-delete-span" style="display:none">
+              <button type="submit" class="btn btn-link deleteButton" form="folder-form" rsf:id="folder-delete" id="folder-delete"></button>
+            </span>
           </div>
         </div>
       </div>
     </div>
 
-    <div id="add-announcements-dialog" rsf:id="add-announcements-dialog" class="modal fade" tabindex="-1" aria-labelledby="addAnnouncementsLabel" aria-hidden="true">
-      <div class="modal-dialog">
+    <div id="add-announcements-dialog" rsf:id="add-announcements-dialog" class="edit-slot d-none" data-edit-slot="announcements" tabindex="-1" aria-labelledby="addAnnouncementsLabel" aria-hidden="true">
+      <div class="modal-dialog modal-lg">
         <div class="modal-content">
-          <div class="modal-header">
-            <h5 class="modal-title" id="addAnnouncementsLabel" rsf:id="msg=simplepage.announcementsLinkText">simplepage.announcementsLinkText</h5>
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-          </div>
-          <div class="modal-body">
-            <form action="#" rsf:id="add-announcements-form" method="post" enctype="multipart/form-data" class="controlPanel">
+          <form action="#" rsf:id="add-announcements-form" method="post" enctype="multipart/form-data" class="controlsPanel">
+            <div class="modal-header">
+              <h5 class="modal-title" id="addAnnouncementsLabel" rsf:id="msg=simplepage.announcementsLinkText">simplepage.announcementsLinkText</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
               <input type="hidden" rsf:id="csrf23" />
               <input type="hidden" rsf:id="announcementsEditId" id="announcementsEditId" />
+              <input type="hidden" rsf:id="announcements-add-before" id="announcements-add-before" />
               <div class="ui-widget" id="announcements-error-container">
                 <div class="sak-banner-error" id="announcements-error">
                 </div>
@@ -1693,27 +1856,37 @@
                 </div>
               </div>
               <div class="announcements-content">
-                <label for="announcementsNumberDropdown" rsf:id="announcementsNumberDropdownLabel"></label>
-                <select style="margin-left: 80px;" rsf:id="announcementsNumberDropdown" id="announcementsNumberDropdown" name="announcementsNumberDropdown">
-                  <option rsf:id="announcementsOption:"><span rsf:id="announcementsOptionText"></span></option>
-                </select>
-                <br/>
-                <p class="act">
-                  <input class="bold" type="submit" id="announcements-add-item" rsf:id="announcements-add-item" />
-                  <input type="hidden" rsf:id="announcements-add-before" id="announcements-add-before" />
-                  <input type="button" rsf:id="announcements-cancel" data-bs-dismiss="modal" />
-                  <span id="announcements-delete-span" style="display:none"><input type="submit" class="deleteButton" rsf:id="delete-announcements-item" id="delete-announcements-item" /></span>
-                  <br/>
-                </p>
+                <div class="lesson-edit-field">
+                  <label for="announcementsNumberDropdown" rsf:id="announcementsNumberDropdownLabel"></label>
+                  <select rsf:id="announcementsNumberDropdown" id="announcementsNumberDropdown" name="announcementsNumberDropdown" class="form-select">
+                    <option rsf:id="announcementsOption:"><span rsf:id="announcementsOptionText"></span></option>
+                  </select>
+                </div>
+                <input type="checkbox" name="announcements-prerequisite" id="announcements-prerequisite" rsf:id="announcements-prerequisite" class="d-none" tabindex="-1" aria-hidden="true" />
+                <section class="lesson-edit-section lesson-access-accordion">
+                  <header class="lesson-edit-section__header">
+                    <button type="button" class="lesson-edit-section__toggle collapsed accordionBtn" rsf:id="msg=simplepage.prereqs" data-bs-toggle="collapse" data-bs-target="#announcements-access-body"></button>
+                  </header>
+                  <div id="announcements-access-body" class="collapse lesson-edit-section__body">
+                      <div class="lesson-common-settings-slot" data-common-settings-slot="announcements"></div>
+                  </div>
+                </section>
               </div>
-            </form>
-          </div>
+            </div>
+            <div class="modal-footer">
+              <button class="btn btn-primary" type="submit" id="announcements-add-item" rsf:id="announcements-add-item"></button>
+              <button type="button" class="btn btn-secondary" rsf:id="announcements-cancel" data-bs-dismiss="modal"></button>
+              <span id="announcements-delete-span" style="display:none">
+                <button type="submit" class="btn btn-link deleteButton" rsf:id="delete-announcements-item" id="delete-announcements-item"></button>
+              </span>
+            </div>
+          </form>
         </div>
       </div>
     </div>
 
-    <div id="add-twitter-dialog" rsf:id="add-twitter-dialog" class="modal fade" tabindex="-1" aria-labelledby="editTwitterLabel" aria-hidden="true">
-      <form action="#" rsf:id="add-twitter-form" method="post" enctype="multipart/form-data" class="controlPanel">
+    <div id="add-twitter-dialog" rsf:id="add-twitter-dialog" class="edit-slot d-none" data-edit-slot="twitter" tabindex="-1" aria-labelledby="editTwitterLabel" aria-hidden="true">
+      <form action="#" rsf:id="add-twitter-form" method="post" enctype="multipart/form-data" class="controlsPanel">
         <div class="modal-dialog modal-lg">
           <div class="modal-content">
             <div class="modal-header">
@@ -1742,12 +1915,21 @@
                 </select>
                 <br/>
               </div>
+              <input type="checkbox" name="twitter-prerequisite" id="twitter-prerequisite" rsf:id="twitter-prerequisite" class="d-none" tabindex="-1" aria-hidden="true" />
+              <section class="lesson-edit-section lesson-access-accordion">
+                <header class="lesson-edit-section__header">
+                  <button type="button" class="lesson-edit-section__toggle collapsed accordionBtn" rsf:id="msg=simplepage.prereqs" data-bs-toggle="collapse" data-bs-target="#twitter-access-body"></button>
+                </header>
+                <div id="twitter-access-body" class="collapse lesson-edit-section__body">
+                    <div class="lesson-common-settings-slot" data-common-settings-slot="twitter"></div>
+                </div>
+              </section>
             </div>
             <div class="modal-footer">
-              <button class="btn-primary" onclick="return confirmAddTwitterTimeline()" type="submit" id="twitter-add-item" rsf:id="twitter-add-item"></button>
+              <button class="btn btn-primary" onclick="return confirmAddTwitterTimeline()" type="submit" id="twitter-add-item" rsf:id="twitter-add-item"></button>
               <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" rsf:id="twitter-cancel"></button>
               <span id="twitter-delete-span" style="display:none">
-                <button type="submit" class="btn btn-secondary deleteButton" rsf:id="delete-twitter-item" id="delete-twitter-item"></button>
+                <button type="submit" class="btn btn-link deleteButton" rsf:id="delete-twitter-item" id="delete-twitter-item"></button>
               </span>
             </div>
           </div>
@@ -2303,7 +2485,7 @@
       </div>
     </div>
 
-    <div id="edit-title-dialog" rsf:id="edit-title-dialog" class="modal fade" tabindex="-1" aria-labelledby="titleModalLabel" aria-hidden="true">
+    <div id="edit-title-dialog" rsf:id="edit-title-dialog" class="edit-slot d-none" data-edit-slot="pageSettings" tabindex="-1" aria-labelledby="titleModalLabel" aria-hidden="true">
       <div class="modal-dialog modal-lg">
         <div class="modal-content">
           <div class="modal-header">
@@ -2316,94 +2498,112 @@
               <div class="sak-banner-error" id="edit-title-error"></div>
             </div>
 
-            <form action="#" rsf:id="title-form" enctype="multipart/form-data" class="controlsPanel">
+            <form action="#" rsf:id="title-form" id="page-settings-form" enctype="multipart/form-data" class="controlsPanel">
               <input type="hidden" rsf:id="csrf14" />
 
-              <p class="shorttext required">
-                <span class="reqStar">*</span>
-                <label class="pageTitle" rsf:id="pageTitleLabel" for="pageTitle">Page Title</label>
-                <input rsf:id="pageTitle" maxlength="255" id="pageTitle" type="text" />
-              </p>
-
-              <div rsf:id="hideContainer">
-                <div rsf:id="prereqContainer">
-                  <p class="checkbox">
-                    <input type="checkbox" id="page-prerequisites" rsf:id="page-prerequisites" />
-                    <label for="page-prerequisites"><span rsf:id="msg=simplepage.page_prerequisites_label"></span></label>
-                  </p>
-                  <p class="checkbox">
-                    <input type="checkbox" id="page-required" rsf:id="page-required" />
-                    <label for="page-required"><span rsf:id="msg=simplepage.page_require"></span></label>
-                  </p>
+              <div class="lesson-edit-sections">
+                <div class="lesson-edit-field shorttext">
+                  <label class="pageTitle required" rsf:id="pageTitleLabel" for="pageTitle">Page Title</label>
+                  <input rsf:id="pageTitle" maxlength="255" id="pageTitle" type="text" class="form-control" />
                 </div>
 
-                <p class="checkbox">
-                  <input type="checkbox" id="page-releasedate" rsf:id="page-releasedate" />
-                  <label for="releaseDate:1:date-field"><span rsf:id="msg=simplepage.page.releasedate"></span></label>
-                </p>
-                <div id="releaseDiv" class="indnt3">
-                  <span rsf:id="releaseDate:" id="releaseDate">
-                    <span style="display:none" rsf:id="currentReleaseDate" id="currentReleaseDate"></span>
-                    <input style="display:none" rsf:id="release_date_string" type="hidden" id="release_date_string" />
-                    <input rsf:id="release_date" type="text" id="release_date" />
-                  </span>
+                <section class="lesson-edit-section" rsf:id="gradeBookDiv">
+                  <header class="lesson-edit-section__header">
+                    <button type="button" class="lesson-edit-section__toggle collapsed accordionBtn" rsf:id="msg=simplepage.gradebook.settings" data-bs-toggle="collapse" data-bs-target="#page-settings-gradebook-body"></button>
+                  </header>
+                  <div id="page-settings-gradebook-body" class="collapse lesson-edit-section__body">
+                    <p class="checkbox">
+                      <input type="checkbox" name="page-gradebook" id="page-gradebook" rsf:id="page-gradebook" />
+                      <label for="page-gradebook"><span rsf:id="msg=simplepage.page.gradebook"></span></label>
+                      <span class="shorttext"><input type="number" name="page-points" id="page-points" rsf:id="page-points" min="0" step="0.01" /></span>
+                      <label for="page-points"><span rsf:id="msg=simplepage.points"></span></label>
+                    </p>
+                  </div>
+                </section>
+
+                <section class="lesson-edit-section" rsf:id="csssection">
+                  <header class="lesson-edit-section__header">
+                    <button type="button" class="lesson-edit-section__toggle collapsed accordionBtn" rsf:id="msg=simplepage.layoutstyle" data-bs-toggle="collapse" data-bs-target="#page-settings-layout-body"></button>
+                  </header>
+                  <div id="page-settings-layout-body" class="collapse lesson-edit-section__body">
+                    <label for="cssDropdown-selection" rsf:id="cssDropdownLabel"></label>
+                    <select rsf:id="cssDropdown" id="cssDropdown" name="cssDropdown">
+                      <option rsf:id="possCss:"></option>
+                    </select>
+                    <p class="indnt1">
+                      <label for="cssUpload" rsf:id="cssUploadLabel"></label>
+                      <input type="file" name="cssUpload" rsf:id="cssUpload" class="edit-multimedia-input" />
+                      <p class="instruction" rsf:id="cssDefaultInstructions"></p>
+                    </p>
+
+                    <p class="instruction" rsf:id="ownerDefaultInstructions"></p>
+                    <div rsf:id="changeOwnerSection">
+                      <label for="changeOwnerDropdown" rsf:id="changeOwnerDropdownLabel"></label>
+                      <select rsf:id="changeOwnerDropdown" id="changeOwnerDropdown" name="changeOwnerDropdown">
+                        <option rsf:id="possOwner:"></option>
+                      </select>
+                    </div>
+                  </div>
+                </section>
+
+                <div rsf:id="hideContainer" class="lesson-edit-sections">
+                  <section class="lesson-edit-section lesson-access-accordion" id="prereqContainer" rsf:id="prereqContainer">
+                    <header class="lesson-edit-section__header">
+                      <button type="button" class="lesson-edit-section__toggle collapsed accordionBtn" rsf:id="msg=simplepage.prereqs" data-bs-toggle="collapse" data-bs-target="#page-settings-access-body"></button>
+                    </header>
+                    <div id="page-settings-access-body" class="collapse lesson-edit-section__body">
+                        <input type="checkbox" id="page-prerequisites" rsf:id="page-prerequisites" class="d-none" tabindex="-1" aria-hidden="true" />
+                        <input type="checkbox" id="page-required" rsf:id="page-required" class="d-none" tabindex="-1" aria-hidden="true" />
+                        <div class="lesson-common-settings-slot" data-common-settings-slot="pageSettings"></div>
+                    </div>
+                  </section>
+
+                  <section class="lesson-edit-section lesson-visibility-accordion">
+                    <header class="lesson-edit-section__header">
+                      <button type="button" class="lesson-edit-section__toggle collapsed accordionBtn" rsf:id="msg=simplepage.visibility" data-bs-toggle="collapse" data-bs-target="#page-settings-visibility-body"></button>
+                    </header>
+                    <div id="page-settings-visibility-body" class="collapse lesson-edit-section__body">
+                        <div class="lesson-release-date">
+                          <div class="form-check">
+                            <input type="checkbox" class="form-check-input" id="page-releasedate" rsf:id="page-releasedate" />
+                            <label class="form-check-label" for="releaseDate:1:date-field"><span rsf:id="msg=simplepage.page.releasedate"></span></label>
+                          </div>
+                          <div id="releaseDiv" class="lesson-release-date__picker">
+                            <span rsf:id="releaseDate:" id="releaseDate">
+                              <span style="display:none" rsf:id="currentReleaseDate" id="currentReleaseDate"></span>
+                              <input style="display:none" rsf:id="release_date_string" type="hidden" id="release_date_string" />
+                              <input rsf:id="release_date" type="text" id="release_date" class="form-control" />
+                            </span>
+                          </div>
+                        </div>
+                        <div class="pageItem mt-3">
+                          <span class="visibility-group-label">
+                            <span rsf:id="msg=simplepage.student_visibility_group"></span>
+                          </span>
+                          <span rsf:id="visibility-select" />
+                          <div class="form-group mb-0">
+                            <input type="radio" rsf:id="visibility-visible" name="visibility" value="visible" />
+                            <label for="visibility-visible"><span rsf:id="msg=simplepage.visibility_visible"></span></label>
+                          </div>
+                          <div class="form-group mb-0">
+                            <input type="radio" rsf:id="visibility-hide" name="visibility" value="hide" />
+                            <label for="visibility-hide"><span rsf:id="msg=simplepage.hide_page_from_users"></span></label>
+                          </div>
+                          <div class="form-group">
+                            <input type="radio" rsf:id="visibility-hideFromNav" name="visibility" value="hideFromNav" />
+                            <label for="visibility-hideFromNav"><span rsf:id="msg=simplepage.hide_page_from_navigation"></span></label>
+                          </div>
+                        </div>
+                    </div>
+                  </section>
                 </div>
-                <div class="pageItem mt-3">
-                  <span class="visibility-group-label">
-                    <span rsf:id="msg=simplepage.student_visibility_group"></span>
-                  </span>
-                  <span rsf:id="visibility-select" />
-                  <div class="form-group mb-0">
-                    <input type="radio" rsf:id="visibility-visible" name="visibility" value="visible" />
-                    <label for="visibility-visible"><span rsf:id="msg=simplepage.visibility_visible"></span></label>
-                  </div>
-                  <div class="form-group mb-0">
-                    <input type="radio" rsf:id="visibility-hide" name="visibility" value="hide" />
-                    <label for="visibility-hide"><span rsf:id="msg=simplepage.hide_page_from_users"></span></label>
-                  </div>
-                  <div class="form-group">
-                    <input type="radio" rsf:id="visibility-hideFromNav" name="visibility" value="hideFromNav" />
-                    <label for="visibility-hideFromNav"><span rsf:id="msg=simplepage.hide_page_from_navigation"></span></label>
-                  </div>
-                </div>
-
               </div>
 
-              <div rsf:id="gradeBookDiv">
-                <p class="checkbox">
-                  <input type="checkbox" name="page-gradebook" id="page-gradebook" rsf:id="page-gradebook" />
-                  <label for="page-gradebook"><span rsf:id="msg=simplepage.page.gradebook"></span></label>
-                  <span class="shorttext"><input type="number" name="page-points" id="page-points" rsf:id="page-points" min="0" step="0.01" /></span>
-                  <label for="page-points"><span rsf:id="msg=simplepage.points"></span></label>
-                </p>
-              </div>
-
-              <div rsf:id="csssection">
-                <hr />
-                <label for="cssDropdown-selection" rsf:id="cssDropdownLabel"></label>
-                <select rsf:id="cssDropdown" id="cssDropdown" name="cssDropdown">
-                  <option rsf:id="possCss:"></option>
-                </select>
-                <p class="indnt1">
-                  <label for="cssUpload" rsf:id="cssUploadLabel"></label>
-                  <input type="file" name="cssUpload" rsf:id="cssUpload" class="edit-multimedia-input" />
-                  <p class="instruction" rsf:id="cssDefaultInstructions"></p>
-                </p>
-
-              </div>
-              <hr />
-              <p class="instruction" rsf:id="ownerDefaultInstructions"></p>
-              <div rsf:id="changeOwnerSection">
-                <label for="changeOwnerDropdown" rsf:id="changeOwnerDropdownLabel"></label>
-                <select rsf:id="changeOwnerDropdown" id="changeOwnerDropdown" name="changeOwnerDropdown">
-                  <option rsf:id="possOwner:"></option>
-                </select>
-              </div>
-              <p class="act">
-                <input class="bold" type="submit" onclick="event.returnValue = checkEditTitleForm(); return checkEditTitleForm();" rsf:id="create-title" />
-                <button type="button" class="btn btn-link" data-bs-dismiss="modal" rsf:id="msg=simplepage.cancel">simplepage.cancel</button>
-              </p>
             </form>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-primary" type="submit" form="page-settings-form" onclick="event.returnValue = checkEditTitleForm(); return checkEditTitleForm();" rsf:id="create-title"></button>
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" rsf:id="msg=simplepage.cancel">simplepage.cancel</button>
           </div>
         </div>
       </div>
@@ -2539,7 +2739,7 @@
 
                   <div rsf:id="edit-td" role="toolbar" class="edit-col">
                     <div>
-                      <a rsf:id="edit-link" role="button" class="usebutton edit-link" data-bs-toggle="modal" data-bs-target="#edit-item-dialog" aria-controls="edit-item-dialog" href="#" onclick="return false">
+                      <a rsf:id="edit-link" role="button" class="usebutton edit-link" aria-controls="edit-lesson-item-dialog" href="#" onclick="return false">
                         <span aria-hidden="true" class="fa-edit fa-edit-icon"></span>
                       </a>
                       <a role="button" href="#" class="usebutton del-item-link" onclick="return false">
@@ -2588,7 +2788,7 @@
                 <div rsf:id="resourceFolderSpan" class="right-col">
                   <div rsf:id="resourceFolder-td" class="edit-col">
                     <div>
-                      <a href="#" class="usebutton edit-resourceFolder" rsf:id="edit-resourceFolder">
+                      <a href="#" class="usebutton edit-resourceFolder" rsf:id="edit-resourceFolder" aria-controls="edit-lesson-item-dialog" aria-expanded="false" onclick="return false">
                         <span aria-hidden="true" class="fa-edit fa-edit-icon"></span>
                       </a>
                       <a aria-hidden="true" href="#" class="usebutton del-item-link" onclick="return false">
@@ -2601,6 +2801,10 @@
                   </div>
                   <div rsf:id="resourceFolder-groups-titles" class="item-group-titles"></div>
                   <div rsf:id="content" class="textbox"></div>
+                  <span style="display:none" rsf:id="resourceFolder-id" class="resourceFolder-id"></span>
+                  <span style="display:none" rsf:id="resourceFolder-data-directory" class="resourceFolder-data-directory"></span>
+                  <span style="display:none" rsf:id="resourceFolder-item-groups" class="resourceFolder-item-groups"></span>
+                  <span style="display:none" rsf:id="resourceFolder-prerequisite" class="resourceFolder-prerequisite"></span>
                 </div>
                 <div rsf:id="twittergroup-td" aria-hidden="true" class="group-col">
                   <div>
@@ -2612,7 +2816,7 @@
                 <div rsf:id="twitterSpan" class="right-col">
                   <div rsf:id="twitter-td" class="edit-col">
                     <div>
-                      <a href="#" id="edit-twitter" rsf:id="edit-twitter" class="usebutton edit-twitter" data-bs-toggle="modal" data-bs-target="#add-twitter-dialog" aria-controls="add-twitter-dialog" aria-expanded="false" click="return false">
+                      <a href="#" id="edit-twitter" rsf:id="edit-twitter" class="usebutton edit-twitter" aria-controls="edit-lesson-item-dialog" aria-expanded="false" click="return false">
                         <span aria-hidden="true" class="fa-edit fa-edit-icon"></span>
                       </a>
                       <a aria-hidden="true" href="#" class="usebutton del-item-link" onclick="return false">
@@ -2629,6 +2833,8 @@
                   <span style="display:none" rsf:id="username" class="username"></span>
                   <span style="display:none" rsf:id="tweetLimit" class="tweetLimit"></span>
                   <span style="display:none" rsf:id="twitter-height" class="twitterHeight"></span>
+                  <span style="display:none" rsf:id="twitter-item-groups" class="twitter-item-groups"></span>
+                  <span style="display:none" rsf:id="twitter-prerequisite" class="twitter-prerequisite"></span>
                 </div>
                 <div class="right-col">
                   <p rsf:id="notAvailableText" class="sak-banner-warn narrow-instruction"></p>
@@ -2639,7 +2845,7 @@
                 <div rsf:id="announcementsSpan" class="right-col">
                   <div rsf:id="announcements-td" class="edit-col">
                     <div>
-                      <a href="#" rsf:id="edit-announcements" class="usebutton edit-announcements" data-bs-toggle="modal" data-bs-target="#add-announcements-dialog" aria-controls="add-announcements-dialog" aria-expanded="false" onclick="return false">
+                      <a href="#" rsf:id="edit-announcements" class="usebutton edit-announcements" aria-controls="edit-lesson-item-dialog" aria-expanded="false" onclick="return false">
                         <span aria-hidden="true" class="fa-edit fa-edit-icon"></span>
                       </a>
                       <a aria-hidden="true" href="#" class="usebutton del-item-link" onclick="return false">
@@ -2657,6 +2863,8 @@
                   <span style="display:none" rsf:id="announcements-site-url" class="announcements-site-url"></span>
                   <span style="display:none" rsf:id="announcements-view-url" class="announcements-view-url"></span>
                   <span style="display:none" rsf:id="numberOfAnnouncements" class="numberOfAnnouncements"></span>
+                  <span style="display:none" rsf:id="announcements-item-groups" class="announcements-item-groups"></span>
+                  <span style="display:none" rsf:id="announcements-prerequisite" class="announcements-prerequisite"></span>
                 </div>
                 <div rsf:id="forumsummarygroup-td" aria-hidden="true" class="group-col">
                   <div>
@@ -2668,7 +2876,7 @@
                 <div rsf:id="forumSummarySpan" class="right-col">
                   <div rsf:id="forum-summary-td" class="edit-col">
                     <div>
-                      <a href="#" rsf:id="edit-forum-summary" class="usebutton edit-forum-summary" data-bs-toggle="modal" data-bs-target="#add-forum-summary-dialog" aria-controls="add-forum-summary-dialog" aria-expanded="false" onclick="return false">
+                      <a href="#" rsf:id="edit-forum-summary" class="usebutton edit-forum-summary" aria-controls="edit-lesson-item-dialog" aria-expanded="false" onclick="return false">
                         <span aria-hidden="true" class="fa-edit fa-edit-icon"></span>
                       </a>
                       <a aria-hidden="true" href="#" class="usebutton del-item-link" onclick="return false">
@@ -2686,6 +2894,8 @@
                   <span style="display:none" rsf:id="forum-summary-site-url" class="forum-summary-site-url"></span>
                   <span style="display:none" rsf:id="forum-summary-view-url" class="forum-summary-view-url"></span>
                   <span style="display:none" rsf:id="numberOfConversations" class="numberOfConversations"></span>
+                  <span style="display:none" rsf:id="forum-summary-item-groups" class="forum-summary-item-groups"></span>
+                  <span style="display:none" rsf:id="forum-summary-prerequisite" class="forum-summary-prerequisite"></span>
                 </div>
                 <div rsf:id="calendargroup-td" aria-hidden="true" class="group-col">
                   <div>
@@ -2697,7 +2907,7 @@
                 <div rsf:id="calendarSpan" class="right-col">
                   <div rsf:id="calendar-td" class="edit-col">
                     <div>
-                      <a rsf:id="edit-calendar" href="#" class="usebutton edit-calendar" data-bs-toggle="modal" data-bs-target="#edit-item-dialog" aria-controls="edit-item-dialog" aria-expanded="false" onclick="return false">
+                      <a rsf:id="edit-calendar" href="#" class="usebutton edit-calendar" aria-controls="edit-lesson-item-dialog" aria-expanded="false" onclick="return false">
                         <span aria-hidden="true" class="fa-edit fa-edit-icon"></span>
                       </a>
                       <a aria-hidden="true" href="#" class="usebutton del-item-link" onclick="return false">
@@ -2710,6 +2920,7 @@
                   </div>
                   <span style="display:none" rsf:id="calendar-groups-titles" class="item-group-titles"></span>
                   <span style="display:none" rsf:id="calendar-item-groups" class="calendar-item-groups"></span>
+                  <span style="display:none" rsf:id="calendar-prerequisite" class="calendar-prerequisite"></span>
                   <div rsf:id="content" class="textbox"></div>
                   <span style="display:none" rsf:id="calendar-item-id" class="calendar-item-id"></span>
                   <span style="display:none" rsf:id="site-events-url" class="site-events-url"></span>
@@ -2731,7 +2942,7 @@
                   <div rsf:id="content" class="textbox"></div>
                   <div rsf:id="edittext-td" role="toolbar" class="edit-col">
                     <div>
-                      <a role="button" href="#" class="usebutton itemLink" rsf:id="edit-link">
+                      <a role="button" href="#" class="usebutton edit-text" rsf:id="edit-link" data-editor="text" aria-controls="edit-lesson-item-dialog">
                         <span aria-hidden="true" class="fa-edit fa-edit-icon"></span>
                       </a>
                       <a role="button" href="#" class="usebutton del-item-link" onclick="return false">
@@ -2763,7 +2974,7 @@
                     <a rsf:id="mm-oembed" href="#" class="oembed multimedia playerwidth">Preview</a>
                     <div rsf:id="editmm-td" role="toolbar" class="edit-col">
                       <div>
-                        <a rsf:id="iframe-edit" role="button" class="usebutton multimedia-edit" data-bs-toggle="modal" data-bs-target="#edit-multimedia-dialog" aria-controls="edit-multimedia-dialog" aria-expanded="false" href="#" onclick="return false">
+                        <a rsf:id="iframe-edit" role="button" class="usebutton multimedia-edit" aria-controls="edit-lesson-item-dialog" aria-expanded="false" href="#" onclick="return false">
                           <span aria-hidden="true" class="fa-edit fa-edit-icon"></span>
                         </a>
                         <a role="button" href="#" class="usebutton del-item-link" onclick="return false">
@@ -2794,7 +3005,7 @@
                     <img rsf:id="image" class="multimedia playerwidth" />
                     <div rsf:id="editimage-td" role="toolbar" class="edit-col">
                       <div>
-                        <a  rsf:id="image-edit" role="button" class="usebutton multimedia-edit" data-bs-toggle="modal" data-bs-target="#edit-multimedia-dialog" aria-controls="edit-multimedia-dialog" aria-expanded="false" href="#" onclick="return false">
+                        <a  rsf:id="image-edit" role="button" class="usebutton multimedia-edit" aria-controls="edit-lesson-item-dialog" aria-expanded="false" href="#" onclick="return false">
                           <span aria-hidden="true" class="fa-edit fa-edit-icon"></span>
                         </a>
                         <a role="button" href="#" class="usebutton del-item-link" onclick="return false">
@@ -2832,7 +3043,7 @@
                     </iframe>
                     <div rsf:id="youtube-td" role="toolbar" class="edit-col">
                       <div>
-                        <a role="button" rsf:id="youtube-edit" class="usebutton edit-youtube" data-bs-toggle="modal" data-bs-target="#youtube-dialog" aria-controls="youtube-dialog" aria-expanded="false" href="#" onclick="return false">
+                        <a role="button" rsf:id="youtube-edit" class="usebutton edit-youtube" aria-controls="edit-lesson-item-dialog" aria-expanded="false" href="#" onclick="return false">
                           <span aria-hidden="true" class="fa-edit fa-edit-icon"></span>
                         </a>
                         <a role="button" href="#" class="usebutton del-item-link" onclick="return false">
@@ -2896,7 +3107,7 @@
                     </object>
                     <div rsf:id="movie-td" role="toolbar" class="edit-col">
                       <div>
-                        <a rsf:id="edit-movie" role="button" class="usebutton edit-movie" data-bs-toggle="modal" data-bs-target="#movie-dialog" aria-controls="movie-dialog" aria-expanded="false" href="#" onclick="return false">
+                        <a rsf:id="edit-movie" role="button" class="usebutton edit-movie" aria-controls="edit-lesson-item-dialog" aria-expanded="false" href="#" onclick="return false">
                           <span aria-hidden="true" class="fa-edit fa-edit-icon"></span>
                         </a>
                         <a role="button" href="#" class="usebutton del-item-link" onclick="return false">
@@ -2956,7 +3167,7 @@
                       <a role="button" href="#" class="usebutton gradingPaneLink" rsf:id="gradingPaneLink">
                         <span aria-hidden="true" class="fa-list-ul fa-edit-icon"></span>
                       </a>
-                      <a rsf:id="edit-comments" role="button" class="usebutton edit-comments" data-bs-toggle="modal" data-bs-target="#comments-dialog" aria-controls="comments-dialog" aria-expanded="false" href="#" onclick="return false">
+                      <a rsf:id="edit-comments" role="button" class="usebutton edit-comments" aria-controls="edit-lesson-item-dialog" aria-expanded="false" href="#" onclick="return false">
                         <span aria-hidden="true" class="fa-edit fa-edit-icon"></span>
                       </a>
                       <a role="button" href="#" class="usebutton del-item-link" onclick="return false">
@@ -3004,7 +3215,7 @@
                       <a role="button" href="#" class="usebutton itemLink" rsf:id="edit-checklistProgress">
                         <span aria-hidden="true" class="fa-list-ul fa-edit-icon"></span>
                       </a>
-                      <a role="button" href="#" class="usebutton itemLink" rsf:id="edit-checklist">
+                      <a role="button" href="#" class="usebutton edit-checklist" rsf:id="edit-checklist" data-editor="checklist" aria-controls="edit-lesson-item-dialog">
                         <span aria-hidden="true" class="fa-edit fa-edit-icon fa-edit-icon"></span>
                       </a>
                       <a role="button" href="#" class="usebutton del-item-link" onclick="return false">
@@ -3064,7 +3275,7 @@
                       <a role="button" href="#" class="usebutton gradingPaneLink" rsf:id="studentGradingPaneLink">
                         <span aria-hidden="true" class="fa-list-ul fa-edit-icon"></span>
                       </a>
-                      <a role="button" rsf:id="edit-student" class="usebutton edit-student" data-bs-toggle="modal" data-bs-target="#student-dialog" aria-controls="student-dialog" aria-expanded="false" href="#" onclick="return false">
+                      <a role="button" rsf:id="edit-student" class="usebutton edit-student" aria-controls="edit-lesson-item-dialog" aria-expanded="false" href="#" onclick="return false">
                         <span aria-hidden="true" class="fa-edit fa-edit-icon"></span>
                       </a>
                       <a role="button" href="#" class="usebutton del-item-link" onclick="return false">
@@ -3249,7 +3460,7 @@
                       <a role="button" href="#" class="usebutton gradingPaneLink" rsf:id="questionGradingPaneLink">
                         <span aria-hidden="true" class="fa-list-ul fa-edit-icon"></span>
                       </a>
-                      <a role="button" rsf:id="edit-question" class="usebutton edit-question" data-bs-toggle="modal" data-bs-target="#question-dialog" aria-controls="question-dialog" aria-expanded="false" href="#" onclick="return false">
+                      <a role="button" rsf:id="edit-question" class="usebutton edit-question" aria-controls="edit-lesson-item-dialog" aria-expanded="false" href="#" onclick="return false">
                         <span aria-hidden="true" class="fa-edit fa-edit-icon"></span>
                       </a><a role="button" href="#" class="usebutton del-item-link" onclick="return false">
                         <span aria-hidden="true" class="fa-trash-o fa-edit-icon"></span>
@@ -3407,6 +3618,7 @@
         <p rsf:id="msg=simplepage.deletecommentsubmissionexist" id="simplepage.deletecommentsubmissionexist"></p>
         <p rsf:id="msg=simplepage.deletestudentsubmissionexist" id="simplepage.deletestudentsubmissionexist"></p>
         <p rsf:id="msg=simplepage.delete_page_confirm" id="simplepage.delete_page_confirm"></p>
+        <p rsf:id="msg=simplepage.checklist.external.link.details.broken" id="simplepage.checklist.external.link.details.broken"></p>
         <p rsf:id="msg=simplepage.delete" id="simplepage.delete"></p>
         <p rsf:id="msg=simplepage.cancel_message" id="simplepage.cancel_message"></p>
         <p rsf:id="msg=simplepage.delete_comment" id="simplepage.delete_comment"></p>

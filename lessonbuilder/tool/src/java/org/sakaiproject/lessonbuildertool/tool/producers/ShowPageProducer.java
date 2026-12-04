@@ -50,6 +50,7 @@ import org.sakaiproject.event.api.UsageSession;
 import org.sakaiproject.event.cover.UsageSessionService;
 import org.sakaiproject.exception.IdUnusedException;
 import org.sakaiproject.exception.PermissionException;
+import org.sakaiproject.exception.SakaiException;
 import org.sakaiproject.exception.TypeException;
 import org.sakaiproject.lessonbuildertool.ChecklistItemStatus;
 import org.sakaiproject.lessonbuildertool.ChecklistItemStatusImpl;
@@ -80,6 +81,7 @@ import org.sakaiproject.lessonbuildertool.tool.view.ExportCCViewParameters;
 import org.sakaiproject.lessonbuildertool.tool.view.FilePickerViewParameters;
 import org.sakaiproject.lessonbuildertool.tool.view.GeneralViewParameters;
 import org.sakaiproject.lessonbuildertool.tool.view.QuestionGradingPaneViewParameters;
+import org.sakaiproject.lessonbuildertool.util.LessonCommonSettingsUtil;
 import org.sakaiproject.lessonbuildertool.util.LessonConditionUtil;
 import org.sakaiproject.lessonbuildertool.util.SimplePageItemUtilities;
 import org.springframework.cache.Cache;
@@ -1150,6 +1152,11 @@ public class ShowPageProducer implements ViewComponentProducer, DefaultView, Nav
 		// file bigger)
 		if (canEditPage) {
 			createSubpageDialog(tofill, currentPage);
+			boolean studentPage = simplePageBean.isStudentPage(currentPage);
+			createTextDialog(tofill, studentPage);
+			if (!studentPage || itemList.stream().anyMatch(item -> item.getType() == SimplePageItem.CHECKLIST)) {
+				createChecklistDialog(tofill, itemList);
+			}
 		}
 
 		createDialogs(tofill, currentPage, pageItem, cssLink);
@@ -1712,6 +1719,10 @@ public class ShowPageProducer implements ViewComponentProducer, DefaultView, Nav
 							UIOutput.make(tableRow, "item-samewindow", Boolean.toString(i.isSameWindow()));
 
 							UIVerbatim.make(tableRow, "item-path", getItemPath(i));
+						} else if (i.getType() == SimplePageItem.VIDEO_TRAINING) {
+							UIOutput.make(tableRow, "type", Integer.valueOf(i.getType()).toString());
+							itemGroupString = simplePageBean.getItemGroupString(i, null, true);
+							UIOutput.make(tableRow, "item-groups", itemGroupString);
 						}
 
 					} // end of canEditPage
@@ -3008,8 +3019,10 @@ public class ShowPageProducer implements ViewComponentProducer, DefaultView, Nav
 						if (itemGroupTitles != null) {
 							itemGroupTitles = "[" + itemGroupTitles + "]";
 						}
-						if (canEditPage)
-							UIOutput.make(tableRow, "item-groups", itemGroupString);
+						if (canEditPage) {
+							UIOutput.make(tableRow, "announcements-item-groups", itemGroupString);
+							UIOutput.make(tableRow, "announcements-prerequisite", String.valueOf(i.isPrerequisite()));
+						}
 						if (itemGroupTitles != null)
 							UIOutput.make(tableRow, "announcements-groups-titles", itemGroupTitles);
 					}
@@ -3047,8 +3060,10 @@ public class ShowPageProducer implements ViewComponentProducer, DefaultView, Nav
 						if (itemGroupTitles != null) {
 							itemGroupTitles = "[" + itemGroupTitles + "]";
 						}
-						if (canEditPage)
-							UIOutput.make(tableRow, "item-groups", itemGroupString);
+						if (canEditPage) {
+							UIOutput.make(tableRow, "forum-summary-item-groups", itemGroupString);
+							UIOutput.make(tableRow, "forum-summary-prerequisite", String.valueOf(i.isPrerequisite()));
+						}
 						if (itemGroupTitles != null)
 							UIOutput.make(tableRow, "forum-summary-groups-titles", itemGroupTitles);
 					}
@@ -3078,6 +3093,7 @@ public class ShowPageProducer implements ViewComponentProducer, DefaultView, Nav
 					}
 				}else if(i.getType() == SimplePageItem.RESOURCE_FOLDER){
 					UIOutput.make(tableRow, "resourceFolderSpan");
+					String dataDirectory = i.getAttribute("dataDirectory") != null ? i.getAttribute("dataDirectory") : "";
 					if (canSeeAll) {
 						String itemGroupString = simplePageBean.getItemGroupString(i, null, true);
 						String itemGroupTitles = simplePageBean.getItemGroupTitles(itemGroupString, i);
@@ -3086,11 +3102,16 @@ public class ShowPageProducer implements ViewComponentProducer, DefaultView, Nav
 						}
 
 						UIOutput.make(tableRow, "resourceFolder-groups-titles", itemGroupTitles);
+						if (canEditPage) {
+							UIOutput.make(tableRow, "resourceFolder-item-groups", itemGroupString);
+							UIOutput.make(tableRow, "resourceFolder-prerequisite", String.valueOf(i.isPrerequisite()));
+							UIOutput.make(tableRow, "resourceFolder-id", String.valueOf(i.getId()));
+							UIOutput.make(tableRow, "resourceFolder-data-directory", dataDirectory);
+						}
 					}
 
 					if(canSeeAll || simplePageBean.isItemAvailable(i)) {
 						//get directory path from item's attribute
-						String dataDirectory = i.getAttribute("dataDirectory") != null ? i.getAttribute("dataDirectory") : "";
 						String collectionId = dataDirectory.replace("//", "/");
 						String[] folderPath = collectionId.split("/");
 						String folderName = folderPath[folderPath.length -1];
@@ -3113,11 +3134,7 @@ public class ShowPageProducer implements ViewComponentProducer, DefaultView, Nav
 					}
 					if (canEditPage) {
 						UIOutput.make(tableRow, "resourceFolder-td");
-						GeneralViewParameters eParams = new GeneralViewParameters();
-						eParams.setSendingPage(currentPage.getPageId());
-						eParams.setItemId(i.getId());
-						eParams.viewID = FolderPickerProducer.VIEW_ID;
-						UIInternalLink.make(tableRow, "edit-resourceFolder", (String)null, eParams);
+						UILink.make(tableRow, "edit-resourceFolder", (String) null, "");
 					}
 				}else if(i.getType() == SimplePageItem.CALENDAR){
 					UIOutput.make(tableRow, "calendarSpan");
@@ -3132,6 +3149,7 @@ public class ShowPageProducer implements ViewComponentProducer, DefaultView, Nav
 						}
 						if (canEditPage) {
 							UIOutput.make(tableRow, "calendar-item-groups", itemGroupString);
+							UIOutput.make(tableRow, "calendar-prerequisite", String.valueOf(i.isPrerequisite()));
 							String name = i.getName()!= null ? i.getName() : "" ;
 							UIOutput.make(tableRow, "calendar-name", name);
 							String description = i.getDescription()!= null ? i.getDescription() : "" ;
@@ -3493,11 +3511,10 @@ public class ShowPageProducer implements ViewComponentProducer, DefaultView, Nav
 
 						UIOutput.make(tableRow, "editchecklist-td").decorate(new UIFreeAttributeDecorator("title", messageLocator.getMessage("simplepage.edit-checklist").replace("{}", i.getName())));
 
-						GeneralViewParameters eParams = new GeneralViewParameters();
-						eParams.setSendingPage(currentPage.getPageId());
-						eParams.setItemId(i.getId());
-						eParams.viewID = ChecklistProducer.VIEW_ID;
-						UIInternalLink.make(tableRow, "edit-checklist", (String)null, eParams).decorate(new UIFreeAttributeDecorator("title", messageLocator.getMessage("simplepage.edit-checklist").replace("{}", i.getName())));
+						makeEditorLink(tableRow, "edit-checklist", i, itemGroupString, messageLocator.getMessage("simplepage.edit-checklist").replace("{}", i.getName()))
+								.decorate(new UIFreeAttributeDecorator("data-name", i.getName()))
+								.decorate(new UIFreeAttributeDecorator("data-description", StringUtils.defaultString(i.getDescription())))
+								.decorate(new UIFreeAttributeDecorator("data-attributes", StringUtils.defaultString(i.getAttributeString())));
 
 						GeneralViewParameters gvp = new GeneralViewParameters();
 						gvp.setSendingPage(currentPage.getPageId());
@@ -3518,8 +3535,10 @@ public class ShowPageProducer implements ViewComponentProducer, DefaultView, Nav
 						if (itemGroupTitles != null) {
 							itemGroupTitles = "[" + itemGroupTitles + "]";
 						}
-						if (canEditPage)
-							UIOutput.make(tableRow, "item-groups", itemGroupString);
+						if (canEditPage) {
+							UIOutput.make(tableRow, "twitter-item-groups", itemGroupString);
+							UIOutput.make(tableRow, "twitter-prerequisite", String.valueOf(i.isPrerequisite()));
+						}
 						if (itemGroupTitles != null)
 							UIOutput.make(tableRow, "twitter-groups-titles", itemGroupTitles);
 					}
@@ -3552,8 +3571,9 @@ public class ShowPageProducer implements ViewComponentProducer, DefaultView, Nav
 					// remaining type must be a block of HTML
 					UIOutput.make(tableRow, "itemSpan");
 
+					String itemGroupString = null;
 					if (canSeeAll) {
-					    String itemGroupString = simplePageBean.getItemGroupString(i, null, true);
+					    itemGroupString = simplePageBean.getItemGroupString(i, null, true);
 					    String itemGroupTitles = simplePageBean.getItemGroupTitles(itemGroupString, i);
 					    String subPagePath = null;
 					    if(!subPageTitleIncluded && httpServletRequest.getParameter("printall") != null)
@@ -3596,14 +3616,11 @@ public class ShowPageProducer implements ViewComponentProducer, DefaultView, Nav
 					    UIOutput.make(tableRow, "notAvailableText", messageLocator.getMessage("simplepage.textItemUnavailable"));
 					}
 
-					// editing is done using a special producer that calls FCK.
 					if (canEditPage) {
-						GeneralViewParameters eParams = new GeneralViewParameters();
-						eParams.setSendingPage(currentPage.getPageId());
-						eParams.setItemId(i.getId());
-						eParams.viewID = EditPageProducer.VIEW_ID;
-						UIOutput.make(tableRow, "edittext-td").decorate(new UIFreeAttributeDecorator("title", messageLocator.getMessage("simplepage.edit-title.textbox").replace("{}", Integer.toString(textboxcount))));
-						UIInternalLink.make(tableRow, "edit-link", (String)null, eParams).decorate(new UIFreeAttributeDecorator("title", messageLocator.getMessage("simplepage.edit-title.textbox").replace("{}", Integer.toString(textboxcount))));
+						String title = messageLocator.getMessage("simplepage.edit-title.textbox").replace("{}", Integer.toString(textboxcount));
+						UIOutput.make(tableRow, "edittext-td").decorate(new UIFreeAttributeDecorator("title", title));
+						makeEditorLink(tableRow, "edit-link", i, itemGroupString, title)
+								.decorate(new UIFreeAttributeDecorator("data-html", StringUtils.defaultString(i.getHtml())));
 						textboxcount++;
 					}
 				}
@@ -3623,6 +3640,9 @@ public class ShowPageProducer implements ViewComponentProducer, DefaultView, Nav
 	}
 
 	public void createDialogs(UIContainer tofill, SimplePage currentPage, SimplePageItem pageItem, CssResource cssLink) {
+		boolean showCommonGroups = !simplePageBean.isStudentPage(currentPage);
+		LessonCommonSettingsUtil.makeCommonSettings(simplePageBean, messageLocator, tofill, "lesson-item-common-settings",
+				true, showCommonGroups);
 		createEditItemDialog(tofill, currentPage, pageItem);
 		createAddMultimediaDialog(tofill, currentPage);
 		createEditMultimediaDialog(tofill, currentPage);
@@ -3641,6 +3661,7 @@ public class ShowPageProducer implements ViewComponentProducer, DefaultView, Nav
 		createLayoutDialog(tofill, currentPage);
 		createDeleteItemDialog(tofill, currentPage);
 		createAnnouncementsDialog(tofill, currentPage);
+		createFolderDialog(tofill, currentPage);
 		createColumnDialog(tofill, currentPage);
 	}
 
@@ -3948,22 +3969,9 @@ public class ShowPageProducer implements ViewComponentProducer, DefaultView, Nav
 				fake = true; // need to set this in case it's available for missing entity
 			}
 		} else if (i.getType() == SimplePageItem.CHECKLIST) {
-			if (usable) {
-				if (i.isPrerequisite()) {
-					simplePageBean.checkItemPermissions(i, true);
-				}
-				GeneralViewParameters view = new GeneralViewParameters(ChecklistProducer.VIEW_ID);
-				view.setSendingPage(currentPage.getPageId());
-				view.setItemId(i.getId());
-				UILink link = UIInternalLink.make(container, "link", view);
-				link.decorate(new UIFreeAttributeDecorator("lessonbuilderitem", itemString));
-				if (! available)
-				    fakeDisableLink(link, messageLocator);
-			} else {
-				if (i.isPrerequisite()) {
-					simplePageBean.checkItemPermissions(i, false);
-				}
-				fake = true; // need to set this in case it's available for missing entity
+			fake = true;
+			if (i.isPrerequisite()) {
+				simplePageBean.checkItemPermissions(i, usable);
 			}
 		} else if (i.getType() == SimplePageItem.BLTI) {
 		    LessonEntity lessonEntity = (bltiEntity == null ? null : bltiEntity.getEntity(i.getSakaiId()));
@@ -4190,6 +4198,7 @@ public class ShowPageProducer implements ViewComponentProducer, DefaultView, Nav
 		String[] labels = {"5","10","25","50","100","1000"};
 		UIOutput.make(form, "numberDropdownLabel", messageLocator.getMessage("simplepage.number-dropdown-label"));
 		UISelect.make(form, "numberDropdown", options, labels, "#{simplePageBean.twitterDropDown}","5");
+		UIBoundBoolean.make(form, "twitter-prerequisite", "#{simplePageBean.prerequisite}", false);
 		UICommand.make(form, "twitter-add-item", messageLocator.getMessage("simplepage.save_message"), "#{simplePageBean.addTwitterTimeline}");
 		UICommand.make(form, "twitter-cancel", messageLocator.getMessage("simplepage.cancel"), null);
 		UICommand.make(form, "delete-twitter-item", messageLocator.getMessage("simplepage.delete"), "#{simplePageBean.deleteItem}");
@@ -4291,6 +4300,7 @@ public class ShowPageProducer implements ViewComponentProducer, DefaultView, Nav
 		String[] labels = {"5", "10", "15", "20", "30", "50"};
 		UIOutput.make(form, "forumNumberDropdownLabel", messageLocator.getMessage("simplepage.forum-number-dropdown-label"));
 		UISelect.make(form, "forumNumberDropdown", options, labels, "#{simplePageBean.forumSummaryDropDown}", "5");
+		UIBoundBoolean.make(form, "forum-summary-prerequisite", "#{simplePageBean.prerequisite}", false);
 		UICommand.make(form, "forum-summary-add-item", messageLocator.getMessage("simplepage.save_message"), "#{simplePageBean.addForumSummary}");
 		UIInput.make(form, "forum-summary-add-before", "#{simplePageBean.addBefore}");
 		UICommand.make(form, "forum-summary-cancel", messageLocator.getMessage("simplepage.cancel"), null);
@@ -4324,7 +4334,6 @@ public class ShowPageProducer implements ViewComponentProducer, DefaultView, Nav
 		layoutlink.decorate(new UITooltipDecorator(messageLocator.getMessage("simplepage.layout-descrip")));
 
 		// add content menu
-		createToolBarLink(EditPageProducer.VIEW_ID, tofill, "add-text1", null, currentPage, "simplepage.text.tooltip").setItemId(null);
 		createFilePickerToolBarLink(ResourcePickerProducer.VIEW_ID, tofill, "add-resource1", null, false, false,  currentPage, "simplepage.resource.tooltip");
 		createFilePickerToolBarLink(ResourcePickerProducer.VIEW_ID, tofill, "add-multimedia1", null, true, false, currentPage, "simplepage.multimedia.tooltip");
 		UIInternalLink.makeURL(tofill, "subpage-link1", "#").
@@ -4332,12 +4341,14 @@ public class ShowPageProducer implements ViewComponentProducer, DefaultView, Nav
 		UIInternalLink.makeURL(tofill, "addcontent", "#").
 		    decorate(new UITooltipDecorator(messageLocator.getMessage("simplepage.add-item-page")));
 
-		createToolBarLink(EditPageProducer.VIEW_ID, tofill, "add-text", "simplepage.text", currentPage, "simplepage.text.tooltip").setItemId(null);
+		UIInternalLink.makeURL(tofill, "add-text", "#").decorate(new UITooltipDecorator(messageLocator.getMessage("simplepage.text.tooltip")));
 		createFilePickerToolBarLink(ResourcePickerProducer.VIEW_ID, tofill, "add-multimedia", "simplepage.multimedia", true, false, currentPage, "simplepage.multimedia.tooltip");
 		createFilePickerToolBarLink(ResourcePickerProducer.VIEW_ID, tofill, "add-resource", "simplepage.resource", false, false,  currentPage, "simplepage.resource.tooltip");
 		boolean showAddResourceFolderLink = serverConfigurationService.getBoolean("lessonbuilder.show.resource.folder.link", true);
 		if (showAddResourceFolderLink){
-			createToolBarLink(FolderPickerProducer.VIEW_ID, tofill, "add-folder", "simplepage.folder", currentPage, "simplepage.addfolder.tooltip").setItemId(null);
+			UIOutput.make(tofill, "folder-li");
+			UILink.make(tofill, "add-folder", messageLocator.getMessage("simplepage.folder"), "#")
+				.decorate(new UITooltipDecorator(messageLocator.getMessage("simplepage.addfolder.tooltip")));
 		}
 		UIComponent subpagelink = UIInternalLink.makeURL(tofill, "subpage-link", "#");
 		subpagelink.decorate(new UITooltipDecorator(messageLocator.getMessage("simplepage.subpage-descrip")));
@@ -4396,7 +4407,7 @@ public class ShowPageProducer implements ViewComponentProducer, DefaultView, Nav
 		    createToolBarLink(ForumPickerProducer.VIEW_ID, tofill, "add-forum", "simplepage.forum-descrip", currentPage, "simplepage.forum.tooltip");
 
 		    UIOutput.make(tofill, "checklist-li");
-		    createToolBarLink(ChecklistProducer.VIEW_ID, tofill, "add-checklist", "simplepage.checklist", currentPage, "simplepage.checklist");
+		    UIInternalLink.makeURL(tofill, "add-checklist", "#").decorate(new UITooltipDecorator(messageLocator.getMessage("simplepage.checklist")));
 
 		    UIOutput.make(tofill, "question-li");
 		    UIComponent questionlink = UIInternalLink.makeURL(tofill, "question-link", "#");
@@ -4506,6 +4517,7 @@ public class ShowPageProducer implements ViewComponentProducer, DefaultView, Nav
 		UISelect buttonColors = UISelect.make(form, "subpage-btncolor", SimplePageBean.NewColors, simplePageBean.getNewColorLabelsI18n(), "#{simplePageBean.buttonColor}", SimplePageBean.NewColors[0]);
 
 		UIInput.make(form, "subpage-add-before", "#{simplePageBean.addBefore}");
+		UIBoundBoolean.make(form, "subpage-prerequisite", "#{simplePageBean.prerequisite}", false);
 		UICommand.make(form, "create-subpage", messageLocator.getMessage("simplepage.create"), "#{simplePageBean.createSubpage}");
 		UICommand.make(form, "cancel-subpage", messageLocator.getMessage("simplepage.cancel"), null);
 
@@ -4710,6 +4722,37 @@ public class ShowPageProducer implements ViewComponentProducer, DefaultView, Nav
 		}
 
 	}
+	private void createFolderDialog(UIContainer tofill, SimplePage currentPage) {
+		UIOutput.make(tofill, "folder-dialog").decorate(new UIFreeAttributeDecorator("title", messageLocator.getMessage("simplepage.folder")));
+		UIForm form = UIForm.make(tofill, "folder-form");
+		makeCsrf(form, "csrf-folder");
+		UIInput.make(form, "folder-item-id", "#{simplePageBean.itemId}");
+		UIInput.make(form, "folder-add-before", "#{simplePageBean.addBefore}");
+		UIBoundBoolean.make(form, "folder-prerequisite", "#{simplePageBean.prerequisite}", false);
+		UICommand.make(form, "folder-cancel", messageLocator.getMessage("simplepage.cancel"), null);
+		UICommand.make(form, "folder-delete", messageLocator.getMessage("simplepage.delete"), "#{simplePageBean.deleteItem}");
+
+		String path = contentHostingService.getSiteCollection(simplePageBean.getCurrentSiteId());
+		UIOutput.make(form, "folder-top-folder", simplePageBean.getCurrentSite().getTitle());
+		UIOutput.make(form, "folder-site-collection", path);
+		try {
+			if (contentHostingService.getCollectionSize(path) > 0) {
+				UIOutput.make(form, "folder-picker-content");
+				UIInput.make(form, "folder-path", "#{simplePageBean.folderPath}", path);
+				UIOutput.make(form, "folder-choose-label", messageLocator.getMessage("simplepage.choose.folder"));
+				LessonConditionUtil.makeConditionPicker(simplePageBean, form, "folder-condition-picker");
+				UICommand.make(form, "folder-submit", messageLocator.getMessage("simplepage.save_message"), "#{simplePageBean.folderPickerSubmit}");
+			} else {
+				UIOutput.make(form, "folder-error-div");
+				UIOutput.make(form, "folder-error", messageLocator.getMessage("simplepage.no_resource_folder"));
+			}
+		} catch (SakaiException se) {
+			log.warn("Failed to get size for collection: {}", simplePageBean.getCurrentSiteId(), se);
+			UIOutput.make(form, "folder-error-div");
+			UIOutput.make(form, "folder-error", messageLocator.getMessage("simplepage.no_resource_folder"));
+		}
+	}
+
 	//To display dialog to add Announcements widget in Lessons
 	private void createAnnouncementsDialog(UIContainer tofill, SimplePage currentPage){
 		UIOutput.make(tofill, "add-announcements-dialog").decorate(new UIFreeAttributeDecorator("title", messageLocator.getMessage("simplepage.announcementsLinkText")));
@@ -4728,6 +4771,7 @@ public class ShowPageProducer implements ViewComponentProducer, DefaultView, Nav
 		String[] labels = {"5","10","15","20","30","50"};
 		UIOutput.make(form, "announcementsNumberDropdownLabel", messageLocator.getMessage("simplepage.announcements-number-dropdown-label"));
 		UISelect.make(form, "announcementsNumberDropdown", options, labels, "#{simplePageBean.announcementsDropdown}","5");
+		UIBoundBoolean.make(form, "announcements-prerequisite", "#{simplePageBean.prerequisite}", false);
 		UICommand.make(form, "announcements-add-item", messageLocator.getMessage("simplepage.save_message"), "#{simplePageBean.addAnnouncements}");
 		UIInput.make(form, "announcements-add-before", "#{simplePageBean.addBefore}");
 		UICommand.make(form, "announcements-cancel", messageLocator.getMessage("simplepage.cancel"), null);
@@ -4996,10 +5040,6 @@ public class ShowPageProducer implements ViewComponentProducer, DefaultView, Nav
 		UICommand.make(form, "update-youtube", messageLocator.getMessage("simplepage.edit"), "#{simplePageBean.updateYoutube}");
 		UICommand.make(form, "cancel-youtube", messageLocator.getMessage("simplepage.cancel"), null);
 		UIBoundBoolean.make(form, "youtube-prerequisite", "#{simplePageBean.prerequisite}",false);
-		
-		if(!simplePageBean.isStudentPage(currentPage)) {
-			UIOutput.make(form, "editgroups-youtube");
-		}
 	}
 
 	private void createMovieDialog(UIContainer tofill, SimplePage currentPage) {
@@ -5262,6 +5302,60 @@ public class ShowPageProducer implements ViewComponentProducer, DefaultView, Nav
 		UICommand.make(form, "remove-page-cancel", messageLocator.getMessage("simplepage.cancel"), "#{simplePageBean.cancel}");
 	}
 
+	private UIComponent makeEditorLink(UIContainer parent, String id, SimplePageItem item, String groups, String title) {
+		return UIInternalLink.makeURL(parent, id, "#")
+				.decorate(new UITooltipDecorator(title))
+				.decorate(new UIFreeAttributeDecorator("data-item-id", String.valueOf(item.getId())))
+				.decorate(new UIFreeAttributeDecorator("data-prerequisite", String.valueOf(item.isPrerequisite())))
+				.decorate(new UIFreeAttributeDecorator("data-groups", StringUtils.defaultString(groups)));
+	}
+
+	private UIForm makeEditorForm(UIContainer parent, String type, String saveMethod) {
+		UIOutput.make(parent, type + "-dialog");
+		UIForm form = UIForm.make(parent, type + "-form");
+		makeCsrf(form, type + "-csrf");
+		UIInput.make(form, type + "-item-id", "#{simplePageBean.itemId}", "-1");
+		UIInput.make(form, type + "-add-before", "#{simplePageBean.addBefore}", "");
+		UICommand.make(form, type + "-save", messageLocator.getMessage("simplepage.save_message"), saveMethod);
+		UICommand.make(form, type + "-delete", messageLocator.getMessage("simplepage.delete"), "#{simplePageBean.deleteItem}");
+		return form;
+	}
+
+	private void createTextDialog(UIContainer parent, boolean studentPage) {
+		UIForm form = makeEditorForm(parent, "text", "#{simplePageBean.submit}");
+		UIInput.make(form, "text-contents", "#{simplePageBean.contents}", "");
+		UIComponent settings = UIOutput.make(form, "text-settings");
+		if (studentPage) {
+			settings.decorate(new UIFreeAttributeDecorator("hidden", "hidden"));
+		} else {
+			UIBoundBoolean.make(form, "text-prerequisite", "#{simplePageBean.prerequisite}", false);
+			LessonConditionUtil.makeConditionPicker(simplePageBean, form, "text-condition-picker");
+		}
+	}
+
+	private void createChecklistDialog(UIContainer parent, List<SimplePageItem> items) {
+		UIForm form = makeEditorForm(parent, "checklist", "#{simplePageBean.addChecklist}");
+		UIInput.make(form, "checklist-name", "#{simplePageBean.name}", "");
+		UIBoundBoolean.make(form, "checklist-hide-name", "#{simplePageBean.nameHidden}", false);
+		UIInput.make(form, "checklist-description", "#{simplePageBean.description}", "");
+		UIBoundBoolean.make(form, "checklist-prerequisite", "#{simplePageBean.prerequisite}", false);
+		UIInput.make(form, "checklist-entry-data", "#{simplePageBean.addChecklistItemData}", "");
+		UISelect.make(form, "checklist-indent", new String[] {"0","1","2","3","4","5","6","7","8"}, "#{simplePageBean.indentLevel}", "0");
+		UIInput.make(form, "checklist-css", "#{simplePageBean.customCssClass}", "");
+
+		List<String> values = new ArrayList<>();
+		List<String> labels = new ArrayList<>();
+		values.add("");
+		labels.add(messageLocator.getMessage("simplepage.default-user"));
+		for (SimplePageItem item : items) {
+			if (ChecklistProducer.canLinkTo(item)) {
+				values.add(String.valueOf(item.getId()));
+				labels.add(SimplePageItemUtilities.getDisplayName(item));
+			}
+		}
+		UISelect.make(form, "checklist-entry-link", values.toArray(String[]::new), labels.toArray(String[]::new), null, "");
+	}
+
 	private void createCommentsDialog(UIContainer tofill) {
 		UIOutput.make(tofill, "comments-dialog").decorate(new UIFreeAttributeDecorator("title", messageLocator.getMessage("simplepage.edit_commentslink")));
 
@@ -5330,11 +5424,11 @@ public class ShowPageProducer implements ViewComponentProducer, DefaultView, Nav
 		UIBoundBoolean.make(form, "student-graded", "#{simplePageBean.graded}");
 		UIInput.make(form, "student-max", "#{simplePageBean.maxPoints}");
 		
-		UIOutput gradeBook = UIOutput.make(form, "gradeBookStudentsDiv");
-		UIOutput gradeBook2 = UIOutput.make(form, "gradeBookStudentCommentsDiv");
+		UIOutput.make(form, "gradeBookStudentsDiv");
+		UIOutput.make(form, "gradeBookStudentCommentsDiv");
+		UIOutput studentGradebookSection = UIOutput.make(form, "studentGradebookSection");
 		if(!simplePageBean.isGradebookExists()) {
-			gradeBook.decorate(new UIStyleDecorator("noDisplay"));
-			gradeBook2.decorate(new UIStyleDecorator("noDisplay"));
+			studentGradebookSection.decorate(new UIStyleDecorator("noDisplay"));
 		}
 		UIBoundBoolean.make(form, "student-comments-graded", "#{simplePageBean.sGraded}");
 		UIInput.make(form, "student-comments-max", "#{simplePageBean.sMaxPoints}");
