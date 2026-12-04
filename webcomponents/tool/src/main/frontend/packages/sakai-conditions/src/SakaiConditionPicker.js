@@ -114,7 +114,7 @@ export class SakaiConditionPicker extends ConditionElement {
     const parent = this._parent(operator);
     if (!parent?.subConditions?.length) { return nothing; }
     return html`<div class="conditions">
-      <b>${this._i18n[operator === ConditionOperator.AND ? "existing_prereq_conditions_and" : "existing_prereq_conditions_or"]}</b>
+      <span class="condition-heading">${this._i18n[operator === ConditionOperator.AND ? "existing_prereq_conditions_and" : "existing_prereq_conditions_or"]}</span>
       ${repeat(parent.subConditions, condition => condition.id, condition => html`
         <div class="condition-row">
           <sakai-condition-text .condition=${condition}
@@ -130,8 +130,8 @@ export class SakaiConditionPicker extends ConditionElement {
     const available = this._availableItems.some(item => item.conditions.some(condition => !this._savedIds.has(condition.id)));
     return html`${this._status()}
       ${available ? html`
-        <b>${this._i18n.pick_condition_as_prereq}</b>
-        <div class="condition-form">
+        <span class="condition-heading">${this._i18n.pick_condition_as_prereq}</span>
+        <div class="condition-form condition-form--pick">
           <label>${this._i18n.condition}
             <select class="form-select" .value=${this._selected} ?disabled=${this._saving || this._loading}
                 @change=${event => { this._selected = event.target.value; }}>
@@ -151,9 +151,11 @@ export class SakaiConditionPicker extends ConditionElement {
                   ${this._i18n[`conjunction_${operator.toLowerCase()}`]}</option>`)}
             </select>
           </label>
-          <button type="button" class="btn btn-primary" ?disabled=${!this._selected || this._saving || this._loading}
-              @click=${this._addSubCondition}>${this._i18n[this._saving ? "saving_condition_as_prereq" : "add_condition_as_prereq"]}</button>
-        </div>` : this._loading ? nothing : html`<div class="alert alert-info">${this._i18n.no_condition_to_pick}</div>`}
+          <div class="condition-form-actions">
+            <button type="button" class="btn btn-primary" ?disabled=${!this._selected || this._saving || this._loading}
+                @click=${this._addSubCondition}>${this._i18n[this._saving ? "saving_condition_as_prereq" : "add_condition_as_prereq"]}</button>
+          </div>
+        </div>` : this._loading ? nothing : html`<div class="sak-banner-info">${this._i18n.no_condition_to_pick}</div>`}
       ${this._renderPrerequisites(ConditionOperator.AND)}
       ${this._renderPrerequisites(ConditionOperator.OR)}`;
   }

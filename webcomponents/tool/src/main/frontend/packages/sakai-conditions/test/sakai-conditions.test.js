@@ -129,7 +129,7 @@ describe("Lessons Lit condition controls", () => {
     fetchMock.get("/api/sites/site/conditions", []);
     const el = await fixture(html`<sakai-condition-picker site-id="site" tool-id="sakai.lessonbuildertool"
         item-id="target" lesson-items='[]'></sakai-condition-picker>`);
-    await waitUntil(() => el.renderRoot.querySelector(".alert-info"));
+    await waitUntil(() => el.renderRoot.querySelector(".sak-banner-info"));
     expect(el.renderRoot.querySelector("select")).not.to.exist;
     expect(fetchMock.callHistory.calls().some(call => call.url.includes("/direct/lessons/"))).to.be.false;
   });

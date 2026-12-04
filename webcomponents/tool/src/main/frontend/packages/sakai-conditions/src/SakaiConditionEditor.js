@@ -85,25 +85,26 @@ export class SakaiConditionEditor extends ConditionElement {
   render() {
     if (!this._i18n) { return nothing; }
     return html`${this._status()}
-      <b>${this.labelCreateCondition ?? this._i18n.create_condition_for_this_item}</b>
-      <div class="condition-form">
-        <label>${this._i18n.form_require_item_points}
-          <select class="form-select" .value=${this._operator} ?disabled=${this._saving || this._loading}
-              @change=${event => { this._operator = event.target.value; }}>
-            ${CONDITION_OPERATORS.map(operator => html`<option value=${operator} ?selected=${operator === this._operator}>
-              ${formatOperator(this._i18n, operator)}</option>`)}
-          </select>
-        </label>
-        <label><input type="text" class="form-control argument" aria-label=${this._i18n.points}
+      <span class="condition-heading">${this.labelCreateCondition ?? this._i18n.create_condition_for_this_item}</span>
+      <div class="condition-form condition-form--score">
+        <span class="condition-form__prompt">${this._i18n.form_require_item_points}</span>
+        <select class="form-select condition-form__operator" aria-label=${this._i18n.form_require_item_points}
+            .value=${this._operator} ?disabled=${this._saving || this._loading}
+            @change=${event => { this._operator = event.target.value; }}>
+          ${CONDITION_OPERATORS.map(operator => html`<option value=${operator} ?selected=${operator === this._operator}>
+            ${formatOperator(this._i18n, operator)}</option>`)}
+        </select>
+        <input type="text" class="form-control condition-form__points argument" aria-label=${this._i18n.points}
             .value=${this._argument} ?disabled=${this._saving || this._loading}
-            @input=${event => { this._argument = event.target.value; }}>${this._i18n.points}</label>
+            @input=${event => { this._argument = event.target.value; }}>
+        <span>${this._i18n.points}</span>
         <button type="button" class="btn btn-primary" @click=${this._addCondition}
             ?disabled=${!this._inputValid || this._saving || this._loading}>
           ${this._i18n[this._saving ? "saving_condition" : "add_condition"]}
         </button>
       </div>
       ${this._conditions.length ? html`<div class="conditions">
-        <b>${this.labelExistingConditions ?? this._i18n.existing_conditions_for_this_item}</b>
+        <span class="condition-heading">${this.labelExistingConditions ?? this._i18n.existing_conditions_for_this_item}</span>
         ${repeat(this._conditions, condition => condition.id, condition => html`
           <div class="condition-row">
             <sakai-condition-text .condition=${condition}></sakai-condition-text>
