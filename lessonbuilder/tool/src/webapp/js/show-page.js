@@ -355,6 +355,8 @@ $(document).ready(function () {
       $("#change-resource-version-p").hide();
       $("#change-blti-p").hide();
       $("#change-page-p").hide();
+      $("#edit-item-object-p").hide();
+      $("#edit-item-settings-p").hide();
       $(".pageItem").hide();
       $("#newwindowstuff").hide();
       $("#formatstuff").hide();
