@@ -1616,7 +1616,9 @@ public class SimplePageBean {
 				// specified itemid means we're updating an existing one
 				if (itemId != null && itemId != -1) {
 					item = findItem(itemId);
-					
+					if (item == null || item.getType() != SimplePageItem.TEXT) {
+						return "permission-failed";
+					}
 				} else {
 					item = appendItem("", "", SimplePageItem.TEXT);
 				}
@@ -1661,6 +1663,9 @@ public class SimplePageBean {
 		SimplePageItem item;
 		if (itemId != null && itemId != -1) {
 			item = findItem(itemId);
+			if (item == null || item.getType() != SimplePageItem.CHECKLIST) {
+				return "permission-failed";
+			}
 		} else {
 			// Adding a checklist to the page
 			item = appendItem("", messageLocator.getMessage("simplepage.checklistName"), SimplePageItem.CHECKLIST);
@@ -1668,7 +1673,7 @@ public class SimplePageBean {
 
 		item.setName(checklistName);
 		item.setDescription(description);
-		setItemGroups(item, selectedGroups);
+		applyCommonSettings(item, prerequisite, null, selectedGroups);
 
 		// Set the indent level for this item
 		item.setAttribute(SimplePageItem.INDENT, indentLevel);
@@ -3203,6 +3208,7 @@ public class SimplePageBean {
 		    i.setName(subpage.getTitle());
 		}
 
+		applyCommonSettings(i, prerequisite, null, selectedGroups);
 		saveOrUpdate(i);
 
 		if (makeNewPage) {
@@ -3348,8 +3354,6 @@ public class SimplePageBean {
 		} else {
 			i.setName(name);
 			i.setDescription(description);
-			i.setRequired(required);
-			i.setPrerequisite(prerequisite);
 			i.setSubrequirement(subrequirement);
 			i.setNextPage(subpageNext);
 			if (subpageButton)
@@ -3405,15 +3409,31 @@ public class SimplePageBean {
 					page.setHiddenFromNavigation(hidePageFromNavigation);
 					update(page);
 				}
-			} else {
-				checkControlGroup(i, i.isPrerequisite());
 			}
 
-			setItemGroups(i, selectedGroups);
+			applyCommonSettings(i, prerequisite, required, selectedGroups);
 			update(i);
 
 			return "successEdit"; // Shouldn't reload page
 		}
+	}
+
+	/**
+	 * Shared prerequisite / required / groups update used by single-item editors and Ajax bulk.
+	 * @param required null means leave the existing required flag unchanged
+	 */
+	public void applyCommonSettings(SimplePageItem item, boolean prerequisiteFlag, Boolean requiredFlag, String[] groups) {
+		if (item == null) {
+			return;
+		}
+		item.setPrerequisite(prerequisiteFlag);
+		if (requiredFlag != null) {
+			item.setRequired(requiredFlag.booleanValue());
+		}
+		if (item.getType() != SimplePageItem.PAGE) {
+			checkControlGroup(item, prerequisiteFlag);
+		}
+		setItemGroups(item, groups != null ? groups : new String[0]);
 	}
 
     // Set access control for an item to the state requested by i.isPrerequisite().
@@ -4098,6 +4118,8 @@ public class SimplePageBean {
 	       case SimplePageItem.TWITTER:
 	       case SimplePageItem.STUDENT_CONTENT:
 	       case SimplePageItem.CALENDAR:
+	       case SimplePageItem.ANNOUNCEMENTS:
+	       case SimplePageItem.FORUM_SUMMARY:
 		   return getLBItemGroups(i); // for all native LB objects
 	       default:
 	    	   return null;
@@ -4333,6 +4355,9 @@ public class SimplePageBean {
 	   case SimplePageItem.QUESTION:
 	   case SimplePageItem.STUDENT_CONTENT:
 	   case SimplePageItem.CALENDAR:
+	   case SimplePageItem.ANNOUNCEMENTS:
+	   case SimplePageItem.FORUM_SUMMARY:
+	   case SimplePageItem.RESOURCE_FOLDER:
 	       return setLBItemGroups(i, groups);
 	   case SimplePageItem.BREAK:
 	       return null;  // better not actually happen
@@ -4746,8 +4771,7 @@ public class SimplePageBean {
 			i.setWidth(width);
 			i.setAlt(alt);
 			i.setDescription(description);
-			i.setPrerequisite(this.prerequisite);
-			setItemGroups(i, selectedGroups);
+			applyCommonSettings(i, this.prerequisite, null, selectedGroups);
 			update(i);
 			return "success";
 		} else {
@@ -7566,9 +7590,7 @@ public class SimplePageBean {
 		item.setHeight(height);
 		item.setWidth(width);
 		item.setDescription(description);
-		item.setPrerequisite(this.prerequisite);
-
-		setItemGroups(item, selectedGroups);
+		applyCommonSettings(item, this.prerequisite, null, selectedGroups);
 		update(item);
 
 	}
@@ -7643,10 +7665,8 @@ public class SimplePageBean {
 		item.setHeight(height);
 		item.setWidth(width);
 		item.setDescription(description);
-		item.setPrerequisite(prerequisite);
 		item.setHtml(mimetype);
-
-		setItemGroups(item, selectedGroups);
+		applyCommonSettings(item, prerequisite, null, selectedGroups);
 		update(item);
 
 	}
@@ -7809,8 +7829,6 @@ public class SimplePageBean {
 			SimplePageItem comment = findItem(itemId);
 
 			comment.setAnonymous(anonymous);
-			comment.setRequired(required);
-			comment.setPrerequisite(prerequisite);
 
 			if (maxPoints == null || maxPoints.equals("")) {
 				maxPoints = "1";
@@ -7908,7 +7926,7 @@ public class SimplePageBean {
 				selectedGroups = new String[] {};
 			}
 
-			setItemGroups(comment, selectedGroups);
+			applyCommonSettings(comment, prerequisite, required, selectedGroups);
 
 			// Create or update a task
 			String reference = "/lessonbuilder/item/" + comment.getId();
@@ -8330,10 +8348,7 @@ public class SimplePageBean {
 
 		}
 
-		item.setRequired(required);
-		item.setPrerequisite(prerequisite);
-
-		setItemGroups(item, selectedGroups);
+		applyCommonSettings(item, prerequisite, required, selectedGroups);
 
 		saveOrUpdate(item);
 
@@ -8630,8 +8645,6 @@ public class SimplePageBean {
 			page.setAnonymous(anonymous);
 			page.setShowComments(comments);
 			page.setForcedCommentsAnonymous(forcedAnon);
-			page.setRequired(required);
-			page.setPrerequisite(prerequisite);
 			page.setGroupOwned(groupOwned);
 			if (groupOwnedIndividual)
 			    page.setAttribute("group-eval-individual", "true");
@@ -8755,7 +8768,7 @@ public class SimplePageBean {
 				ungradeStudentPageComments(page);
 			}
 
-			setItemGroups(page, selectedGroups);
+			applyCommonSettings(page, prerequisite, required, selectedGroups);
 
 			// Create or update a task
 			String reference = "/lessonbuilder/item/" + itemId;
@@ -9507,8 +9520,7 @@ public class SimplePageBean {
 			//setting height in the item attribute
 			item.setAttribute("height", announcementsHeight);
 			item.setAttribute("numberOfAnnouncements", announcementsDropdown);
-			item.setPrerequisite(this.prerequisite);
-			setItemGroups(item, selectedGroups);
+			applyCommonSettings(item, this.prerequisite, null, selectedGroups);
 			saveOrUpdate(item);
 		}else{
 			status = "cancel";
@@ -9735,8 +9747,7 @@ public class SimplePageBean {
 			//setting forum height variable value in the attribute
 			item.setAttribute("height", forumSummaryHeight);
 			item.setAttribute("numberOfConversations", forumSummaryDropDown);
-			item.setPrerequisite(this.prerequisite);
-			setItemGroups(item, selectedGroups);
+			applyCommonSettings(item, this.prerequisite, null, selectedGroups);
 			saveOrUpdate(item);
 		} else {
 			status = "cancel";
@@ -9846,8 +9857,7 @@ public class SimplePageBean {
 			item.setAttribute("height", twitterWidgetHeight);
 			item.setAttribute("username", twitterUsername);
 			item.setAttribute("numberOfTweets", twitterDropDown );
-			item.setPrerequisite(this.prerequisite);
-			setItemGroups(item, selectedGroups);
+			applyCommonSettings(item, this.prerequisite, null, selectedGroups);
 			update(item);
 
 		} else {

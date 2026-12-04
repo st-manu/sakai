@@ -700,6 +700,65 @@ public class AjaxServer extends HttpServlet
 		return item;
 	}
 
+    public static String updateCommonSettings(String itemId, String prerequisite, String required,
+	    String[] groups, String csrfToken) {
+	if (itemId == null) {
+	    log.error("Ajax updateCommonSettings passed null itemid");
+	    return null;
+	}
+
+	simplePageToolDao.setRefreshMode();
+
+	itemId = itemId.trim();
+	SimplePageItem item = null;
+	SimplePage page = null;
+	String siteId = null;
+	try {
+	    item = simplePageToolDao.findItem(Long.parseLong(itemId));
+	    page = simplePageToolDao.getPage(item.getPageId());
+	    siteId = page.getSiteId();
+	} catch (Exception e) {
+	    log.error("Ajax updateCommonSettings passed invalid data " + e);
+	    return null;
+	}
+	if (siteId == null) {
+	    log.error("Ajax updateCommonSettings passed null site id");
+	    return null;
+	}
+
+	if (!lessonsAccess.canEditPage(siteId, page) || !checkCsrf(csrfToken)) {
+	    log.error("Ajax updateCommonSettings passed itemid " + itemId + " but user doesn't have permission");
+	    return null;
+	}
+
+	boolean prerequisiteFlag = "true".equalsIgnoreCase(prerequisite) || "on".equalsIgnoreCase(prerequisite) || "1".equals(prerequisite);
+	item.setPrerequisite(prerequisiteFlag);
+	if (required != null && !required.isBlank()) {
+	    boolean requiredFlag = "true".equalsIgnoreCase(required) || "on".equalsIgnoreCase(required) || "1".equals(required);
+	    item.setRequired(requiredFlag);
+	}
+
+	String groupString = null;
+	if (groups != null) {
+	    StringBuilder sb = new StringBuilder();
+	    for (String group : groups) {
+		if (group == null || group.isBlank() || "-1".equals(group)) {
+		    continue;
+		}
+		if (sb.length() > 0) {
+		    sb.append(',');
+		}
+		sb.append(group.trim());
+	    }
+	    if (sb.length() > 0) {
+		groupString = sb.toString();
+	    }
+	}
+	item.setGroups(groupString);
+	simplePageToolDao.quickUpdate(item);
+	return "ok";
+    }
+
     public static String deleteItem(String itemId, String csrfToken) {
 	if (itemId == null) {
 	    log.error("Ajax deleteBreak passed null itemid");
@@ -895,6 +954,13 @@ public class AjaxServer extends HttpServlet
 	  String itemId = req.getParameter("itemid");
 	  String csrfToken = req.getParameter("csrf");
 	  out.println(deleteItem(itemId, csrfToken));
+      } else if (op.equals("updatecommonsettings")) {
+	  String itemId = req.getParameter("itemid");
+	  String prerequisite = req.getParameter("prerequisite");
+	  String required = req.getParameter("required");
+	  String[] groups = req.getParameterValues("groups");
+	  String csrfToken = req.getParameter("csrf");
+	  out.println(updateCommonSettings(itemId, prerequisite, required, groups, csrfToken));
       } else if (op.equals("islogged")) {
 	  String itemId = req.getParameter("itemid");
 	  out.println(isLogged(itemId));
