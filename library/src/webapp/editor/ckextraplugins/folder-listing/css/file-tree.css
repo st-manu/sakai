@@ -16,8 +16,8 @@ ul.jqueryFileTree li {
   position: relative;
 }
 ul.jqueryFileTree li:before{
-  content: "\f114";
-  font-family: FontAwesome;
+  content: "\f3d7";
+  font-family: "bootstrap-icons";
   float: left;
 }
 
@@ -72,8 +72,8 @@ ul.jqueryFileTree a:hover {
 }
 
 .jqueryFileTree li a .icons .description:before{
-  content: "\f129";
-  font-family: FontAwesome;
+  content: "\f431";
+  font-family: "bootstrap-icons";
 }
 
 
