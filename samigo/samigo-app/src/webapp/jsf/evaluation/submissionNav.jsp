@@ -5,7 +5,7 @@
         <f:actionListener type="org.sakaiproject.tool.assessment.ui.listener.evaluation.ResetTotalScoreListener" />
         <f:actionListener type="org.sakaiproject.tool.assessment.ui.listener.evaluation.StudentScoreListener" />
         <f:param name="gradingId" value="#{submissionNav.previousGradingId}" />
-        <span aria-hidden="true" class="fa fa-chevron-circle-left"></span>
+        <span aria-hidden="true" class="si si-chevron-left"></span>
     </h:commandLink>
     <h:selectOneMenu id="otherStudents" value="#{submissionNav.currentGradingId}" onchange="submit()">
         <f:valueChangeListener type="org.sakaiproject.tool.assessment.ui.listener.evaluation.ResetTotalScoreListener" />
@@ -18,6 +18,6 @@
         <f:actionListener type="org.sakaiproject.tool.assessment.ui.listener.evaluation.ResetTotalScoreListener" />
         <f:actionListener type="org.sakaiproject.tool.assessment.ui.listener.evaluation.StudentScoreListener" />
         <f:param name="gradingId" value="#{submissionNav.nextGradingId}" />
-        <span aria-hidden="true" class="fa fa-chevron-circle-right"></span>
+        <span aria-hidden="true" class="si si-chevron-right"></span>
     </h:commandLink>
 </div>

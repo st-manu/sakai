@@ -34,7 +34,7 @@
               <th scope="row">
                 <h:outputText value="#{questionPoolMessages.times_used}" />
                 <span tabindex="0" data-bs-toggle="tooltip" title="<h:outputText value='#{questionPoolMessages.times_used_help}'/>">
-                  <span class="fa fa-info-circle" aria-hidden="true"></span>
+                  <span class="si si-info" aria-hidden="true"></span>
                 </span>
               </th>
               <td data-cell-useCount></td>
@@ -43,7 +43,7 @@
               <th scope="row">
                 <h:outputText value="#{questionPoolMessages.questions_attempted}" />
                 <span tabindex="0" data-bs-toggle="tooltip" title="<h:outputText value='#{questionPoolMessages.questions_attempted_help}'/>">
-                  <span class="fa fa-info-circle" aria-hidden="true"></span>
+                  <span class="si si-info" aria-hidden="true"></span>
                 </span>
               </th>
               <td data-cell-attempts></td>
@@ -58,7 +58,7 @@
               <th scope="row">
                 <h:outputText value="#{questionPoolMessages.questions_incorrect}" />
                 <span tabindex="0" data-bs-toggle="tooltip" title="<h:outputText value='#{questionPoolMessages.questions_incorrect_help}'/>">
-                  <span class="fa fa-info-circle" aria-hidden="true"></span>
+                  <span class="si si-info" aria-hidden="true"></span>
                 </span>
               </th>
               <td data-cell-incorrect></td>

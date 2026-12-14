@@ -355,7 +355,7 @@
 	    	    </f:facet>
 	        	<h:commandLink styleClass="sam-deleteglobalvariable" title="#{authorMessages.calc_question_delete_global_variable_link}" action="calculatedQuestion" immediate="true" rendered="true" >
 		        	<h:panelGroup rendered="#{globalvariable.addedButNotExtracted}">
-		        		<span class="fa fa-trash" aria-hidden="true"></span>
+		        		<span class="si si-trash" aria-hidden="true"></span>
 		        		<span class="sr-only"><h:outputText value="#{authorMessages.calc_question_delete_global_variable_link}" /></span>
 		        	</h:panelGroup>
 		        	<f:actionListener type="org.sakaiproject.tool.assessment.ui.listener.author.CalculatedQuestionDeleteGlobalVariableListener" />

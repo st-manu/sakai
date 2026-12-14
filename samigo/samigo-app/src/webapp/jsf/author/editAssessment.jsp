@@ -273,7 +273,7 @@ $(window).load( function() {
 		<h:outputText rendered="#{(partBean.sectionAuthorType!= null && (partBean.sectionAuthorTypeString == '2' || partBean.sectionAuthorTypeString == '4')) && partBean.numberToBeDrawnString > 1}" value="#{authorMessages.random_draw_type} #{partBean.poolNameToBeDrawn} - #{partBean.numberToBeDrawnString} #{authorMessages.questions_lower_case}" escape="false"/>
 		<h:outputText rendered="#{(partBean.sectionAuthorType!= null && (partBean.sectionAuthorTypeString == '2' || partBean.sectionAuthorTypeString == '4')) && partBean.numberToBeDrawnString == 1}" value="#{authorMessages.random_draw_type} #{partBean.poolNameToBeDrawn} - #{partBean.numberToBeDrawnString} #{authorMessages.question_lower_case}" escape="false"/>
 
-		<h:outputText escape="false" rendered="#{partBean.timedSection}" value=" <i title='#{authorMessages.timed}' class='fa fa-clock-o'></i>" />
+		<h:outputText escape="false" rendered="#{partBean.timedSection}" value=" <i title='#{authorMessages.timed}' class='si si-clock'></i>" />
 
 		<h:commandButton value="#{authorMessages.random_update_questions}" type="submit" id="randomQuestions" action="editAssessment" style="margin-left: 2em"
 			rendered="#{(partBean.sectionAuthorType!= null && (partBean.sectionAuthorTypeString == '2' || partBean.sectionAuthorTypeString == '3' || partBean.sectionAuthorTypeString == '4')  && author.isEditPendingAssessmentFlow)}"
@@ -431,7 +431,7 @@ $(window).load( function() {
     </h:panelGroup>
 	</h:panelGroup>
 
-	<h:outputText escape="false" rendered="#{question.timedQuestion}" value=" <i title='#{authorMessages.timed}' class='fa fa-clock-o'></i>" />
+	<h:outputText escape="false" rendered="#{question.timedQuestion}" value=" <i title='#{authorMessages.timed}' class='si si-clock'></i>" />
 
 	<!--Rubrics icon-->
 	<h:outputText styleClass="si si-sakai-rubrics" id="rubrics-question-icon" rendered="#{author.isEditPendingAssessmentFlow && author.questionHasRubric(assessmentBean.assessmentId, question.itemData.itemIdString, false)}" title="#{authorMessages.question_use_rubric}" style="margin-left:0.5em"/>

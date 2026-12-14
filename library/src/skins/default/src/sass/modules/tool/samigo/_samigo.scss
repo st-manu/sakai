@@ -80,7 +80,6 @@
 
 	.listNav {
 		.inlineForm {
-			@extend .panel;
 			@extend .panel-default;
 			.pager-instruction {
 				@extend .panel-heading;
@@ -99,7 +98,7 @@
 
 	.samigo-inline-radio {
 		label,
-		&.fa {
+		&.si {
 			margin-right: $standard-spacing;
 		}
 	}
@@ -388,12 +387,12 @@
 					}
 
 					&.current {
-						@extend .btn-default, :active, :hover;
+						@extend .btn-secondary;
 					}
 				}
 
 				a.paginate_button {
-					@extend .btn-default;
+					@extend .btn-secondary;
 				}
 			}
 
@@ -979,18 +978,18 @@
 	}
 	.treefolder {
 		&:before {
-			content: "\f0da";
+			content: "\f231";
 			position: absolute;
 			top: 0;
-			font-family: FontAwesome;
+			font-family: "bootstrap-icons";
 		}
 	}
 	.treefolder-open {
 		&:before {
-			content: "\f0d7";
+			content: "\f229";
 			position: absolute;
 			top: 0;
-			font-family: FontAwesome;
+			font-family: "bootstrap-icons";
 		}
 	}
 	.actionHeader {

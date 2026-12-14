@@ -39,8 +39,8 @@ should be included in file searchPreview.jsp
   <h:column>
     <h:dataTable value="#{itemText.answerArraySorted}" var="answer">
       <h:column>
-        <h:panelGroup id="image1" rendered="#{answer.isCorrect}" styleClass="samigo-inline-radio fa fa-circle"></h:panelGroup>
-        <h:panelGroup id="image2" rendered="#{!answer.isCorrect}" styleClass="samigo-inline-radio fa fa-circle-o"></h:panelGroup>
+        <h:panelGroup id="image1" rendered="#{answer.isCorrect}" styleClass="samigo-inline-radio si-circle"></h:panelGroup>
+        <h:panelGroup id="image2" rendered="#{!answer.isCorrect}" styleClass="samigo-inline-radio si-empty-circle"></h:panelGroup>
         <h:outputText value="#{authorMessages.true_msg}" rendered="#{answer.text eq 'true'}"/>
         <h:outputText value="#{authorMessages.false_msg}" rendered="#{answer.text eq 'false'}"/>
       </h:column>

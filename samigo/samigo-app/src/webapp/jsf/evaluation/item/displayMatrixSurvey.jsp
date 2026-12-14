@@ -45,7 +45,7 @@ include file for displaying matrix choices question
                             <t:outputText value="#{question.columnChoices[colIndex]}" />
                     </f:facet>
                    <div style="text-align: center;">
-                 <h:panelGroup id="image2" styleClass="samigo-inline-radio fa fa-circle-o"></h:panelGroup>
+                 <h:panelGroup id="image2" styleClass="samigo-inline-radio si-empty-circle"></h:panelGroup>
                  <f:verbatim><br /></f:verbatim>
            
                  </div>

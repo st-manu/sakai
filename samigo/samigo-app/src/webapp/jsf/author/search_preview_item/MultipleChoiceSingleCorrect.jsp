@@ -36,8 +36,8 @@ should be included in file searchPreview
       <h:dataTable value="#{itemText.answerArraySorted}" var="answer" width="100%">
         <h:column>
          <h:panelGroup rendered="#{answer.text !=null && answer.text!=''}">
-          <h:panelGroup id="image1" rendered="#{answer.isCorrect}" styleClass="samigo-inline-radio fa fa-circle"></h:panelGroup>
-          <h:panelGroup id="image2" rendered="#{!answer.isCorrect}" styleClass="samigo-inline-radio fa fa-circle-o"></h:panelGroup>
+          <h:panelGroup id="image1" rendered="#{answer.isCorrect}" styleClass="samigo-inline-radio si-circle"></h:panelGroup>
+          <h:panelGroup id="image2" rendered="#{!answer.isCorrect}" styleClass="samigo-inline-radio si-empty-circle"></h:panelGroup>
           <h:outputText escape="false" value="#{answer.label}. " />
           <h:outputText escape="false" value="#{answer.text}" styleClass="mcAnswerText"/>
 </h:panelGroup>

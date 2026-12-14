@@ -210,7 +210,7 @@
               nSelectedText: nSelectedText,
               templates: {
                 button: '<button type="button" class="multiselect dropdown-toggle btn-primary" data-bs-toggle="dropdown"><span class="multiselect-selected-text"></span><i class="si si-caret-down-fill ps-2"></i></button>',
-                filter: '<div class="multiselect-filter d-flex align-items-center"><i class="fa fa-sm fa-search text-muted"></i><input type="search" class="multiselect-search form-control" /></div>',
+                filter: '<div class="multiselect-filter d-flex align-items-center"><i class="si si-sm si-search text-muted"></i><input type="search" class="multiselect-search form-control" /></div>',
               },
           });
 
@@ -305,7 +305,7 @@
         <div class=" col-md-10">
             <h:outputText value="#{publishedSettings.publishedUrl}" />
             <button type="button" id="copyToClipboard" title="<h:outputText value='#{assessmentSettingsMessages.copyToClipboard}' />">
-                <span class="fa fa-clipboard" aria-hidden="true"></span>
+                <span class="si si-clipboard" aria-hidden="true"></span>
                 <span class="sr-only"><h:outputText value="#{assessmentSettingsMessages.copyToClipboard}: #{assessmentSettingsMessages.published_assessment_url}" /></span>
             </button>
         </div>

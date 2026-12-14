@@ -51,7 +51,7 @@
                             <t:outputText value="#{item.columnChoices[colIndex]}" />
                     </f:facet>
                      <div style="text-align: center;">
-                  <h:panelGroup id="image2" styleClass="samigo-inline-radio fa fa-circle-o"></h:panelGroup>
+                  <h:panelGroup id="image2" styleClass="samigo-inline-radio si-empty-circle"></h:panelGroup>
                  </div>
                 </t:columns>
             </t:dataTable>
