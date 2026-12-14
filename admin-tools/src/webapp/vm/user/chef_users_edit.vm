@@ -155,19 +155,19 @@ function removeOptionalAttributeBlock(elem) {
 								<div id="status-display" class="col-sm-3">
 									<div class="sak-banner-success" id="strongMsg" style="display:none">
 										<span>$tlang.getString("pw.strong")</span>
-										<i class="fa fa-question-circle" aria-hidden="true"></i>
+										<i class="si si-help" aria-hidden="true"></i>
 									</div>
 									<div class="sak-banner-warn" id="moderateMsg" style="display:none">
 										<span>$tlang.getString("pw.moderate")</span>
-										<i class="fa fa-question-circle" aria-hidden="true"></i>
+										<i class="si si-help" aria-hidden="true"></i>
 									</div>
 									<div class="sak-banner-error" id="weakMsg" style="display:none">
 										<span>$tlang.getString("pw.weak")</span>
-										<i class="fa fa-question-circle" aria-hidden="true"></i>
+										<i class="si si-help" aria-hidden="true"></i>
 									</div>
 									<div class="sak-banner-error" id="failMsg" style="display:none;">
 										<span>$tlang.getString("pw.fail")</span>
-										<i class="fa fa-question-circle" aria-hidden="true"></i>
+										<i class="si si-help" aria-hidden="true"></i>
 									</div>
 								</div>
 							</div>
@@ -340,11 +340,11 @@ function removeOptionalAttributeBlock(elem) {
 	&nbsp;
 	<input type="text" name="optionalAttrValue_$attrNum" value="$val" />
 	&nbsp;
-	<a href="#" onclick="javascript:removeOptionalAttributeBlock(this);return false"><span class="bi bi-x" aria-hidden="true"></span> <span class="sr-only">$tlang.getString("optional.attributes.remove")</span></a>
+	<a href="#" onclick="javascript:removeOptionalAttributeBlock(this);return false"><span class="si si-close" aria-hidden="true"></span> <span class="sr-only">$tlang.getString("optional.attributes.remove")</span></a>
 
 #end
 
 ##default attribute form, used by javascript
 ## must be on one line
 ## contains placeholders for the values that will be replaced
-#macro( AddOptionalAttributeBlock $map )<p class="shorttext"><select name="SELECT_LIST_ATTR">#foreach ($entry in $map.entrySet())<option value="$entry.key">$entry.value</option>#end</select>&nbsp;<input type="text" name="INPUT_ATTR" />&nbsp;<a href="#" onclick="javascript:removeOptionalAttributeBlock(this);return false"><span class="bi bi-x" aria-hidden="true"></span> <span class="sr-only">$tlang.getString("optional.attributes.remove")</span></a></p>#end
+#macro( AddOptionalAttributeBlock $map )<p class="shorttext"><select name="SELECT_LIST_ATTR">#foreach ($entry in $map.entrySet())<option value="$entry.key">$entry.value</option>#end</select>&nbsp;<input type="text" name="INPUT_ATTR" />&nbsp;<a href="#" onclick="javascript:removeOptionalAttributeBlock(this);return false"><span class="si si-close" aria-hidden="true"></span> <span class="sr-only">$tlang.getString("optional.attributes.remove")</span></a></p>#end
