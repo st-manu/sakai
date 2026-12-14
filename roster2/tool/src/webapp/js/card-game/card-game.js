@@ -408,13 +408,13 @@ export default class CardGame extends BaseGame {
         if (this.state.soundEnabled) {
             return `
                 <button class="btn btn-secondary" title="${this.tr("sound_disable")}" data-mute>
-                    <span class="fa fa-volume-up" aria-hidden="true"></span>
+                    <span class="si si-volume-up" aria-hidden="true"></span>
                 </button>
             `;
         } else {
             return `
                 <button class="btn btn-secondary" title="${this.tr("sound_enable")}" data-mute>
-                    <span class="m-1 fa fa-volume-off" aria-hidden="true"></span>
+                    <span class="si m-1 si-volume-off" aria-hidden="true"></span>
                 </button>
             `;
         }
