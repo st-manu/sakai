@@ -205,9 +205,21 @@
 
 	}
 
+	function initializeConfirmations() {
+		document.querySelectorAll("form[data-confirm-message]").forEach(function (form) {
+			form.addEventListener("submit", function (event) {
+				if (!window.confirm(form.getAttribute("data-confirm-message"))) {
+					event.preventDefault();
+				}
+			});
+		});
+	}
+
 	if (document.readyState === "loading") {
 		document.addEventListener("DOMContentLoaded", initializeVideoDetails);
+		document.addEventListener("DOMContentLoaded", initializeConfirmations);
 	} else {
 		initializeVideoDetails();
+		initializeConfirmations();
 	}
 })();

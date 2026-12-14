@@ -69,22 +69,18 @@
 
     const dtSortByToIndex = {
         title: 0,
-        context: 1,
-        scope: 2,
-        status: 3,
-        lesson: 4,
-        release: 5,
-        retract: 6
+        scope: 1,
+        status: 2,
+        release: 3,
+        retract: 4
     };
 
     const dtIndexToSortBy = {
         0: 'title',
-        1: 'context',
-        2: 'scope',
-        3: 'status',
-        4: 'lesson',
-        5: 'release',
-        6: 'retract'
+        1: 'scope',
+        2: 'status',
+        3: 'release',
+        4: 'retract'
     };
 
     function getPageSize() {
@@ -136,6 +132,7 @@
             searching: false,
             info: false,
             order: initialOrder,
+            columnDefs: [{ orderable: false, targets: -1, className: 'no-sort' }],
             retrieve: true
         });
 
@@ -179,6 +176,13 @@
             form.addEventListener('submit', function (ev) {
                 ev.preventDefault();
 
+                if (verb === 'delete') {
+                    const message = form.getAttribute('data-confirm-message');
+                    if (message && !window.confirm(message)) {
+                        return;
+                    }
+                }
+
                 if (verb === 'favorite' || verb === 'watch-later') {
                     const ajaxUrl = action.replace(/\/$/, '') + '/ajax';
                     const formData = new FormData(form);
@@ -208,6 +212,7 @@
                                             const favInput = form.querySelector('input[name="favorite"]');
                                             if (favInput) favInput.value = isFav ? 'false' : 'true';
                                         } catch (e) {}
+                                        btn.setAttribute('aria-pressed', String(isFav));
                                         try {
                                             if (newLabelFav) {
                                                 btn.setAttribute('title', newLabelFav);
@@ -234,6 +239,7 @@
                                             const wlInput = form.querySelector('input[name="watchLater"]');
                                             if (wlInput) wlInput.value = isWatch ? 'false' : 'true';
                                         } catch (e) {}
+                                        btn.setAttribute('aria-pressed', String(isWatch));
                                         try {
                                             if (newLabelWl) {
                                                 btn.setAttribute('title', newLabelWl);
@@ -378,12 +384,21 @@
                             // update status cell in table row
                             const tr = form.closest('tr');
                             if (tr) {
-                                const statusCell = tr.querySelector('td:nth-child(3)');
-                                if (statusCell) statusCell.textContent = json.status || '';
+                                const statusLabel = tr.querySelector('.vt-status-label');
+                                if (statusLabel) {
+                                    const status = json.status || '';
+                                    const labelKey = 'data-status-' + status.toLowerCase();
+                                    statusLabel.textContent = tr.getAttribute(labelKey) || status;
+                                    statusLabel.setAttribute('data-status-current', status);
+                                }
+                                const openMenu = tr.querySelector('details.sakai-overflow-menu[open]');
+                                if (openMenu) openMenu.open = false;
                                 return;
                             }
                             const article = form.closest('article.vt-video-card');
                             if (article) {
+                                const openMenu = article.querySelector('details.sakai-overflow-menu[open]');
+                                if (openMenu) openMenu.open = false;
                                 const badges = article.querySelectorAll('[data-role^="status-"]');
                                 badges.forEach(b => b.setAttribute('hidden', 'hidden'));
                                 if (json.status) {
