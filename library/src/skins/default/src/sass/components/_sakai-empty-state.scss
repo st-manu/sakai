@@ -1,0 +1,27 @@
+.sakai-empty-state {
+  display: grid;
+  justify-items: center;
+  gap: var(--sakai-space-3);
+  padding: var(--sakai-space-6);
+  border: var(--sakai-border-width) dashed var(--sakai-border-subtle);
+  border-radius: var(--sakai-radius-md);
+  text-align: center;
+}
+
+.sakai-empty-state__icon {
+  color: var(--sakai-text-secondary);
+  font-size: var(--sakai-text-h1);
+  line-height: var(--sakai-text-h1-line);
+}
+
+.sakai-empty-state__text {
+  margin: 0;
+  color: var(--sakai-text-secondary);
+}
+
+.sakai-empty-state__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--sakai-space-2);
+}

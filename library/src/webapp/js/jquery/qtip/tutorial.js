@@ -29,7 +29,7 @@ function startTutorial(opts) {
     function maybeHideAccountPanel() {
         const accountPanel = document.querySelector('#sakai-account-panel');
         if (accountPanel?.classList.contains('show')) {
-            bootstrap.Offcanvas.getInstance(accountPanel)?.hide();
+            (bootstrap.Modal.getInstance(accountPanel) || bootstrap.Offcanvas.getInstance(accountPanel))?.hide();
         }
     }
     
@@ -117,7 +117,7 @@ function showTutorialPage(url, opts) {
                 selection.qtip({ 
                     content: {
                         title: response.data.title,
-                        button: $('<a class="qtipClose tut-close" href="#" onclick="if(\''+opts.showTutorialLocationOnHide + '\' == \'true\' && \'' + url + '\' != \'' + sakai.sakaiTutorialLocationUrl + '\'){showTutorialPage(\''+ sakai.sakaiTutorialLocationUrl + '\');}" title="' + $('.closeMe').find('.skip').text() +'"><i class="fa fa-close tut-icon-close"></i><span class="skip">' + $('.closeMe').find('.skip').text() + '</span></a>'),
+                        button: $('<a class="qtipClose tut-close" href="#" onclick="if(\''+opts.showTutorialLocationOnHide + '\' == \'true\' && \'' + url + '\' != \'' + sakai.sakaiTutorialLocationUrl + '\'){showTutorialPage(\''+ sakai.sakaiTutorialLocationUrl + '\');}" title="' + $('.closeMe').find('.skip').text() +'"><i class="si si-close tut-icon-close"></i><span class="skip">' + $('.closeMe').find('.skip').text() + '</span></a>'),
                         text: response.data.body
                     },
                     position: response.data.dialog == 'true' ? dialogPosition: {

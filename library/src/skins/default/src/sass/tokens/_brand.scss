@@ -1,0 +1,39 @@
+/* L0 — Brand / quick institutional customization
+ *
+ * Override these (~10–15 knobs) for most institutional skins.
+ * Prefer Maven customization that only touches this layer.
+ * See library/docs/sakai-ui-tokens.md
+ */
+
+:root {
+    /////////////////////////////////////////////////////////////
+    // Color palette generation — see themes/_base.scss defineColorHSL
+    /////////////////////////////////////////////////////////////
+    @include defineColorHSL(--sakai-brand, 203, 76%, 25%);
+
+    // Logo — sizes follow source image aspect (sakaiLogo 1393×405, jewel 539×405)
+    --logo: url(./images/sakaiLogoBlack.png);
+    --icon: url(./images/logo-jewel-square.png);
+    --logo-height: 30px;
+    --logo-width: 103px;
+    --icon-height: 30px;
+    --icon-width: 40px;
+    --logo-opacity: 1;
+    --logo-background-color: var(--sakai-primary-color-1);
+
+    .logo-light {
+        display: block;
+    }
+    .logo-dark {
+        display: none;
+    }
+
+    --sakai-page-background: var(--sakai-background-color-2);
+    --sakai-card-background: var(--sakai-background-color-1);
+    --sakai-radius-xs: 2px;
+    --sakai-radius-sm: 0.375rem;
+    --sakai-radius-md: 0.5rem;
+    --sakai-radius-lg: 0.75rem;
+    --sakai-radius-xl: 1rem;
+    --sakai-radius-pill: 999px;
+}

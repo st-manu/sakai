@@ -42,6 +42,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.regex.Matcher;
@@ -138,6 +139,14 @@ public class SakaiHelper {
         assertThat(page.locator(".Mrphs-portalWrapper")).isFocused();
     }
 
+    /** Opens the first overflow menu inside a row/card before clicking one of its links. */
+    public void openOverflowMenu(Locator scope) {
+        Locator toggle = scope.locator(".sakai-overflow-menu__toggle").first();
+        if (toggle.count() > 0 && toggle.isVisible()) {
+            toggle.click();
+        }
+    }
+
     public void toolClick(String label) {
         // The sidebar can be used without waiting for the current tool's resources to finish loading.
         page.waitForLoadState(LoadState.DOMCONTENTLOADED);
@@ -150,21 +159,21 @@ public class SakaiHelper {
                 .hasAttribute("data-portal-sidebar-collapsed", "false");
         }
 
-        Locator expandButtons = page.locator("li.site-list-item.is-current-site button[data-bs-toggle='collapse'][aria-expanded='false']");
-        if (expandButtons.count() > 0 && expandButtons.first().isVisible()) {
-            expandButtons.first().click();
-        }
-
-        if (clickToolByText(label)) {
+        if (clickToolByText(label) || clickToolById(toolIdForLabel(label))) {
             return;
         }
 
-        Locator allSitesButton = page.locator("button.responsive-allsites-button").first();
+        Locator allSitesButton = page.locator(
+            "button.portal-header-breadcrumb__all-sites:visible, "
+                + "button.sakai-sidebar__site-switcher:visible, "
+                + "button.sakai-sidebar__all-sites:visible, "
+                + "button.responsive-allsites-button:visible"
+        ).first();
         if (allSitesButton.count() > 0 && allSitesButton.isVisible()) {
             allSitesButton.click(new Locator.ClickOptions().setForce(true));
         }
 
-        if (!clickToolByText(label)) {
+        if (!clickToolByText(label) && !clickToolById(toolIdForLabel(label))) {
             throw new IllegalStateException("Unable to click tool navigation item: " + label);
         }
     }
@@ -237,24 +246,32 @@ public class SakaiHelper {
             return cachedCourseUrl;
         }
 
-        // Build an empty template through the wizard once per user/site type in each fork.
-        // Copying it through SakaiScript preserves the provided roster, roles and site properties.
-        String templateKey = resolvedUsername + "|" + siteType;
-        String templateUrl = SITE_TEMPLATE_URL_CACHE.computeIfAbsent(templateKey,
-            key -> createSiteThroughUi(resolvedUsername, List.of(), siteType));
+        // Prefer SakaiScript for fixtures so Site Info tests stay independent of Worksite Setup UI locale.
         fixtureSession();
         String siteId = UUID.randomUUID().toString();
-        callSakaiScript("copySite", fixtureSessionId, Map.of(
-            "siteidtocopy", siteIdFromUrl(templateUrl), "newsiteid", siteId,
-            "title", "Playwright Java Testing " + siteId, "type", siteType, "published", "true"));
+        String title = "Playwright Java Testing " + siteId;
+        Map<String, String> newSiteParams = new HashMap<>();
+        newSiteParams.put("siteid", siteId);
+        newSiteParams.put("title", title);
+        newSiteParams.put("description", title);
+        newSiteParams.put("shortdesc", title);
+        newSiteParams.put("iconurl", "");
+        newSiteParams.put("infourl", "");
+        newSiteParams.put("joinable", "false");
+        newSiteParams.put("joinerrole", "");
+        newSiteParams.put("published", "true");
+        newSiteParams.put("publicview", "false");
+        newSiteParams.put("skin", "");
+        newSiteParams.put("type", siteType);
+        callSakaiScript("addNewSite", fixtureSessionId, newSiteParams);
         callSakaiScript("addMemberToSiteWithRole", fixtureSessionId, Map.of(
             "siteid", siteId, "eid", resolvedUsername,
             "roleid", "course".equals(siteType) ? "Instructor" : "maintain"));
-        int position = 2; // Home and Site Info come from the template.
+        int position = 0;
+        addToolPage(siteId, "sakai.siteinfo", position++);
         for (String toolId : normalizedToolIds(toolIds)) {
             if (!"sakai.siteinfo".equals(toolId) && !"sakai.iframe.site".equals(toolId)) {
-                callSakaiScript("addToolAndPageToSite", fixtureSessionId, Map.of(
-                    "siteid", siteId, "toolid", toolId, "position", Integer.toString(position++)));
+                addToolPage(siteId, toolId, position++);
             }
         }
         APIResponse pin = page.request().post("/portal/favorites/update", RequestOptions.create()
@@ -443,6 +460,18 @@ public class SakaiHelper {
         return response.text().trim();
     }
 
+    private void addToolPage(String siteId, String toolId, int position) {
+        Map<String, String> parameters = new HashMap<>();
+        parameters.put("siteid", siteId);
+        parameters.put("toolid", toolId);
+        parameters.put("pagetitle", "");
+        parameters.put("tooltitle", "");
+        parameters.put("pagelayout", "0");
+        parameters.put("position", Integer.toString(position));
+        parameters.put("popup", "false");
+        callSakaiScript("addToolAndPageToSite", fixtureSessionId, parameters);
+    }
+
     private void callSakaiScript(String action, String sessionId, Map<String, String> parameters) {
         RequestOptions options = RequestOptions.create().setQueryParam("sessionid", sessionId);
         parameters.forEach(options::setQueryParam);
@@ -461,12 +490,16 @@ public class SakaiHelper {
         dismissTutorial();
 
         Locator addCourseForm = page.locator("form[name=\"addCourseForm\"]");
+        Pattern createNewSite = Pattern.compile(
+            "Create New Site|Crea un espai nou|Crear nuevo sitio", Pattern.CASE_INSENSITIVE);
         if (!waitForVisible(addCourseForm, 2000)) {
             boolean opened = clickVisible(page.getByRole(AriaRole.LINK,
-                new Page.GetByRoleOptions().setName(Pattern.compile("^Create New Site$", Pattern.CASE_INSENSITIVE))).first())
+                new Page.GetByRoleOptions().setName(createNewSite)).first())
                 || clickVisible(page.getByRole(AriaRole.BUTTON,
-                new Page.GetByRoleOptions().setName(Pattern.compile("^Create New Site$", Pattern.CASE_INSENSITIVE))).first())
-                || clickVisible(page.locator(".navIntraTool a:has-text(\"Create New Site\"), .navIntraTool button:has-text(\"Create New Site\"), a:has-text(\"Create New Site\"), button:has-text(\"Create New Site\")").first());
+                new Page.GetByRoleOptions().setName(createNewSite)).first())
+                || clickVisible(page.locator(
+                    ".sakai-tool-nav a, .sakai-tool-header__actions a, .navIntraTool a, a.sakai-btn-primary")
+                    .filter(new Locator.FilterOptions().setHasText(createNewSite)).first());
             if (opened) {
                 page.waitForLoadState(LoadState.DOMCONTENTLOADED);
             }
@@ -525,7 +558,8 @@ public class SakaiHelper {
         }
 
         Locator manageTools = page.getByRole(AriaRole.HEADING,
-            new Page.GetByRoleOptions().setName(Pattern.compile("Manage Tools", Pattern.CASE_INSENSITIVE))).first();
+            new Page.GetByRoleOptions().setName(Pattern.compile(
+                "Manage Tools|Gestiona les eines|Gestionar herramientas", Pattern.CASE_INSENSITIVE))).first();
         if (manageTools.count() > 0) {
             assertThat(manageTools).isVisible();
         }
@@ -595,7 +629,7 @@ public class SakaiHelper {
         String href = null;
         Locator flash = page.locator("#flashNotif").first();
         if (flash.count() > 0 && flash.isVisible()) {
-            assertThat(flash).containsText("created");
+            assertThat(flash).containsText(Pattern.compile("created|creat|creado", Pattern.CASE_INSENSITIVE));
             Locator flashLink = flash.locator("a").first();
             if (flashLink.count() > 0) {
                 href = flashLink.getAttribute("href");
@@ -722,12 +756,13 @@ public class SakaiHelper {
     private void clickContinue() {
         dismissTutorial();
         page.waitForLoadState(LoadState.DOMCONTENTLOADED);
-        page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Continue").setExact(true)).click();
+        Pattern continueLabel = Pattern.compile("^(Continue|Continuar|Continua)$", Pattern.CASE_INSENSITIVE);
+        page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName(continueLabel)).first().click();
         page.waitForLoadState(LoadState.DOMCONTENTLOADED);
     }
 
     private boolean clickToolByText(String label) {
-        Locator tool = page.locator("li.site-list-item.is-current-site .site-list-item-collapse.collapse.show a.btn-nav")
+        Locator tool = page.locator("#current-site-pages .sakai-sidebar-page__link")
             .filter(new Locator.FilterOptions().setHasText(label)).first();
         if (!waitForVisible(tool, 5000)) {
             return false;
@@ -735,6 +770,42 @@ public class SakaiHelper {
         tool.click();
         page.waitForLoadState(LoadState.DOMCONTENTLOADED);
         return true;
+    }
+
+    private boolean clickToolById(String toolId) {
+        if (toolId == null || toolId.isBlank()) {
+            return false;
+        }
+        Locator tool = page.locator("#current-site-pages .sakai-sidebar-page__link[data-tool-id='" + cssEscape(toolId) + "']").first();
+        if (!waitForVisible(tool, 5000)) {
+            return false;
+        }
+        tool.click();
+        page.waitForLoadState(LoadState.DOMCONTENTLOADED);
+        return true;
+    }
+
+    private String toolIdForLabel(String label) {
+        if (label == null) {
+            return null;
+        }
+        String normalized = label.trim().toLowerCase(Locale.ROOT);
+        if ("worksite setup".equals(normalized)) {
+            return "sakai.sitesetup";
+        }
+        if ("site info".equals(normalized) || "site information".equals(normalized)) {
+            return "sakai.siteinfo";
+        }
+        if ("preferences".equals(normalized)) {
+            return "sakai.preferences";
+        }
+        if ("rubrics".equals(normalized)) {
+            return "sakai.rubrics";
+        }
+        if ("announcements".equals(normalized) || "anuncis".equals(normalized) || "anuncios".equals(normalized)) {
+            return "sakai.announcements";
+        }
+        return null;
     }
 
     private boolean clickVisible(Locator locator) {

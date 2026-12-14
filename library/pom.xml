@@ -15,7 +15,7 @@
 	<properties>
 		<!-- This is used in re-write rules as well -->
 		<ckeditor.version>4.22.1</ckeditor.version>
-		<bootstrap-version>5.2.0</bootstrap-version>
+		<bootstrap-version>5.3.8</bootstrap-version>
 		<!-- Default extra plugins enabled -->
 		<ckeditor-extra-plugins>sakaipreview,sakaidropdowntoolbar,sakaiopenlink,</ckeditor-extra-plugins>
 		<!-- Default math extra plugins enabled -->
@@ -447,6 +447,9 @@
 								<configuration>
 									<outputDirectory>${basedir}/src/webapp/skin/${sakai.skin.target}/fonts/</outputDirectory>
 									<resources>
+										<resource>
+											<directory>${basedir}/src/skins/${sakai.skin.source}/src/sass/fonts/</directory>
+										</resource>
 										<resource>
 											<directory>${basedir}/src/skins/${sakai.skin.source}/src/sass/font-awesome/fonts/</directory>
 										</resource>

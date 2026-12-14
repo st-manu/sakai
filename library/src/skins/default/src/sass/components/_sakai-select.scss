@@ -1,0 +1,41 @@
+:root {
+  --bs-form-select-bg-img: #{escape-svg($form-select-indicator)};
+}
+
+[data-bs-theme=dark] {
+  --bs-form-select-bg-img: #{escape-svg($form-select-indicator-dark)};
+}
+
+.select,
+select.form-control,
+select.sakai-form-control,
+select.sakai-select {
+  background-image: var(--bs-form-select-bg-img);
+  background-position: $form-select-bg-position;
+  background-repeat: no-repeat;
+  background-size: $form-select-bg-size;
+}
+
+select.form-control,
+select.sakai-form-control,
+select.sakai-select {
+  padding-right: $form-select-indicator-padding;
+}
+
+.sakai-select {
+  @extend .form-select;
+  border-radius: var(--sakai-radius-md);
+  border-color: var(--sakai-border-default);
+  color: var(--sakai-text-primary);
+  background-color: var(--sakai-surface-card);
+
+  &:focus {
+    border-color: var(--sakai-interactive-primary);
+    box-shadow: var(--sakai-focus-ring);
+  }
+
+  &:disabled {
+    color: var(--sakai-text-disabled);
+    background-color: var(--sakai-surface-sunken);
+  }
+}

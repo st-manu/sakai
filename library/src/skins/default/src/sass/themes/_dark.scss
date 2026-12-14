@@ -46,7 +46,6 @@
     // it fit in better with dark theme.
     // Suggested: decimal .7 and .9
     --logo: url(./images/sakaiLogo.png);
-    --logo-opacity: .7;
 
     .logo-light {
       display: none;
@@ -54,6 +53,10 @@
     .logo-dark {
         display: block;
     }
+
+    // L0 page canvas / card (align with light brand tokens)
+    --sakai-page-background: var(--sakai-background-color-2);
+    --sakai-card-background: var(--sakai-background-color-1);
 
     // Primary branding color. 
     // Suggested: Your institution's main branding color.
@@ -233,14 +236,14 @@
     //--sakai-title-bar-text-color: #ffffff;
     --sakai-calendar-button-background-color: var(--sakai-background-color-1);
     --sakai-calendar-button-color: var(--sakai-text-color-1);
-    --sakai-calendar-button-disabled-background-color: var(--button-disabled-background);
+    --sakai-calendar-button-disabled-bg-color: var(--button-disabled-background);
     --sakai-calendar-button-disabled-color: var(--button-disabled-text-color);
     --sakai-calendar-today-bg-color: var(--sakai-color-blue--darker-2);
     --sakai-calendar-today-color: var(--sakai-text-color-inverted);
-    --sakai-calendar-selected-bg-color: var(--sakai-color-blue--darker-4);
-    --sakai-calendar-selected-color: var(--sakai-text-color-inverted);
     --sakai-calendar-has-events-bg-color: var(--sakai-color-green--darker-3);
     --sakai-calendar-has-events-fg-color: var(--sakai-text-color-inverted);
+    --sakai-calendar-deadline-bg-color: var(--sakai-color-red--darker-2);
+    --sakai-calendar-deadline-fg-color: var(--sakai-text-color-inverted);
 
     // Jumbotron
     --jumbotron-bg: var(--sakai-color-blue--darker-5);
@@ -258,11 +261,12 @@
     --sakai-modal-header-color: var(--sakai-text-color-1);
     --sakai-modal-close-btn-bg: var(--sakai-text-color-1);
 
-    --sakai-offcanvas-header-bg: var(--sakai-background-color-3);
+    --sakai-offcanvas-header-bg: var(--sakai-background-color-1);
     --sakai-offcanvas-header-color: var(--sakai-text-color-1);
-    --sakai-offcanvas-close-btn-bg: var(--sakai-background-color-1);
+    --sakai-offcanvas-close-btn-bg: transparent;
 
-    --sakai-selected-page-bg-color: var(--sakai-brand);
+    --sakai-selected-page-bg-color: var(--sakai-background-color-3);
+    --sakai-selected-page-color: var(--sakai-text-color-1);
 
     //--sakai-scrollbar-background-color: var(--sakai-border-color);
     --sakai-scrollbar-thumb-color: var(--sakai-brand--lighter-7);
@@ -312,10 +316,6 @@
       }
     }
 
-    .form-select {
-      background-image: var(--select-background-image-url);
-    }
-    
     input.form-control:-webkit-autofill,
     input.form-control:-webkit-autofill:hover, 
     input.form-control:-webkit-autofill:focus, 
@@ -324,8 +324,6 @@
       --webkit-text-fill-color: var(--sakai-text-color-1) !important;
       background-color: var(--sakai-background-color-2) !important;
     }
-
-    --select-background-image-url: url(#{$skin-path}/images/icon-arrow-down-dark.png);
 
     .dropdown-menu {
       --bs-dropdown-bg: var(--sakai-background-color-3);
@@ -367,10 +365,6 @@
       --bs-pagination-color: var(--link-color);
       --bs-pagination-hover-color: var(--sakai-text-color-1);
       --bs-pagination-hover-bg: var(--sakai-active-color-2);
-    }
-
-    .poweredby__image {
-        filter: invert(1) hue-rotate(180deg);
     }
 
     /*
