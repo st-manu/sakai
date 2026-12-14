@@ -41,15 +41,15 @@
 		}
 
 		a::before {
-			content: "\f0da"; // fa-caret-right
+			content: "\f231"; // si-caret-right-fill
 			display: inline-block;
-			width: 0.75em; // fixed width for both icons, similar to .fa-fw
-			font-family: FontAwesome;
+			width: 0.75em; // fixed width for both icons, similar to .si-fw
+			font-family: "bootstrap-icons";
 			text-align: center;
 		}
 
 		a[aria-expanded="true"]::before {
-			content: "\f0d7"; // fa-caret-down
+			content: "\f229"; // si-caret-down-fill
 		}
 	}
 

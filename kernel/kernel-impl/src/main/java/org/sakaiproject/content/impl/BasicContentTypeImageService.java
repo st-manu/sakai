@@ -71,7 +71,7 @@ public class BasicContentTypeImageService implements ContentTypeImageService
 	protected static final String DEFAULT_IMAGE = "/sakai/generic.gif";
 	
 	/** Default image file for unknown types. */
-	protected static final String DEFAULT_IMAGE_CLASS = "fa fa-file-o";
+	protected static final String DEFAULT_IMAGE_CLASS = "si si-file-earmark";
 	
 	/** Default file display name for unknown types. */
 	protected static final String DEFAULT_DISPLAY_NAME = "Unknown";
