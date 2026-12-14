@@ -138,22 +138,22 @@ public class AttendanceRecordFormDataPanel extends BasePanel {
                 AttributeAppender iconMaker = null;
                 switch (itemStatus) {   //make icon based on what status it is.
                     case PRESENT:
-                        iconMaker = new AttributeAppender("class", " fa fa-check");
+                        iconMaker = new AttributeAppender("class", " si si-check");
                         break;
                     case UNEXCUSED_ABSENCE:
-                        iconMaker = new AttributeAppender("class", " fa fa-times");
+                        iconMaker = new AttributeAppender("class", " si si-close");
                         break;
                     case EXCUSED_ABSENCE:
-                        iconMaker = new AttributeAppender("class", " fa fa-genderless");
+                        iconMaker = new AttributeAppender("class", " si si-empty-circle");
                         break;
                     case LATE:
-                        iconMaker = new AttributeAppender("class", " fa fa-clock-o");
+                        iconMaker = new AttributeAppender("class", " si si-clock");
                         break;
                     case LEFT_EARLY:
-                        iconMaker = new AttributeAppender("class", " fa fa-sign-out");
+                        iconMaker = new AttributeAppender("class", " si si-sign-out");
                         break;
                     default:
-                        iconMaker = new AttributeAppender("class", " fa fa-check");
+                        iconMaker = new AttributeAppender("class", " si si-check");
                         break;
                 }
                 clickBox.add(iconMaker);

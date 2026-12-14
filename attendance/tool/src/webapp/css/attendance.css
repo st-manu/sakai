@@ -204,12 +204,12 @@ th.overviewEditCol, td.overviewEditCol, th.itemListEditCol, td.itemListEditCol, 
     text-align: center;
 }
 
-tr td.overviewEditCol a span.fa, tr td.overviewPrintCol a span.fa, .attendanceBreadcrumbs span a span.fa, #event-buttons  {
+tr td.overviewEditCol a span.si, tr td.overviewPrintCol a span.si, .attendanceBreadcrumbs span a span.si, #event-buttons  {
     color: var(--sakai-text-color-1);
 }
 
-tr td.overviewEditCol a span.fa:hover, tr td.overviewPrintCol a span.fa:hover,
-.attendanceBreadcrumbs span a span.fa:hover, #event-buttons span:hover {
+tr td.overviewEditCol a span.si:hover, tr td.overviewPrintCol a span.si:hover,
+.attendanceBreadcrumbs span a span.si:hover, #event-buttons span:hover {
     color: #999;
 }
 
@@ -558,8 +558,8 @@ span.attendanceMessageSuccess {
 }
 
 span.attendanceMessageSuccess:before {
-    font-family: "FontAwesome";
-    content: "\f05d";
+    font-family: "bootstrap-icons";
+    content: "\f26b";
     display: inline-block;
     font-size: 18px;
 }
@@ -572,8 +572,8 @@ span.attendanceAlertMessage {
 }
 
 span.attendanceAlertMessage:before {
-    font-family: "FontAwesome";
-    content: "\f05c";
+    font-family: "bootstrap-icons";
+    content: "\f623";
     display: inline-block;
     font-size:18px;
 }
@@ -670,7 +670,7 @@ label.record-status-name-normal {
     font-weight: bolder;
 }
 
-.fa-clock-o::before, .fa-check::before, .fa-times::before, .fa-genderless::before, .fa-sign-out::before {
+.si-clock::before, .si-check::before, .si-close::before, .si-empty-circle::before, .si-sign-out::before {
     vertical-align: middle;
 }
 
