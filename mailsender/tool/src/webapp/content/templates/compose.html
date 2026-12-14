@@ -69,7 +69,7 @@
                                                 th:aria-label="#{a11y_show_users(${roleId})}" 
                                                 th:title="#{a11y_show_users(${roleId})}" aria-expanded="false">
                                             <b th:text="${roleId} "></b>
-                                            <i class="fa fa-angle-down" aria-hidden="true"></i>
+                                            <i class="si si-chevron-down" aria-hidden="true"></i>
                                         </button>
                                         <ul class="d-none scrollable-list" th:aria-label="${roleId}" tabindex="-1">
                                             <li th:if="${roleUsers.size() == 0}" aria-live="polite">
@@ -102,7 +102,7 @@
                                                 th:aria-label="#{a11y_show_users(${roleSingular})}" 
                                                 th:title="#{a11y_show_users(${roleSingular})}" aria-expanded="false">
                                             <b th:text="${roleSingular} "></b>
-                                            <i class="fa fa-angle-down" aria-hidden="true"></i>
+                                            <i class="si si-chevron-down" aria-hidden="true"></i>
                                         </button>
                                         <ul class="d-none scrollable-list" th:aria-label="${roleSingular}" tabindex="-1">
                                             <li th:if="${userCount == 0}" aria-live="polite">
@@ -135,7 +135,7 @@
                                                 th:aria-label="#{a11y_show_users(${roleSingular})}" 
                                                 th:title="#{a11y_show_users(${roleSingular})}" aria-expanded="false">
                                             <b th:text="${roleSingular} "></b>
-                                            <i class="fa fa-angle-down" aria-hidden="true"></i>
+                                            <i class="si si-chevron-down" aria-hidden="true"></i>
                                         </button>
                                         <ul class="d-none scrollable-list" th:aria-label="${roleSingular}" tabindex="-1">
                                             <li th:if="${userCount == 0}" aria-live="polite">
