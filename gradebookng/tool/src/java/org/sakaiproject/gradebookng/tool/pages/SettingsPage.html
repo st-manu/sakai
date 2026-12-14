@@ -5,18 +5,17 @@
 
 <wicket:extend>
 
-	<div class="row">
-		<div class="col-sm-12">
-			<h2><wicket:message key="settingspage.main.heading">Gradebook Setup</wicket:message></h2>
-			<div class="pull-right mb-2">
-				<button class="btn-link" id="gb-settings-expand-all"><wicket:message key="button.settingsexpandall">Expand All</wicket:message></button>
-				<button class="btn-link" id="gb-settings-collapse-all"><wicket:message key="button.settingscollapseall">Collapse All</wicket:message></button>
-			</div>
-		</div>
+	<header class="sakai-tool-header">
+		<h1 class="sakai-tool-header__title"><wicket:message key="settingspage.main.heading">Gradebook Setup</wicket:message></h1>
+	</header>
+
+	<div class="gb-settings-view-controls sakai-no-print">
+		<button type="button" class="sakai-btn sakai-btn-ghost" id="gb-settings-expand-all"><wicket:message key="button.settingsexpandall">Expand All</wicket:message></button>
+		<button type="button" class="sakai-btn sakai-btn-ghost" id="gb-settings-collapse-all"><wicket:message key="button.settingscollapseall">Collapse All</wicket:message></button>
 	</div>
 
 	<form wicket:id="form" id="gradebookSettings">
-		<div class="accordion" id="settingsAccordion" aria-multiselectable="true">
+		<div class="accordion gb-settings-form" id="settingsAccordion">
 			<wicket:container wicket:id="gradeEntryPanel" />
 			<wicket:container wicket:id="gradeReleasePanel" />
 			<wicket:container wicket:id="statisticsPanel" />
@@ -24,9 +23,9 @@
 			<wicket:container wicket:id="gradingSchemaPanel" />
 		</div>
 
-		<div class="act">
-			<button type="button" wicket:id="submit" class="active"><wicket:message key="button.savechanges" /></button>
-			<input type="submit" wicket:id="cancel" wicket:message="value:button.cancel" />
+		<div class="sakai-actions">
+			<button type="button" wicket:id="submit" class="sakai-btn sakai-btn-primary"><wicket:message key="button.savechanges" /></button>
+			<input type="submit" wicket:id="cancel" class="sakai-btn sakai-btn-ghost" wicket:message="value:button.cancel" />
 		</div>
 	</form>
 	<script id="chartStudentsGradeMessage" type="text/template">

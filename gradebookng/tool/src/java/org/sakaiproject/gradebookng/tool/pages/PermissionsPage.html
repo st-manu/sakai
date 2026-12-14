@@ -4,26 +4,28 @@
 
 <body>
 <wicket:extend>
-	<h2><wicket:message key="permissionspage.main.heading">Grader Perms</wicket:message></h2>
+	<header class="sakai-tool-header">
+		<h1 class="sakai-tool-header__title"><wicket:message key="permissionspage.main.heading">Grader Perms</wicket:message></h1>
+	</header>
 
-	<div wicket:id="instructions" class="instruction">Instruction text goes here</div>
+	<div wicket:id="instructions" class="sakai-form-help">Instruction text goes here</div>
 
 	<wicket:enclosure child="ta">
-		<h3><wicket:message key="permissionspage.instructions.choose" /></h3>
-	
-		<div class="form-inline">
-			<select wicket:id="ta" class="select">
+		<label wicket:for="ta" class="sakai-form-label"><wicket:message key="permissionspage.instructions.choose" /></label>
+
+		<div class="gb-permissions-inline">
+			<select wicket:id="ta" class="sakai-select">
 				<option>TA 1</option>
 			</select>
 		</div>
 	</wicket:enclosure>
 
-	<div class="instruction" wicket:id="noPermissions" />
+	<div class="sakai-form-help" wicket:id="noPermissions" />
 
-	<form wicket:id="form" class="form-inline gb-permissions-form">
-		
+	<form wicket:id="form" class="gb-permissions-form">
+
 		<wicket:enclosure child="viewCourseGrade">
-			<div class="checkbox gb-permissions-view-grade">
+			<div class="sakai-form-choice gb-permissions-view-grade">
 				<label>
 					<input wicket:id="viewCourseGrade" type="checkbox" />
 					<wicket:message key="permissionspage.instructions.coursegrade" />
@@ -34,23 +36,24 @@
 		<div class="gb-permissions-rules">
 			<div wicket:id="permissions" class="gb-permissions-rule">
 				<span wicket:id="can">Can</span>
-				<select wicket:id="functionName" class="select"/>
-				<select wicket:id="category" class="select"/>
+				<select wicket:id="functionName" class="sakai-select"/>
+				<select wicket:id="category" class="sakai-select"/>
 				<span wicket:id="allGradeItems"><wicket:message key="permissionspage.allgradeitems"/></span>
 				<span wicket:id="in">in</span>
-				<select wicket:id="group" class="select"/>
-				<button wicket:id="remove" class="button"><wicket:message key="button.remove" /></button>
+				<select wicket:id="group" class="sakai-select"/>
+				<button wicket:id="remove" class="sakai-btn sakai-btn-ghost"><wicket:message key="button.remove" /></button>
 			</div>
 		</div>
 
 		<div class="gb-permissions-add-rule">
-			<button wicket:id="addRule" type="submit" class="button gb-add-permission-rule"><wicket:message key="permissionspage.addrule" /></button>
+			<button wicket:id="addRule" type="submit" class="sakai-btn sakai-btn-secondary gb-add-permission-rule"><wicket:message key="permissionspage.addrule" /></button>
 		</div>
 
-		<div class="act">
-			<button wicket:id="submit" class="active"><wicket:message key="button.savechanges" /></button>
-			<button wicket:id="clear" class="button"><wicket:message key="button.clear" /></button>
-			<button wicket:id="defaults" class="button"><wicket:message key="button.defaults" /></button>
+		<div class="sakai-actions">
+			<button wicket:id="submit" class="sakai-btn sakai-btn-primary"><wicket:message key="button.savechanges" /></button>
+			<button wicket:id="clear" class="sakai-btn sakai-btn-secondary"><wicket:message key="button.clear" /></button>
+			<button wicket:id="defaults" class="sakai-btn sakai-btn-secondary"><wicket:message key="button.defaults" /></button>
+			<button wicket:id="cancel" class="sakai-btn sakai-btn-ghost"><wicket:message key="button.cancel" /></button>
 		</div>
 	</form>
 

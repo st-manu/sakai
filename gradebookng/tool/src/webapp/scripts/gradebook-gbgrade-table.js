@@ -801,6 +801,16 @@ GbGradeTable.ajax = function (params, callback) {
   GbGradeTable.domElement.trigger("gbgradetable.action", params);
 };
 
+GbGradeTable.shouldFreezeColumns = function() {
+  const wrapper = $('#gradeTableWrapper');
+  const table = $('#gradeTable');
+  const width = (wrapper.length && wrapper.width()) || (table.length && table.width()) || $(window).width();
+  return width >= 672;
+};
+
+GbGradeTable.keyboardNavigating = false;
+let keyboardNavigationTimer;
+
 GbGradeTable.renderTable = function (elementId, tableData) {
   GbGradeTable.domElement = $('#' + elementId);
   GbGradeTable.students = tableData.students;
@@ -824,8 +834,8 @@ GbGradeTable.renderTable = function (elementId, tableData) {
       columnType: "studentname",
       title: GbGradeTable.i18n["column.header.students"],
     },
-    frozen: true,
-    width: 220,
+    frozen: GbGradeTable.shouldFreezeColumns(),
+    width: GbGradeTable.shouldFreezeColumns() ? 220 : 180,
     sorter: function(a, b) {
       return GbGradeTable.studentSorter(a, b);
     }
@@ -839,8 +849,10 @@ GbGradeTable.renderTable = function (elementId, tableData) {
       columnType: "coursegrade",
       title: GbGradeTable.i18n["column.header.coursegrade"],
     },
-    frozen: true,
-    width: GbGradeTable.settings.showPoints ? 220 : 140,
+    frozen: GbGradeTable.shouldFreezeColumns(),
+    width: GbGradeTable.shouldFreezeColumns()
+      ? (GbGradeTable.settings.showPoints ? 220 : 140)
+      : (GbGradeTable.settings.showPoints ? 88 : 80),
     sorter: (a, b) => GbGradeTable.parseGradeValue(a[1]) - GbGradeTable.parseGradeValue(b[1])
   });
 
@@ -929,10 +941,6 @@ GbGradeTable.renderTable = function (elementId, tableData) {
 
   GbGradeTable.columnDOMNodeCache = {};
 
-  GbGradeTable.calculateIdealHeight = function() {
-    return $(window).height() * 0.6;
-  };
-
   GbGradeTable.instance = new Tabulator(`#${elementId}`, {
     data: GbGradeTable.getFilteredData(),
     columns: GbGradeTable.getFilteredColumns(),
@@ -941,12 +949,12 @@ GbGradeTable.renderTable = function (elementId, tableData) {
     },
     renderHorizontal: "virtual",
     movableColumns: true,
-    height: GbGradeTable.calculateIdealHeight(),
     resizable: allowColumnResizing,
     editTriggerEvent:"click",
     selectableRange:1,
     selectableRangeColumns:true,
     selectableRangeClearCells:true,
+    selectableRangeAutoFocus:false,
 
     rowFormatter: (row) => {
       const rowElement = row.getElement();
@@ -1033,7 +1041,7 @@ GbGradeTable.renderTable = function (elementId, tableData) {
   GbGradeTable.instance.on("columnsLoaded", function () {
     const columns = GbGradeTable.instance.getColumns();
 
-    GbGradeTable.CURRENT_FIXED_COLUMN_OFFSET = columns.filter(column => column.getDefinition().frozen).length;
+    GbGradeTable.CURRENT_FIXED_COLUMN_OFFSET = GbGradeTable.FIXED_COLUMN_OFFSET;
 
     // Get rightmost boundary of frozen columns by finding the last frozen column
     const lastFrozenColumn = columns.find((column, index) => {
@@ -1069,7 +1077,7 @@ GbGradeTable.renderTable = function (elementId, tableData) {
           if (relativeDiv) {
             const hiddenCue = document.createElement("a");
             hiddenCue.href = "javascript:void(0);";
-            hiddenCue.className = "btn-link gb-hidden-column-visual-cue bi bi-arrows-expand-vertical";
+            hiddenCue.className = "btn-link gb-hidden-column-visual-cue si si-arrows-expand-vertical";
             relativeDiv.appendChild(hiddenCue);
           }
         }
@@ -1081,7 +1089,7 @@ GbGradeTable.renderTable = function (elementId, tableData) {
             if (relativeDiv) {
               const hiddenCue = document.createElement("a");
               hiddenCue.href = "javascript:void(0);";
-              hiddenCue.className = "btn-link gb-hidden-column-visual-cue bi bi-arrows-expand-vertical";
+              hiddenCue.className = "btn-link gb-hidden-column-visual-cue si si-arrows-expand-vertical";
               relativeDiv.appendChild(hiddenCue);
             }
           }
@@ -1124,10 +1132,14 @@ GbGradeTable.renderTable = function (elementId, tableData) {
     const { end } = range.getBounds();
     if (!end) return;
 
+    if (!GbGradeTable.keyboardNavigating) return;
+
     const cellElement = end.getElement();
     if (pressedCell && cellElement !== pressedCell) return;
 
-    
+    const focusInTable = !!document.activeElement?.closest("#gradeTableWrapper");
+    if (!focusInTable) return;
+
     const tableContainer = document.querySelector('.tabulator-tableholder');
     if (!tableContainer) return;
     
@@ -1149,7 +1161,7 @@ GbGradeTable.renderTable = function (elementId, tableData) {
         cellRect.left >= tableRect.left && 
         cellRect.right <= tableRect.right;
 
-      if (!isFullyVisible) {
+      if (!isFullyVisible && focusInTable) {
         cellElement.scrollIntoView({
           block: "nearest",
           inline: "nearest",
@@ -1160,19 +1172,10 @@ GbGradeTable.renderTable = function (elementId, tableData) {
 
     // Don't take focus from an editor that was just opened in this cell
     if (!cellElement.contains(document.activeElement)) {
-      cellElement.focus();
+      cellElement.focus({ preventScroll: true });
     }
   });
   
-
-  // Set the table height on window resize
-  let resizeTimeout;
-  $(window).on("resize", () => {
-    clearTimeout(resizeTimeout);
-    resizeTimeout = setTimeout(() => {
-      GbGradeTable.instance.setHeight(GbGradeTable.calculateIdealHeight());
-    }, 200);
-  });
 
   const frozenTabulatorZIndex = 11; // Default base z-index for frozen Tabulator cells
   
@@ -1516,6 +1519,13 @@ GbGradeTable.renderTable = function (elementId, tableData) {
   });
   
   GbGradeTable.instance.on("tableBuilt", function () {
+
+    const tableholder = document.querySelector("#gradeTableWrapper .tabulator-tableholder");
+    if (tableholder && !tableholder.dataset.focusScrollGuarded) {
+      const nativeFocus = tableholder.focus.bind(tableholder);
+      tableholder.dataset.focusScrollGuarded = "true";
+      tableholder.focus = options => nativeFocus(Object.assign({ preventScroll: true }, typeof options === "object" ? options : {}));
+    }
 
     GbGradeTable.setupCellMetaDataSummary();
     GbGradeTable.refreshSummaryLabels();
@@ -1992,335 +2002,156 @@ GbGradeTable.setupToggleGradeItems = function() {
   $panel.append($("#gradeItemsTogglePanel").show());
 
   function repositionPanel() {
-    $panel.css('top', $button.position().top + $button.outerHeight() + "px");
-  };
+    $panel.css("top", $button.position().top + $button.outerHeight() + "px");
+  }
 
-  var updateCategoryFilterState = function($itemFilter) {
+  function updateCategoryFilterState($itemFilter) {
     var $group = $itemFilter.closest(".gb-item-filter-group");
-    var $label = $group.find(".gb-item-category-filter label");
-    var $input = $group.find(".gb-item-category-filter input");
-    const $hideThisCategory = $group.find(".gb-hide-this-category");
-    const $showThisCategory = $group.find(".gb-show-this-category");
+    var $categoryInput = $group.find(".gb-item-category-filter input");
 
-    var checkedItemFilters = $group.find(".gb-item-filter :input:checked, .gb-item-category-score-filter :input:checked").length;
-    var itemFilters = $group.find(".gb-item-filter :input, .gb-item-category-score-filter :input").length;
+    if (!$categoryInput.length) return;
 
-    $label.
-      removeClass("partial").
-      removeClass("off").
-      find(".gb-filter-partial-signal").remove();
+    var checked = $group.find(".gb-item-filter :input:checked, .gb-item-category-score-filter :input:checked").length;
+    var total = $group.find(".gb-item-filter :input, .gb-item-category-score-filter :input").length;
 
-    if (checkedItemFilters === 0) {
-      $input.prop("checked", false);
-      $label.addClass("off");
-      $hideThisCategory.hide();
-    } else if (checkedItemFilters === itemFilters) {
-      $input.prop("checked", true);
-      $showThisCategory.hide();
-    } else {
-      $input.prop("checked", false);
-      $label.addClass("partial");
-      $label.find(".gb-item-filter-signal").append($("<span>").addClass("gb-filter-partial-signal"));
-      $hideThisCategory.show();
-      $showThisCategory.show();
-    }
-  };
+    $categoryInput.prop("checked", total > 0 && checked === total);
+    $categoryInput.prop("indeterminate", checked > 0 && checked < total);
+  }
 
   function handleCategoryFilterStateChange(event) {
     var $input = $(event.target);
-    var $label = $input.closest("label");
-    var $filter = $input.closest(".gb-item-category-filter");
 
-    // toggle all columns in this category
     if ($input.is(":checked")) {
-      $label.removeClass("off");
-      // show all
-      $input.closest(".gb-item-filter-group").find(".gb-item-filter :input:not(:checked), .gb-item-category-score-filter :input:not(:checked)")
+      $input.closest(".gb-item-filter-group")
+        .find(".gb-item-filter :input:not(:checked), .gb-item-category-score-filter :input:not(:checked)")
         .attr("data-suppress-update-view-preferences", "true")
         .trigger("click");
     } else {
-      $label.addClass("off");
-      // hide all
-      $input.closest(".gb-item-filter-group").find(".gb-item-filter :input:checked, .gb-item-category-score-filter :input:checked")
+      $input.closest(".gb-item-filter-group")
+        .find(".gb-item-filter :input:checked, .gb-item-category-score-filter :input:checked")
         .attr("data-suppress-update-view-preferences", "true")
         .trigger("click");
     }
 
     GbGradeTable.updateViewPreferences();
-
     updateCategoryFilterState($input);
-  };
+  }
 
-  function handleGradeFilter(event, type, suppressRedraw) {
-
+  function setFilterState(event, type, suppressRedraw) {
     var $input = $(event.target);
-    var $label = $input.closest("label");
     var $filter = $input.closest(".gb-filter");
-
     var id = $input.val();
+    var column = (type === "assignment")
+      ? GbGradeTable.colModelForAssignment(id)
+      : GbGradeTable.colModelForCategoryScore(id);
 
-    var column = (type === "assignment") ? GbGradeTable.colModelForAssignment(id) : GbGradeTable.colModelForCategoryScore(id);
-
-    if ($input.is(":checked")) {
-      $filter.removeClass("off");
-      column.hidden = false;
-    } else {
-      $filter.addClass("off");
-      column.hidden = true;
-    }
+    column.hidden = !$input.is(":checked");
+    $filter.toggleClass("off", column.hidden);
 
     if (event.target.dataset.suppressUpdateViewPreferences) {
       delete event.target.dataset.suppressUpdateViewPreferences;
-      console.debug("View preferences will NOT be updated now but may be later, in one operation.");
     } else {
       GbGradeTable.updateViewPreferences();
     }
 
     updateCategoryFilterState($input);
 
-    if (suppressRedraw != SUPPRESS_TABLE_REDRAW) {
+    if (suppressRedraw !== SUPPRESS_TABLE_REDRAW) {
       GbGradeTable.redrawTable(true);
     }
-  };
-
-  function handleGradeItemFilterStateChange(event, suppressRedraw) {
-    handleGradeFilter(event, "assignment", suppressRedraw);
-  };
-
-  function handleCategoryScoreFilterStateChange(event, suppressRedraw) {
-    handleGradeFilter(event, "category", suppressRedraw);
   }
 
-  function handleShowAll() {
+  function setAllFilters(checked) {
+    var selector = checked
+      ? ".gb-item-filter :input:not(:checked), .gb-item-category-score-filter :input:not(:checked)"
+      : ".gb-item-filter :input:checked, .gb-item-category-score-filter :input:checked";
 
-    $panel.find(".gb-item-filter :input:not(:checked), .gb-item-category-score-filter :input:not(:checked)")
-        .attr("data-suppress-update-view-preferences", "true")
-        .trigger("click");
-
-    // Everything in every category is shown, so we should hide the "show this category" menu options
-    $panel.find(".gb-show-this-category").hide();
-    $panel.find(".gb-hide-this-category").show();
-
-    GbGradeTable.updateViewPreferences();
-  };
-
-  function handleHideAll() {
-
-    $panel.find(".gb-item-filter :input:checked, .gb-item-category-score-filter :input:checked")
-        .attr("data-suppress-update-view-preferences", "true")
-        .trigger("click");
-
-    // Everything in every category is hidden, so we should hide the "hide this category" menu options
-    $panel.find(".gb-hide-this-category").hide();
-    $panel.find(".gb-show-this-category").show();
-
-    GbGradeTable.updateViewPreferences();
-  };
-
-  function handleShowOnlyThisCategory($filter) {
-    var $input = $filter.find(":input");
-    var $label = $filter.find("label");
-
-    $panel.find(".gb-item-category-filter :input:checked:not([value='"+$input.val()+"'])")
+    $panel.find(selector)
       .attr("data-suppress-update-view-preferences", "true")
       .trigger("click");
 
-    if ($input.is(":not(:checked)")) {
-      $input.attr("data-suppress-update-view-preferences", "true")
-      $label
-        .attr("data-suppress-update-view-preferences", "true")
-        .trigger("click");
-    } else {
-      $input.closest(".gb-item-filter-group").find(".gb-item-filter :input:not(:checked), .gb-item-category-score-filter :input:not(:checked)")
-        .attr("data-suppress-update-view-preferences", "true")
-        .trigger("click");
-    }
-
     GbGradeTable.updateViewPreferences();
-  };
+  }
 
-  function handleShowOnlyThisItem($filter) {
-    var $input = $filter.find(":input");
-    var $label = $filter.find("label");
+  function closePanel() {
+    $button.removeClass("on").attr("aria-expanded", "false");
+    $panel.hide().attr("aria-hidden", "true");
+  }
 
-    $panel.
-      find(".gb-item-filter :input:checked:not(#"+$input.attr("id")+"), .gb-item-category-score-filter :input:checked")
-        .attr("data-suppress-update-view-preferences", "true")
-        .trigger("click");
-
-    if ($input.is(":not(:checked)")) {
-      $label
-        .attr("data-suppress-update-view-preferences", "true")
-        .trigger("click");
-    }
-
-    GbGradeTable.updateViewPreferences();
-  };
-
-  function handleShowOnlyThisCategoryScore($filter) {
-    var $input = $filter.find(":input");
-    var $label = $filter.find("label");
-
-    $panel.
-      find(".gb-item-filter :input:checked, .gb-item-category-score-filter :input:checked:not(#"+$input.attr("id")+")")
-        .attr("data-suppress-update-view-preferences", "true")
-        .trigger("click");
-
-    if ($input.is(":not(:checked)")) {
-      $label
-        .attr("data-suppress-update-view-preferences", "true")
-        .trigger("click");
-    }
-
-    GbGradeTable.updateViewPreferences();
-  };
+  function openPanel() {
+    repositionPanel();
+    $button.addClass("on").attr("aria-expanded", "true");
+    $panel.show().attr("aria-hidden", "false");
+    $panel.find("input[type='checkbox']:visible").first()[0]?.focus({ preventScroll: true });
+  }
 
   $button.on("click", function(event) {
     event.preventDefault();
 
-    $button.toggleClass("on");
-
     if ($button.hasClass("on")) {
-      repositionPanel();
-      $button.attr("aria-expanded", "true");
-      $panel.show().attr("aria-hidden", "false");
+      closePanel();
     } else {
-      $button.attr("aria-expanded", "false");
-      $panel.hide().attr("aria-hidden", "true");
+      openPanel();
     }
-
-    // Support click outside menu panel to close panel
-    function hidePanelOnOuterClick(mouseDownEvent) {
-      if ($(mouseDownEvent.target).closest(".gb-toggle-grade-items-panel, #toggleGradeItemsToolbarItem").length == 0) {
-        $button.removeClass("on");
-        $button.attr("aria-expanded", "false");
-        $panel.hide().attr("aria-hidden", "true");
-        $(document).off("mouseup", hidePanelOnOuterClick);
-      }
-      return true;
-    };
-    $(document).on("mouseup", hidePanelOnOuterClick);
 
     return false;
   });
 
   $button.on("keydown", function(event) {
-    // up arrow hides menu
-    if (event.keyCode == 38) {
-      if ($panel.is(":visible")) {
-        $(this).trigger("click");
-        return false;
-      }
-    // down arrow shows menu or focuses first item in menu
-    } else if (event.keyCode == 40) {
-      if ($panel.is(":not(:visible)")) {
-        $(this).trigger("click");
-      } else {
-        $panel.find("a:first").focus();
-      }
+    if (event.key === "ArrowUp") {
+      closePanel();
+      return false;
+    }
+    if (event.key === "ArrowDown") {
+      openPanel();
       return false;
     }
   });
 
-  $panel.
-        on("click", "#showAllGradeItems", function() {
-          handleShowAll();
-          $(this).focus();
-        }).
-        on("click", "#hideAllGradeItems", function() {
-          handleHideAll();
-          $(this).focus();
-        }).
-        on("click", ".gb-show-only-this-category", function(event) {
-          event.preventDefault();
+  $(document).on("mouseup", function(event) {
+    if (!$button.hasClass("on")) return;
+    if ($(event.target).closest(".gb-toggle-grade-items-panel, #toggleGradeItemsToolbarItem").length === 0) {
+      closePanel();
+    }
+  });
 
-          var $filter = $(event.target).closest(".gb-item-category-filter");
-          handleShowOnlyThisCategory($filter);
-          $(this).focus();
-        }).
-        on("click", ".gb-show-only-this-item", function(event) {
-          event.preventDefault();
+  $panel.on("click", "#showAllGradeItems", function() {
+    setAllFilters(true);
+    $(this).focus();
+  });
 
-          var $filter = $(event.target).closest(".gb-item-filter");
-          handleShowOnlyThisItem($filter);
-          $(this).focus();
-        }).
-        on("click", ".gb-show-only-this-category-score", function(event) {
-          event.preventDefault();
+  $panel.on("click", "#hideAllGradeItems", function() {
+    setAllFilters(false);
+    $(this).focus();
+  });
 
-          var $filter = $(event.target).closest(".gb-item-category-score-filter");
-          handleShowOnlyThisCategoryScore($filter);
-          $(this).focus();
-        }).
-        on("click", ".gb-toggle-this-category", function(event) {
-          event.preventDefault();
-
-          const hide = event.target.className.includes("hide");
-          const $filter = $(event.target).closest(".gb-item-filter-group");
-          if (hide) {
-            $filter.find("div.gb-filter").not(".off").find(":input").trigger("click");
-            $filter.find(".gb-hide-this-category").hide();
-            $filter.find(".gb-show-this-category").show();
-          } else {
-            $filter.find("div.off").find(":input").trigger("click");
-            $filter.find(".gb-hide-this-category").show();
-            $filter.find(".gb-show-this-category").hide();
-          }
-          $(this).focus();
-        }).
-        on("click", ".gb-toggle-this-item", function(event) {
-          event.preventDefault();
-
-          var $filter = $(event.target).closest(".gb-item-filter");
-          $filter.find(":input").trigger("click");
-          $(this).focus();
-        }).
-        on("click", ".gb-toggle-this-category-score", function(event) {
-          event.preventDefault();
-
-          var $filter = $(event.target).closest(".gb-item-category-score-filter");
-          $filter.find(":input").trigger("click");
-          $(this).focus();
-        });
-
-  // any labels or action links will be included in the arrow navigation
-  // we won't include dropdown toggles for this.. can get to those with tab keys
-  var $menuItems = $panel.find("#hideAllGradeItems, #showAllGradeItems, label[role='menuitem']");
-  $menuItems.on("keydown", function(event) {
-    var $this = $(this);
-    var currentIndex = $menuItems.index($this);
-
-    // up arrow navigates up or back to button
-    if (event.keyCode == 38) {
-      if (currentIndex == 0) {
-        $button.focus();
-      } else {
-        $menuItems[currentIndex-1].focus();
-      }
-      return false;
-    // down arrow navigates down list
-    } else if (event.keyCode == 40) {
-      if (currentIndex + 1 < $menuItems.length) {
-        $menuItems[currentIndex+1].focus();
-        return false;
-      }
-
-    // if return then treat as click
-    } else if (event.keyCode == 13) {
-      $this.trigger("click");
+  $panel.on("keydown", function(event) {
+    if (event.key === "Escape") {
+      closePanel();
+      $button.focus();
       return false;
     }
 
-    return true;
+    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+
+    var $items = $panel.find("input[type='checkbox']:visible, #showAllGradeItems, #hideAllGradeItems");
+    var index = $items.index(event.target);
+    if (index === -1) return;
+
+    var next = event.key === "ArrowDown" ? index + 1 : index - 1;
+    if (next >= 0 && next < $items.length) {
+      $items.eq(next).focus();
+      return false;
+    }
   });
 
   $panel.find(".gb-item-category-filter :input").on("change", handleCategoryFilterStateChange);
-  $panel.find(".gb-item-filter :input").on("change", handleGradeItemFilterStateChange);
-  $panel.find(".gb-item-category-score-filter :input").on("change", handleCategoryScoreFilterStateChange);
+  $panel.find(".gb-item-filter :input").on("change", event => setFilterState(event, "assignment"));
+  $panel.find(".gb-item-category-score-filter :input").on("change", event => setFilterState(event, "category"));
 
   $panel.find(":input:not(:checked)")
-        .attr("data-suppress-update-view-preferences", "true")
-        .trigger("change", [SUPPRESS_TABLE_REDRAW]);
+    .attr("data-suppress-update-view-preferences", "true")
+    .trigger("change", [SUPPRESS_TABLE_REDRAW]);
 
   // setup hidden visual cue clicky
   $(GbGradeTable.domElement).on("click", ".gb-hidden-column-visual-cue", function(event) {
@@ -2328,9 +2159,9 @@ GbGradeTable.setupToggleGradeItems = function() {
     event.stopImmediatePropagation();
 
     var $th = $(this).closest(".tabulator-col");
-    var data = $th.data(); 
+    var data = $th.data();
     var index = 0;
-    
+
     if (data.columnType == "assignment") {
       index = GbGradeTable.colForAssignment(data.assignmentId, GbGradeTable.columns) + 1;
     } else if (data.columnType == "category") {
@@ -2342,11 +2173,11 @@ GbGradeTable.setupToggleGradeItems = function() {
     $.each(columnsAfter, function(i, column) {
       if (!done && column.hidden) {
         if (column.type == "assignment") {
-          $panel.find(".gb-item-filter :input[value='"+column.assignmentId+"']")
+          $panel.find(".gb-item-filter :input[value='" + column.assignmentId + "']")
             .attr("data-suppress-update-view-preferences", "true")
             .trigger("click", [SUPPRESS_TABLE_REDRAW]);
         } else {
-          $panel.find(".gb-item-category-score-filter :input[value='"+column.categoryName+"']")
+          $panel.find(".gb-item-category-score-filter :input[value='" + column.categoryName + "']")
             .attr("data-suppress-update-view-preferences", "true")
             .trigger("click", [SUPPRESS_TABLE_REDRAW]);
         }
@@ -2361,8 +2192,6 @@ GbGradeTable.setupToggleGradeItems = function() {
     GbGradeTable.redrawTable(true);
   });
 };
-
-
 
 GbGradeTable.setCellState = function(state, rowIndex, colIndex) {
   
@@ -2542,6 +2371,12 @@ GbGradeTable.setupKeyboardNavigation = function() {
   wrapper.addEventListener("keydown", handleKeydown);
 
   function handleKeydown(event) {
+    if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Home", "End", "PageUp", "PageDown", "Tab"].includes(event.key)) {
+      GbGradeTable.keyboardNavigating = true;
+      clearTimeout(keyboardNavigationTimer);
+      keyboardNavigationTimer = setTimeout(() => GbGradeTable.keyboardNavigating = false, 250);
+    }
+
     let handled = false;
 
     function iGotThis(allowDefault) {
@@ -3307,7 +3142,7 @@ GbGradeTable.setupStudentNumberColumn = function() {
       title: GbGradeTable.i18n["column.header.studentnumber"],
     },
     width: studentNumberColumnWidth,
-    frozen: true,
+    frozen: GbGradeTable.shouldFreezeColumns(),
   });
 };
 
@@ -3361,7 +3196,7 @@ GbGradeTable.setupSectionsColumn = function() {
       title: GbGradeTable.i18n["column.header.sections"],
     },
     width: sectionsColumnWidth,
-    frozen: true,
+    frozen: GbGradeTable.shouldFreezeColumns(),
     sorter: function(a, b) {
       const aText = a.sections ? a.sections[0] : "";
       const bText = b.sections ? b.sections[0] : "";

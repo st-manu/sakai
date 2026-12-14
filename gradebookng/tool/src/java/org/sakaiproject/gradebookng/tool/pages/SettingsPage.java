@@ -75,7 +75,6 @@ public class SettingsPage extends BasePage {
 
 		defaultRoleChecksForInstructorOnlyPage();
 
-		disableLink(this.settingsPageLink);
 		setShowGradeEntryToNonAdmins();
 
 		gradebookUid = getCurrentGradebookUid();

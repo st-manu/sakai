@@ -110,7 +110,7 @@ public class GradeSummaryTablePanel extends BasePanel implements IAjaxIndicatorA
 		// Cache user role to avoid repeated calls
 		final GbRole userRole = this.getUserRole();
 		final boolean isInstructorOrTA = userRole == GbRole.INSTRUCTOR || userRole == GbRole.TA;
-		
+
 		// Cache frequently accessed values to avoid repeated calls
 		final String currentSiteId = getCurrentSiteId();
 		final GradebookInformation gbSettings = getSettings();
@@ -161,10 +161,6 @@ public class GradeSummaryTablePanel extends BasePanel implements IAjaxIndicatorA
 
 		final boolean catColVisible = categoriesEnabled && !this.isGroupedByCategory;
 		addOrReplace(new WebMarkupContainer("categoryColumnHeader").setVisible(catColVisible));
-
-		// steal width from date column to give to category column
-		addOrReplace(new WebMarkupContainer("dateColumnHeader")
-				.add(AttributeModifier.append("class", catColVisible ? "col-md-1" : "col-md-2")));
 
 		// output all of the categories
 		// within each we then add the assignments in each category
@@ -308,7 +304,7 @@ public class GradeSummaryTablePanel extends BasePanel implements IAjaxIndicatorA
 								compareGradesWindow.setContent(scgp);
 								compareGradesWindow.show(target);
 							}
-							
+
 							@Override
 							public boolean isVisible() {
 								return GradeSummaryTablePanel.
@@ -357,7 +353,7 @@ public class GradeSummaryTablePanel extends BasePanel implements IAjaxIndicatorA
 							// Don't show the relative weight as it's confusing to students
 							gradeScore.add(new Label("grade",
 									new StringResourceModel("label.percentage.valued")
-											.setParameters(StringUtils.isNotBlank(rawGrade) ? 
+											.setParameters(StringUtils.isNotBlank(rawGrade) ?
 												FormatHelper.formatDoubleToDecimal(Double.valueOf(rawGrade)) : "")) {
 								@Override
 								public boolean isVisible() {
@@ -392,7 +388,7 @@ public class GradeSummaryTablePanel extends BasePanel implements IAjaxIndicatorA
 							gradeScore.add(sakaiRubricButton);
 						} else {
 							// For points/letter gradebooks, show grade with "out of" points
-							log.debug("POINTS PATH: gradeType={}, rawGrade={}, assignment.getPoints()={}", 
+							log.debug("POINTS PATH: gradeType={}, rawGrade={}, assignment.getPoints()={}",
 								gradeType, rawGrade, assignment.getPoints());
 							gradeScore.add(
 									new Label("grade", FormatHelper.convertEmptyGradeToDash(FormatHelper.formatGradeForDisplay(rawGrade))));
@@ -441,18 +437,18 @@ public class GradeSummaryTablePanel extends BasePanel implements IAjaxIndicatorA
 												}
 											}
 											sakaiRubricButton.add(AttributeModifier.append("entity-id", assignmentId));
-	
+
 											String submissionId = rubricsService.getRubricEvaluationObjectId(assignmentId, ownerId, AssignmentConstants.TOOL_ID, currentSiteId);
 	                                        if (submissionId != null) {
 											    sakaiRubricButton.add(AttributeModifier.append("evaluated-item-id", submissionId));
 	                                        }
-	
+
 											rubricsService.getAssociationForToolAndItem(AssignmentConstants.TOOL_ID, assignmentId, currentSiteId)
 												.ifPresent(assoc -> {
 														sakaiRubricButton.add(AttributeModifier.append("rubric-id", assoc.getRubricId()));
 														sakaiRubricButton.setVisible(true);
 												});
-											
+
 										} catch (Exception e) {
 											log.error("Failed to configure rubric button for submission: {}", e.toString());
 											sakaiRubricButton.setVisible(false);
@@ -510,7 +506,7 @@ public class GradeSummaryTablePanel extends BasePanel implements IAjaxIndicatorA
 	 * Optimized version of addInstructorAttributeOrHide that accepts pre-computed user role
 	 * to avoid repeated getUserRole() calls and reduce database lookups.
 	 */
-	private void configureRubricButton(WebMarkupContainer sakaiRubricButton, Assignment assignment, 
+	private void configureRubricButton(WebMarkupContainer sakaiRubricButton, Assignment assignment,
 			String studentId, boolean showingStudentView, boolean isInstructorOrTA, GbGradeInfo gradeInfo) {
 
 		if (!showingStudentView && isInstructorOrTA) {

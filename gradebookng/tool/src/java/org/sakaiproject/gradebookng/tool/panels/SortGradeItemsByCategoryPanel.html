@@ -4,45 +4,77 @@
 <body>
 	<wicket:panel>
 
-		<div id="gradebookSorter" class="by-category" role="application">
-			<span id="sort-instructions" class="sr-only">
-				<wicket:message key="sortgradeitems.instructions">
-					Instructions for sorting categories will go here.
-				</wicket:message>
-			</span>
+		<div id="gradebookSorter" class="by-category">
+			<p class="sakai-form-help"><wicket:message key="sortgradeitems.instructions" /></p>
 
 			<input type="hidden" name="orderby" value="category"/>
 
-			<div wicket:id="categoriesList" class="gb-sorter-category" aria-level="1" role="listitem">
-				<input wicket:id="category_id" type="hidden"/>
-				<input wicket:id="category_order" type="hidden"/>
-				<input wicket:id="category_current_order" type="hidden"/>
-				<div class="d-flex align-items-center">
-					<button type="button"
-							class="btn-transparent me-2 category-drag-handle"
-							aria-pressed="false"
-							aria-describedby="sort-instructions">
-						<span class="si si-drag-handle" aria-hidden="true"></span>
-						<span class="category-name h4" wicket:id="name"></span>
-					</button>
-				</div>
-				<ul>
-					<li wicket:id="gradeItemList" class="gb-sorter-sortable" aria-level="2">
-						<input wicket:id="id" type="hidden"/>
-						<input wicket:id="order" type="hidden"/>
-						<input wicket:id="current_order" type="hidden"/>
-						<div class="d-flex align-items-center">
-							<button type="button"
-									class="btn-transparent me-2 category-item-drag-handle"
-									aria-pressed="false"
-									aria-describedby="sort-instructions">
-								<span class="si si-drag-handle" aria-hidden="true"></span>
-								<span wicket:id="name"></span>
-							</button>
+			<sakai-reorderer apply-dom>
+				<ul class="sakai-reorder-list" role="list">
+					<li wicket:id="categoriesList" class="list-group-item reorder-element sakai-reorder-row">
+						<input wicket:id="category_id" type="hidden"/>
+						<input wicket:id="category_order" type="hidden"/>
+						<input wicket:id="category_current_order" type="hidden"/>
+
+						<div class="sakai-reorder-row-main">
+							<div class="sakai-reorder-move-controls">
+								<span class="btn btn-icon sakai-reorder-drag-handle drag-handle" tabindex="0" role="button" wicket:message="title:sortgradeitems.sort_category_label,aria-label:sortgradeitems.sort_category_label">
+									<span class="si si-drag-handle" aria-hidden="true"></span>
+								</span>
+								<button type="button" class="btn btn-icon" data-action="move-up" wicket:message="title:sortgradeitems.move.category.up,aria-label:sortgradeitems.move.category.up">
+									<span class="si si-chevron-up" aria-hidden="true"></span>
+								</button>
+								<button type="button" class="btn btn-icon" data-action="move-down" wicket:message="title:sortgradeitems.move.category.down,aria-label:sortgradeitems.move.category.down">
+									<span class="si si-chevron-down" aria-hidden="true"></span>
+								</button>
+							</div>
+
+							<div class="sakai-reorder-row-content">
+								<div class="sakai-reorder-title-block">
+									<div class="sakai-reorder-display">
+										<span class="sakai-reorder-title category-name" wicket:id="name"></span>
+									</div>
+								</div>
+							</div>
+						</div>
+
+						<div class="sakai-reorder-nested">
+							<p class="sakai-reorder-nested__label"><wicket:message key="sortgradeitems.items" /></p>
+							<sakai-reorderer apply-dom>
+								<ul class="sakai-reorder-list" role="list">
+									<li wicket:id="gradeItemList" class="list-group-item reorder-element sakai-reorder-row">
+										<input wicket:id="id" type="hidden"/>
+										<input wicket:id="order" type="hidden"/>
+										<input wicket:id="current_order" type="hidden"/>
+
+										<div class="sakai-reorder-row-main">
+											<div class="sakai-reorder-move-controls">
+												<span class="btn btn-icon sakai-reorder-drag-handle drag-handle" tabindex="0" role="button" wicket:message="title:sortgradeitems.sort_item_label,aria-label:sortgradeitems.sort_item_label">
+													<span class="si si-drag-handle" aria-hidden="true"></span>
+												</span>
+												<button type="button" class="btn btn-icon" data-action="move-up" wicket:message="title:sortgradeitems.move.up,aria-label:sortgradeitems.move.up">
+													<span class="si si-chevron-up" aria-hidden="true"></span>
+												</button>
+												<button type="button" class="btn btn-icon" data-action="move-down" wicket:message="title:sortgradeitems.move.down,aria-label:sortgradeitems.move.down">
+													<span class="si si-chevron-down" aria-hidden="true"></span>
+												</button>
+											</div>
+
+											<div class="sakai-reorder-row-content">
+												<div class="sakai-reorder-title-block">
+													<div class="sakai-reorder-display">
+														<span class="sakai-reorder-title" wicket:id="name"></span>
+													</div>
+												</div>
+											</div>
+										</div>
+									</li>
+								</ul>
+							</sakai-reorderer>
 						</div>
 					</li>
 				</ul>
-			</div>
+			</sakai-reorderer>
 		</div>
 
 		<script>new GradebookSorter($("#gradebookSorter"));</script>

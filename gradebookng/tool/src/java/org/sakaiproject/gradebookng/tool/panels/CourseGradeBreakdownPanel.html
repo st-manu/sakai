@@ -5,13 +5,11 @@
 <wicket:panel>
 
     <div id="itemsPage">
-        <div class="row">
-            <div class="skip">
-                <span wicket:id="items-feedback" />
-            </div>
+        <div class="skip">
+            <span wicket:id="items-feedback" />
         </div>
         <div wicket:id="item-list-container">
-            <table class="itemsTable table table-responsive table-bordered table-hover table-condensed">
+            <table class="itemsTable sakai-table sakai-table--hover">
                 <thead>
                 <tr>
                     <th><span><wicket:message key="breakdown.item" /></span></th>
@@ -25,13 +23,13 @@
                         <div class="gb-title">
                             <span wicket:id="externalAppFlag"></span>
                             <span wicket:id="name-label" />
-                            <span wicket:id="extraCreditFlag" class="gb-flag-extra-credit pull-right"></span>
-                            <span wicket:id="notReleasedFlag" class="gb-flag-not-released pull-right"></span>
-                            <span wicket:id="notCountedFlag" class="gb-flag-not-counted pull-right"></span>
-                            <span wicket:id="extraCreditCategoryFlag" class="gb-category-extra-credit pull-right"></span>
-                            <span wicket:id="dropLowestCategoryFlag" class="gb-category-drop-lowest pull-right"></span>
-                            <span wicket:id="dropHighestCategoryFlag" class="gb-category-drop-highest pull-right"></span>
-                            <span wicket:id="keepHighestCategoryFlag" class="gb-category-keep-highest pull-right"></span>
+                            <span wicket:id="extraCreditFlag" class="gb-flag-extra-credit gb-flag-end"></span>
+                            <span wicket:id="notReleasedFlag" class="gb-flag-not-released gb-flag-end"></span>
+                            <span wicket:id="notCountedFlag" class="gb-flag-not-counted gb-flag-end"></span>
+                            <span wicket:id="extraCreditCategoryFlag" class="gb-category-extra-credit gb-flag-end"></span>
+                            <span wicket:id="dropLowestCategoryFlag" class="gb-category-drop-lowest gb-flag-end"></span>
+                            <span wicket:id="dropHighestCategoryFlag" class="gb-category-drop-highest gb-flag-end"></span>
+                            <span wicket:id="keepHighestCategoryFlag" class="gb-category-keep-highest gb-flag-end"></span>
                         </div>
                     </td>
                     <td class="text-center totalColumn">
@@ -54,10 +52,8 @@
                 </tbody>
             </table>
         </div>
-        <div class="row">
-            <span class="col-sm-6">
-                <input type="button" class="button_color" wicket:id="done" wicket:message="value:button.done" />
-            </span>
+        <div class="sakai-actions">
+            <input type="button" class="sakai-btn sakai-btn-primary" wicket:id="done" wicket:message="value:button.done" />
         </div>
     </div>
 </wicket:panel>

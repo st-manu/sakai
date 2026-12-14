@@ -32,6 +32,7 @@ import org.apache.wicket.model.Model;
 import org.apache.wicket.model.ResourceModel;
 import org.apache.wicket.request.mapper.parameter.PageParameters;
 import org.sakaiproject.gradebookng.tool.component.GbAjaxButton;
+import org.sakaiproject.gradebookng.tool.component.GbAjaxLink;
 import org.sakaiproject.gradebookng.tool.component.GbFeedbackPanel;
 import org.sakaiproject.gradebookng.tool.model.GbModalWindow;
 import org.sakaiproject.gradebookng.tool.model.UiMode;
@@ -164,15 +165,14 @@ public class AddOrEditGradeItemPanel extends BasePanel {
 		form.add(new GbFeedbackPanel("addGradeFeedback"));
 
 		// cancel button
-		final GbAjaxButton cancel = new GbAjaxButton("cancel") {
+		final GbAjaxLink<Void> cancel = new GbAjaxLink<>("cancel") {
 			private static final long serialVersionUID = 1L;
 
 			@Override
-			public void onSubmit(final AjaxRequestTarget target) {
+			public void onClick(final AjaxRequestTarget target) {
 				window.close(target);
 			}
 		};
-		cancel.setDefaultFormProcessing(false);
 		form.add(cancel);
 
 		add(form);
@@ -246,7 +246,7 @@ public class AddOrEditGradeItemPanel extends BasePanel {
 				if (AddOrEditGradeItemPanel.this.mode == UiMode.EDIT) {
 					assignmentId = assignment.getId();
 					AddOrEditGradeItemPanel.this.businessService.updateAssignment(currentGradebookUid, currentSiteId, assignment);
-				} 
+				}
 				else {
 					assignmentId = AddOrEditGradeItemPanel.this.businessService.addAssignment(currentGradebookUid, currentSiteId, assignment);
 				}
@@ -268,7 +268,7 @@ public class AddOrEditGradeItemPanel extends BasePanel {
 				error(new ResourceModel("error.addgradeitem.exception").getObject());
 				success = false;
 			}
-				
+
 			if (AddOrEditGradeItemPanel.this.mode == UiMode.EDIT) {
 				if (success) {
 					getSession().success(MessageFormat.format(getString("message.edititem.success"), assignment.getName()));

@@ -37,6 +37,8 @@ public class ViewCourseGradeStatisticsAction extends InjectableAction implements
 
 		final GradebookPage gradebookPage = (GradebookPage) target.getPage();
 		final GbModalWindow window = gradebookPage.getGradeLogWindow();
+		window.setWidthUnit("%");
+		window.setInitialWidth(70);
 
 		CourseGradeStatisticsPanel cgsp = new CourseGradeStatisticsPanel(window.getContentId(), window);
 		window.setContent(cgsp);

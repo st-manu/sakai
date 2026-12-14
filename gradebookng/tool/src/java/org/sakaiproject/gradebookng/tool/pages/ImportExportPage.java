@@ -57,8 +57,6 @@ public class ImportExportPage extends BasePage {
 
 		defaultRoleChecksForInstructorOnlyPage();
 
-		disableLink(this.importExportPageLink);
-
 		gradebookUid = getCurrentGradebookUid();
 		siteId = getCurrentSiteId();
 

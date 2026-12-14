@@ -4,7 +4,7 @@
 <body>
 	<wicket:panel>
 		<div class="gb-summary-grade-panel">
-			<div class="gb-summary-course-grade pull-left">
+			<div class="gb-summary-course-grade">
 				<div class="card">
 					<div class="card-body">
 						<span id="summaryCourseGradeLabel" class="gb-summary-course-grade-label">
@@ -18,12 +18,15 @@
 				</div>
 			</div>
 
+			<div class="gb-summary-pagination">
+				<a class="sakai-btn sakai-btn-ghost gb-summary-previous-student" href="javascript:void(0)"><wicket:message key="label.studentsummary.previous" /></a>
+				<a class="sakai-btn sakai-btn-ghost gb-summary-next-student" href="javascript:void(0)"><wicket:message key="label.studentsummary.next" /></a>
+			</div>
+
 			<div wicket:id="gradeSummaryTable"/>
 		</div>
 
-		<div class="col-md-12">
-			<p><small wicket:id="courseGradeNotReleasedMessage" class="gb-summary-not-released-message"></small></p>
-		</div>
+		<p><small wicket:id="courseGradeNotReleasedMessage" class="gb-summary-not-released-message"></small></p>
 	</wicket:panel>
 </body>
 </html>

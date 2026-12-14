@@ -5,10 +5,13 @@
 
 	<wicket:panel>
 
-		<div class="tabbable mt-3">
-			<ul class="nav nav-tabs" role="tablist" wicket:id="tabs-container">
-				<li wicket:id="tabs" class="nav-item" role="presentation">
-					<a class="nav-link" href="#" wicket:id="link" tabindex="0" role="tab">
+		<div class="gb-summary-tabs">
+			<div wicket:id="previewNotice" class="sakai-banner sakai-banner--info" role="status">
+				<wicket:message key="studentsummary.studentview.notice" />
+			</div>
+			<ul class="sakai-segmented-control" role="tablist" wicket:id="tabs-container">
+				<li wicket:id="tabs" class="sakai-segmented-control__item" role="presentation">
+					<a class="sakai-segmented-control__btn" href="#" wicket:id="link" tabindex="0" role="tab">
 						<span wicket:id="title">[tab title]</span>
 					</a>
 				</li>

@@ -17,13 +17,11 @@ package org.sakaiproject.gradebookng.tool.panels;
 
 import java.util.List;
 
+import org.apache.wicket.AttributeModifier;
 import org.apache.wicket.extensions.ajax.markup.html.tabs.AjaxTabbedPanel;
 import org.apache.wicket.extensions.markup.html.tabs.ITab;
-import org.apache.wicket.markup.ComponentTag;
 import org.apache.wicket.markup.html.WebMarkupContainer;
-import org.apache.wicket.behavior.AttributeAppender;
 import org.apache.wicket.model.IModel;
-import org.apache.wicket.model.Model;
 
 public class AjaxBootstrapTabbedPanel<T extends ITab> extends AjaxTabbedPanel<T> {
 
@@ -37,21 +35,31 @@ public class AjaxBootstrapTabbedPanel<T extends ITab> extends AjaxTabbedPanel<T>
 		super(id, tabs, model);
 	}
 
+	@Override
+	protected void onInitialize() {
+		super.onInitialize();
 
+		add(new WebMarkupContainer("previewNotice") {
+			private static final long serialVersionUID = 1L;
+
+			@Override
+			public boolean isVisible() {
+				return getSelectedTab() > 0;
+			}
+		});
+	}
 
 	@Override
 	protected String getTabContainerCssClass() {
-		return "navIntraTool actionToolbar";
+		return "sakai-segmented-control";
 	}
-	
+
 	@Override
 	protected WebMarkupContainer newLink(final String linkId, final int index) {
-		WebMarkupContainer link = super.newLink(linkId, index);
-		
-		if (index == getSelectedTab()) {
-			link.add(new AttributeAppender("class", Model.of("current"), " "));
-		}
-		
+		final WebMarkupContainer link = super.newLink(linkId, index);
+		final boolean selected = index == getSelectedTab();
+		link.add(new AttributeModifier("aria-selected", selected));
+		link.add(new AttributeModifier("tabindex", selected ? "0" : "-1"));
 		return link;
 	}
 }

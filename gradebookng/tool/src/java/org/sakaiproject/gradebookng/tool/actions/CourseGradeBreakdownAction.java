@@ -24,6 +24,8 @@ public class CourseGradeBreakdownAction extends InjectableAction implements Seri
 
         final GradebookPage gradebookPage = (GradebookPage) target.getPage();
         final GbModalWindow window = gradebookPage.getGradeLogWindow();
+        window.setWidthUnit("%");
+        window.setInitialWidth(75);
         window.setTitle("Course Grade Breakdown");
         CourseGradeBreakdownPanel cgbp = new CourseGradeBreakdownPanel(window.getContentId(), window);
         window.setContent(cgbp);

@@ -50,8 +50,7 @@ public class QuickEntryPage extends BasePage {
     private String siteId;
 
     public QuickEntryPage() {
-        disableLink(this.quickEntryPageLink);
-		
+
         gradebookUid = getCurrentGradebookUid();
         siteId = getCurrentSiteId();
     }
@@ -264,11 +263,12 @@ public class QuickEntryPage extends BasePage {
                 protected void populateItem(final ListItem<QuickEntryRowModel> item) {
                     item.add(new Label("studentName",item.getModelObject().getName()));
                     TextField<String> gradeNow = new TextField<>("studentGrade", new PropertyModel<>(item.getModelObject(),"grade"));
-                    String gradeClass = "enabledGrade";
+                    gradeNow.add(new AttributeModifier("aria-label", getString("quickentry.grade") + " - " + item.getModelObject().getName()));
+                    String gradeClass = "sakai-form-control enabledGrade";
                     if(item.getModelObject().isLocked()){
                         gradeNow.setEnabled(false);
-                        gradeClass = "disabledGrade";
-                        item.add(new WebMarkupContainer("lockicon").add(new AttributeModifier("class","fa fa-lock")));
+                        gradeClass = "sakai-form-control disabledGrade";
+                        item.add(new WebMarkupContainer("lockicon").add(new AttributeModifier("class","si si-locked")));
                     } else {
                         item.add(new WebMarkupContainer("lockicon"));
                     }
@@ -278,11 +278,14 @@ public class QuickEntryPage extends BasePage {
                     gradeNow.add(new AttributeModifier("class",gradeClass));
                     item.add(gradeNow);
 
-                    item.add(new TextArea<>("studentComment", new PropertyModel<String>(item.getModelObject(), "comment")));
+                    TextArea<String> commentNow = new TextArea<>("studentComment", new PropertyModel<String>(item.getModelObject(), "comment"));
+                    commentNow.add(new AttributeModifier("aria-label", getString("quickentry.comment") + " - " + item.getModelObject().getName()));
+                    item.add(commentNow);
                     AjaxCheckBox excused = new AjaxCheckBox("studentExcuse",new PropertyModel<>(item.getModelObject(), "excused")){
                         @Override
                         public void onUpdate(AjaxRequestTarget target) {}
                     };
+                    excused.add(new AttributeModifier("aria-label", getString("quickentry.excuse") + " - " + item.getModelObject().getName()));
                     item.add(excused);
                 }
             };
@@ -331,7 +334,7 @@ public class QuickEntryPage extends BasePage {
             public void onSubmit(){
                 setResponsePage(GradebookPage.class, null);
             }
-        }.setDefaultFormProcessing(false).setVisible(this.assignmentNow != null));
+        }.setDefaultFormProcessing(false));
 
         form.add(this.bulkGrade = new GbModalWindow("bulkGradeModal"));
         bulkGrade.setTitle(getString("quickentry.replacegradelabel"));

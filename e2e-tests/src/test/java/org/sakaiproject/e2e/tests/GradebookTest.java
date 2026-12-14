@@ -56,7 +56,8 @@ class GradebookTest extends SakaiUiTestBase {
         page.navigate(sakaiUrl);
         sakai.toolClick("Gradebook");
 
-        page.locator(".navIntraTool a").filter(new Locator.FilterOptions().setHasText("Settings")).first().click();
+        page.locator("#gradebookMoreMenu summary").click();
+        page.locator("#settingsPageLink").click();
         ElementHandle categoriesPanel = page.locator("#settingsCategories").elementHandle();
         page.locator(".accordion button").filter(new Locator.FilterOptions().setHasText("Categories")).first().click();
         // Bootstrap reveals the old panel before Wicket replaces it via AJAX.
@@ -73,7 +74,7 @@ class GradebookTest extends SakaiUiTestBase {
         page.locator(".gb-category-row input[name$=\"name\"]").first().fill("A");
         page.locator(".gb-category-weight input[name$=\"weight\"]").first().fill("100");
 
-        page.locator(".act button.active").first().click();
+        page.locator(".sakai-actions button.sakai-btn-primary").first().click();
         assertThat(page.getByText("The settings were successfully updated", new Page.GetByTextOptions().setExact(true))).isVisible();
     }
 
@@ -83,8 +84,8 @@ class GradebookTest extends SakaiUiTestBase {
         sakai.login("instructor1");
         page.navigate(sakai.createFreshCourse("instructor1", List.of("sakai\\.gradebookng")));
         sakai.toolClick("Gradebook");
-        page.locator(".navIntraTool a").filter(new Locator.FilterOptions().setHasText("Settings")).first().click();
-
+        page.locator("#gradebookMoreMenu summary").click();
+        page.locator("#settingsPageLink").click();
         ElementHandle categoriesPanel = page.locator("#settingsCategories").elementHandle();
         page.locator(".accordion button").filter(new Locator.FilterOptions().setHasText("Categories")).first().click();
         page.waitForFunction("panel => !panel.isConnected", categoriesPanel);
@@ -133,12 +134,12 @@ class GradebookTest extends SakaiUiTestBase {
 
         // Submit conflicting values without the field-change requests clearing either rule.
         dropLowest.evaluate("field => field.value = '1'");
-        page.locator(".act button.active").first().click();
+        page.locator(".sakai-actions button.sakai-btn-primary").first().click();
         assertThat(page.getByText("The combination of drop highest, drop lowest and keep highest was invalid.",
                 new Page.GetByTextOptions().setExact(true))).isVisible();
 
         keepHighest.evaluate("field => field.value = '0'");
-        page.locator(".act button.active").first().click();
+        page.locator(".sakai-actions button.sakai-btn-primary").first().click();
         assertThat(page.getByText("The settings were successfully updated", new Page.GetByTextOptions().setExact(true))).isVisible();
         assertThat(dropLowest).hasValue("1");
     }
@@ -234,10 +235,8 @@ class GradebookTest extends SakaiUiTestBase {
         page.navigate(sakaiUrl);
         sakai.toolClick("Gradebook");
 
-        page.locator(".navIntraTool a")
-            .filter(new Locator.FilterOptions().setHasText("Settings"))
-            .first()
-            .click();
+        page.locator("#gradebookMoreMenu summary").click();
+        page.locator("#settingsPageLink").click();
 
         Locator gradeReleaseButton = page.locator(".accordion button")
             .filter(new Locator.FilterOptions().setHasText("Grade Release Rules"))
@@ -256,8 +255,7 @@ class GradebookTest extends SakaiUiTestBase {
         displayCourseGrade.check();
         assertThat(displayCourseGrade).isChecked();
 
-        Locator preview = page.locator("#settingsGradeRelease .form-group")
-            .filter(new Locator.FilterOptions().setHasText("Preview"))
+        Locator preview = page.locator("#settingsGradeRelease .gb-course-grade-preview")
             .locator("span")
             .nth(1);
         assertThat(preview).isVisible();

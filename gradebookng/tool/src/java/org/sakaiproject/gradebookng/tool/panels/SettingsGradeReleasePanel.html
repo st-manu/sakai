@@ -7,7 +7,7 @@
 
 	<div class="accordion-item" id="settingsGradeReleaseHeader">
 		<h2 class="accordion-header">
-			<button wicket:id="settingsGradeAccordionButton" class="accordion-button collapsed fw-bold"
+			<button wicket:id="settingsGradeAccordionButton" class="accordion-button collapsed"
 				type="button"
 				data-bs-toggle="collapse"
 				data-bs-target="#settingsGradeRelease"
@@ -18,106 +18,81 @@
 		</h2>
 		<div wicket:id="settingsGradeReleasePanel" id="settingsGradeRelease" class="accordion-collapse collapse" aria-labelledby="settingsGradeReleaseHeader">
 			<div class="accordion-body">
-				<div class="checkbox">
-					<label>
-						<input wicket:id="displayReleased" type="checkbox" />
-						<wicket:message key="settingspage.graderelease.label" />
-					</label>
-				</div>
-				<p class="instruction"><wicket:message key="settingspage.graderelease.instructions" /></p>
 
-				<div class="checkbox" wicket:id="displayCourseGradeContainer">
-					<label>
-						<input wicket:id="displayCourseGrade" type="checkbox" />
-						<wicket:message key="settingspage.displaycoursegrade.label" />
-					</label>
+				<div class="sakai-form-choice">
+					<input wicket:id="displayReleased" type="checkbox" />
+					<label class="sakai-form-label" wicket:for="displayReleased"><wicket:message key="settingspage.graderelease.label" /></label>
+				</div>
+				<p class="sakai-form-help"><wicket:message key="settingspage.graderelease.instructions" /></p>
+
+				<div class="sakai-form-choice" wicket:id="displayCourseGradeContainer">
+					<input wicket:id="displayCourseGrade" type="checkbox" />
+					<label class="sakai-form-label" wicket:for="displayCourseGrade"><wicket:message key="settingspage.displaycoursegrade.label" /></label>
 				</div>
 
-				<div class="form-group" wicket:id="courseGradeType">
-				
-					<p class="sak-banner-error" wicket:id="minimumOptions">minimum options message</p>
-					
-					<div class="row">
-						<div class="offset-1 col-11">
-							<div class="checkbox">
-								<label>
-									<input wicket:id="letterGrade" type="checkbox" />
-									<span><wicket:message key="settingspage.displaycoursegrade.lettergrade" /></span>
-								</label>
-							</div>
+				<div class="sakai-form-field" wicket:id="courseGradeType">
+					<p class="sakai-banner sakai-banner--error" wicket:id="minimumOptions">minimum options message</p>
 
-							<div class="checkbox">
-								<label>
-									<input wicket:id="percentage" type="checkbox" />
-									<span><wicket:message key="settingspage.displaycoursegrade.percentage" /></span>
-								</label>
-							</div>
-
-							<div class="checkbox">
-								<label>
-									<input wicket:id="points" type="checkbox" />
-									<span><wicket:message key="settingspage.displaycoursegrade.points" /></span>
-								</label>
-							</div>
+					<div class="sakai-form-choice-group">
+						<div class="sakai-form-choice">
+							<input wicket:id="letterGrade" type="checkbox" />
+							<label class="sakai-form-label" wicket:for="letterGrade"><wicket:message key="settingspage.displaycoursegrade.lettergrade" /></label>
+						</div>
+						<div class="sakai-form-choice">
+							<input wicket:id="percentage" type="checkbox" />
+							<label class="sakai-form-label" wicket:for="percentage"><wicket:message key="settingspage.displaycoursegrade.percentage" /></label>
+						</div>
+						<div class="sakai-form-choice">
+							<input wicket:id="points" type="checkbox" />
+							<label class="sakai-form-label" wicket:for="points"><wicket:message key="settingspage.displaycoursegrade.points" /></label>
 						</div>
 					</div>
-					
-					<div class="instruction">
+
+					<div class="sakai-form-help">
 						<div><wicket:message key="settingspage.displaycoursegrade.instructions.1" /></div>
 						<div><wicket:message key="settingspage.displaycoursegrade.instructions.2" /></div>
 					</div>
-					
 				</div>
-				
-				<div class="form-group d-flex align-items-center gap-2 flex-wrap" wicket:id="courseGradePreview">
+
+				<div class="sakai-form-field gb-course-grade-preview" wicket:id="courseGradePreview">
 					<span><wicket:message key="settingspage.displaycoursegrade.preview" /></span>
-					<span class="badge bg-info" wicket:id="preview">X+ 99%</span>
+					<span class="sakai-badge" wicket:id="preview">X+ 99%</span>
 				</div>
-				
-				<div class="checkbox" wicket:id="allowStudentsToCompareGradesContainer">
-					<label>
-						<input wicket:id="allowStudentsToCompareGrades" type="checkbox" />
-						<wicket:message key="settingspage.allowcomparegrades.label" />
-					</label>
+
+				<div class="sakai-form-choice" wicket:id="allowStudentsToCompareGradesContainer">
+					<input wicket:id="allowStudentsToCompareGrades" type="checkbox" />
+					<label class="sakai-form-label" wicket:for="allowStudentsToCompareGrades"><wicket:message key="settingspage.allowcomparegrades.label" /></label>
 				</div>
-				<div class="form-group" wicket:id="allowStudentsToCompareGradesOptionsContainer">
-					<div class="row">
-						<div class="offset-1 col-11 grade-comparison">
-							<div class="checkbox grade-comparison-options">
-								<span>
-									<wicket:message key="settingspage.allowcomparegrades.display.label" />
-								</span>
-								<label>
-									<input disabled="disabled" checked="checked" type="checkbox" />
-									<span><wicket:message key="settingspage.allowcomparegrades.display.grades.label" /></span>
-								</label>
-								<label>
-									<input wicket:id="comparingDisplayStudentNames" type="checkbox" />
-									<span><wicket:message key="settingspage.allowcomparegrades.display.names.label" /></span>
-								</label>
-								<label>
-									<input wicket:id="comparingDisplayStudentSurnames" type="checkbox" />
-									<span><wicket:message key="settingspage.allowcomparegrades.display.surnames.label" /></span>
-								</label>
-								<label>
-									<input wicket:id="comparingDisplayTeacherComments" type="checkbox" />
-									<span><wicket:message key="settingspage.allowcomparegrades.display.comments.label" /></span>
-								</label>
-							</div>
 
-							<div class="checkbox">
-								<label>
-									<input wicket:id="comparingIncludeAllGrades" type="checkbox" />
-									<span><wicket:message key="settingspage.allowcomparegrades.include-grades-dont-count.label" /></span>
-								</label>
-							</div>
+				<div class="sakai-form-field" wicket:id="allowStudentsToCompareGradesOptionsContainer">
+					<div class="sakai-form-choice-group grade-comparison-options">
+						<span class="sakai-form-label"><wicket:message key="settingspage.allowcomparegrades.display.label" /></span>
+						<div class="sakai-form-choice">
+							<input disabled="disabled" checked="checked" type="checkbox" />
+							<label class="sakai-form-label"><wicket:message key="settingspage.allowcomparegrades.display.grades.label" /></label>
+						</div>
+						<div class="sakai-form-choice">
+							<input wicket:id="comparingDisplayStudentNames" type="checkbox" />
+							<label class="sakai-form-label" wicket:for="comparingDisplayStudentNames"><wicket:message key="settingspage.allowcomparegrades.display.names.label" /></label>
+						</div>
+						<div class="sakai-form-choice">
+							<input wicket:id="comparingDisplayStudentSurnames" type="checkbox" />
+							<label class="sakai-form-label" wicket:for="comparingDisplayStudentSurnames"><wicket:message key="settingspage.allowcomparegrades.display.surnames.label" /></label>
+						</div>
+						<div class="sakai-form-choice">
+							<input wicket:id="comparingDisplayTeacherComments" type="checkbox" />
+							<label class="sakai-form-label" wicket:for="comparingDisplayTeacherComments"><wicket:message key="settingspage.allowcomparegrades.display.comments.label" /></label>
+						</div>
+					</div>
 
-							<div class="checkbox">
-								<label>
-									<input wicket:id="comparingRandomizeDisplayedData" type="checkbox" />
-									<span><wicket:message key="settingspage.allowcomparegrades.randomize-grades.label" /></span>
-								</label>
-							</div>
+					<div class="sakai-form-choice-group">
+						<div class="sakai-form-choice">
+							<input wicket:id="comparingIncludeAllGrades" type="checkbox" />
+							<label class="sakai-form-label" wicket:for="comparingIncludeAllGrades"><wicket:message key="settingspage.allowcomparegrades.include-grades-dont-count.label" /></label>
+						</div>
+						<div class="sakai-form-choice">
+							<input wicket:id="comparingRandomizeDisplayedData" type="checkbox" />
+							<label class="sakai-form-label" wicket:for="comparingRandomizeDisplayedData"><wicket:message key="settingspage.allowcomparegrades.randomize-grades.label" /></label>
 						</div>
 					</div>
 				</div>

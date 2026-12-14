@@ -44,6 +44,8 @@ public class ViewGradeLogAction extends InjectableAction implements Serializable
 
 		final GradebookPage gradebookPage = (GradebookPage) target.getPage();
 		final GbModalWindow window = gradebookPage.getGradeLogWindow();
+		window.setWidthUnit("%");
+		window.setInitialWidth(70);
 
 		window.setAssignmentToReturnFocusTo(assignmentId);
 		window.setStudentToReturnFocusTo(studentUuid);
