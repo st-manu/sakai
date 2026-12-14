@@ -457,7 +457,7 @@ simplePageBean.addForumSummary,
 				<entry key="text/rtf" value="si si-file-earmark-text"/>
 				<entry key="LBWEBSITE" value="si si-external"/>
 				<entry key="text/html" value="si si-external"/>
-				<entry key="application/xhtml+xml" value="si-external"/>
+				<entry key="application/xhtml+xml" value="si si-external"/>
     	</map>
     	</constructor-arg>
     	</bean>

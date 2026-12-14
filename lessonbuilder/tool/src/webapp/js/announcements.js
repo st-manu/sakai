@@ -17,7 +17,7 @@ function showAnnouncements(url, tool_href, number, announcementsDiv){
 		//get the announcement tool url
 		var link_to_tool = tool_href.split("?", 1);
 		var title = msg("simplepage.announcements-header-title");
-		var text_for_announcements = '<div class="announcementsHeaderDiv"><h3 class="announcementSummaryHeader"><span aria-hidden="true" class="fa-item-text icon-sakai--sakai-announcements"></span><a href="'+link_to_tool+'" target="_top" class="announcementLink" title ="'+title+'">'+title+'</a></h3></div><ul class="announcementSummaryList">';
+		var text_for_announcements = '<div class="announcementsHeaderDiv"><h3 class="announcementSummaryHeader"><span aria-hidden="true" class="lesson-icon-item si si-sakai-announcements"></span><a href="'+link_to_tool+'" target="_top" class="announcementLink" title ="'+title+'">'+title+'</a></h3></div><ul class="announcementSummaryList">';
 		//Get announcements
 		$.ajax({
 			url: announcementsUrl,
@@ -46,7 +46,7 @@ function showAnnouncements(url, tool_href, number, announcementsDiv){
 						let highlightClass = '';
 						text_for_announcements += '<div>';
 						if (isHighlighted) {
-  						    text_for_announcements += '<i aria-hidden="true" class="fa fa-star"></i>';
+  						    text_for_announcements += '<i aria-hidden="true" class="si si-star-fill"></i>';
   						    highlightClass = 'font-bold-highlighted';
   						}
 						const byString = msg("simplepage.created-by");

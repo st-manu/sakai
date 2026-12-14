@@ -95,39 +95,39 @@
         <li class="contentButton">
             <button class="btn btn-link my-1" type="button" data-bs-toggle="modal" rsf:id="addcontent" id="addcontent" data-bs-target="#addContentDiv" aria-controls="addContentDiv" aria-expanded="false">
               <span rsf:id="msg=simplepage.add-content"></span>
-              <i aria-hidden="true" class="bi-plus-lg ms-1"></i>
+              <i aria-hidden="true" class="si si-add ms-1"></i>
             </button>
         </li>
         <li class="contentButton dropdown" rsf:id="dropdown" id="dropdown">
             <button class="btn btn-link my-1" type="button" data-bs-toggle="modal" data-bs-target="#moreDiv" aria-controls="moreDiv" aria-expanded="false">
               <span rsf:id="msg=simplepage.more-tools" class="d-none d-lg-inline-block"></span>
-              <i class="bi-arrow-down-circle-fill ms-1"></i>
+              <i class="si si-arrow-down-circle-fill ms-1"></i>
             </button>
         </li>
         <li class="list-group-item m-1 contentButton" rsf:id="remove-student">
             <button class="btn btn-link my-1" type="button">
               <a class="remove-page" href="#" rsf:id="remove-page-student">
-                <span rsf:id="msg=simplepage.remove-page" role="menuitem"></span>
+                <span rsf:id="msg=simplepage.remove-page"></span>
               </a>
             </button>
         </li>
         <li class="contentButton">
             <button class="btn btn-link my-1" type="button" rsf:id="layout-link" data-bs-toggle="modal" data-bs-target="#layout-dialog" aria-controls="layout-dialog" aria-expanded="false">
               <span rsf:id="msg=simplepage.layoutlinktext" class="d-none d-xl-inline-block me-1"></span>
-              <i class="bi-grid-1x2"></i>
+              <i class="si si-grid-1x2"></i>
             </button>
         </li>
         <li class="contentButton">
             <button class="btn btn-link my-1" id="reorder-button">
               <a href="#" rsf:id="reorder" tabindex="-1">
-                <span aria-hidden="true" class="fa-button-text"></span>
+                <span aria-hidden="true" class="lesson-icon-button"></span>
               </a>
             </button>
         </li>
         <li class="contentButton">
             <button class="btn btn-link my-1" id="bulk-edit-pages-button">
               <a href="#" rsf:id="bulk-edit-pages" tabindex="-1">
-                <span aria-hidden="true" class="fa-button-text"></span>
+                <span aria-hidden="true" class="lesson-icon-button"></span>
               </a>
             </button>
         </li>
@@ -135,7 +135,7 @@
           <span rsf:id="title-descrip">
             <button class="btn btn-link my-1" rsf:id="edit-title" id="edit-title" type="button" data-bs-toggle="modal" data-bs-target="#edit-title-dialog" aria-controls="edit-title-dialog" aria-expanded="false">
               <span rsf:id="edit-title-text" class="d-none d-xl-inline-block me-1"></span>
-              <i class="bi-gear-fill"></i>
+              <i class="si si-settings"></i>
             </button>
           </span>
         </li>
@@ -146,19 +146,19 @@
       <span class="contentButton">
         <a role="button" href="#" rsf:id="print-view" id="print-view" class="btn btn-link my-1 Mrphs-toolTitleNav__link top-icon">
           <span rsf:id="msg=simplepage.print_view" class="Mrphs-itemTitle me-1 d-none d-xl-inline-block"></span>
-          <span class="bi-printer" aria-hidden="true"></span>
+          <span class="si si-print" aria-hidden="true"></span>
         </a>
       </span>
       <span class="contentButton" rsf:id="show-print-all">
         <a role="button" href="#" rsf:id="print-all" id="print-all" class="btn btn-link my-1 Mrphs-toolTitleNav__link top-icon">
           <span rsf:id="msg=simplepage.print_all" class="Mrphs-itemTitle me-1 d-none d-xl-inline-block"></span>
-          <span class="bi-printer-fill" aria-hidden="true"></span>
+          <span class="si si-print" aria-hidden="true"></span>
         </a>
       </span>
       <span class="contentButton">
         <a role="button" href="#" rsf:id="show-pages" id="show-pages" class="btn btn-link my-1 Mrphs-toolTitleNav__link top-icon">
           <span rsf:id="msg=simplepage.showallpages" class="Mrphs-itemTitle me-1 d-none d-lg-inline-block"></span>
-          <span class="bi-list-ol" aria-hidden="true"></span>
+          <span class="si si-list-ol" aria-hidden="true"></span>
         </a>
       </span>
     </div>
@@ -199,7 +199,7 @@
             <a role="button" href="#" rsf:id="resetbutton2" class="reload">
               <img rsf:id="resetimage2" src="/library/image/transparent.gif" />
             </a>
-            <h2><span rsf:id="crumb:"><a style="background:none" href="#" rsf:id="crumb-link"></a><span rsf:id="crumb-follow" class="lessons-siteHierarchy-title"></span><span rsf:id="crumb-separator" class="Mrphs-hierarchy--separator"><i class="fa fa-lg fa-angle-right" aria-hidden="true"></i></span></span></h2>
+            <h2><span rsf:id="crumb:"><a style="background:none" href="#" rsf:id="crumb-link"></a><span rsf:id="crumb-follow" class="lessons-siteHierarchy-title"></span><span rsf:id="crumb-separator" class="Mrphs-hierarchy--separator"><i class="si si-lg si-chevron-right" aria-hidden="true"></i></span></span></h2>
           </div>
           <a href="#" rsf:id="resetbutton" class="reload">
             <img rsf:id="resetimage" src="/library/image/transparent.gif" />
@@ -339,7 +339,7 @@
                           </a>
                         </li>
                         <li class="list-group-item m-1">
-                          <a role="menuitem" href="#" rsf:id="add-folder" class="add-folder add-before-param">
+                          <a href="#" rsf:id="add-folder" class="add-folder add-before-param">
                             <span rsf:id="msg.simplepage.folder"></span>
                           </a>
                         </li>
@@ -354,17 +354,17 @@
                           </form>
                         </li>
                         <li class="list-group-item m-1" rsf:id="announcements-li">
-                          <a role="menuitem" href="#" id="announcements-link" rsf:id="announcements-link" data-bs-toggle="modal" data-bs-target="#add-announcements-dialog" aria-controls="add-announcements-dialog" aria-expanded="false">
+                          <a href="#" id="announcements-link" rsf:id="announcements-link" data-bs-toggle="modal" data-bs-target="#add-announcements-dialog" aria-controls="add-announcements-dialog" aria-expanded="false">
                             <span rsf:id="msg=simplepage.announcementsLinkText"></span>
                           </a>
                         </li>
                         <li class="list-group-item m-1" rsf:id="forum-summary-li">
-                          <a role="menuitem" href="#" rsf:id="forum-summary-link" class="forum-summary-link" data-bs-toggle="modal" data-bs-target="#add-forum-summary-dialog" aria-controls="add-forum-summary-dialog" aria-expanded="false">
+                          <a href="#" rsf:id="forum-summary-link" class="forum-summary-link" data-bs-toggle="modal" data-bs-target="#add-forum-summary-dialog" aria-controls="add-forum-summary-dialog" aria-expanded="false">
                             <span rsf:id="msg=simplepage.forumSummaryLinkText"></span>
                           </a>
                         </li>
                         <li class="list-group-item m-1" rsf:id="twitter-li">
-                          <a href="#" role="menuitem" id="twitter-link" rsf:id="add-twitter" data-bs-toggle="modal" data-bs-target="#add-twitter-dialog" aria-controls="add-twitter-dialog" aria-expanded="false" >
+                          <a href="#" id="twitter-link" rsf:id="add-twitter" data-bs-toggle="modal" data-bs-target="#add-twitter-dialog" aria-controls="add-twitter-dialog" aria-expanded="false" >
                             <span rsf:id="msg=simplepage.twitter"></span>
                           </a>
                         </li>
@@ -543,7 +543,7 @@
                 <div class="card">
                   <div class="card-header">
                     <h4 class="card-title">
-                                <span class="fa fa-upload"> </span>
+                                <span class="si si-upload"> </span>
                                 <a id="new-file-section-collapse" data-bs-toggle="collapse" href="#new-file-section" rsf:id="msg=simplepage.new_file" data-parent="#collapse-bars-parent" />
                             </h4>
                   </div>
@@ -569,7 +569,7 @@
                 <div id="new-url-panel" class="card">
                   <div class="card-header">
                     <h4 class="card-title">
-                                <span class="fa fa-external-link"> </span>
+                                <span class="si si-box-arrow-up-right"> </span>
                                 <a id="new-url-section-collapse" data-bs-toggle="collapse" href="#new-url-section" rsf:id="msg=simplepage.new_url" data-parent="#collapse-bars-parent" />
                             </h4>
                   </div>
@@ -585,7 +585,7 @@
                 <div id="existing-resource-panel" class="card">
                   <div class="card-header">
                     <h4 class="card-title">
-                                <span class="fa fa-folder-open"> </span>
+                                <span class="si si-folder-open"> </span>
                                 <a id="existing-resource-section-collapse" data-bs-toggle="collapse" href="#existing-resource-section" rsf:id="msg=simplepage.existing_file" data-parent="#collapse-bars-parent" />
                             </h4>
                   </div>
@@ -1601,7 +1601,7 @@
             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
           </div>
           <div class="modal-body">
-	      <i class="bi bi-exclamation-triangle-fill me-2"></i>
+	      <i class="si si-warning me-2"></i>
               <p class="d-inline-block" id="delete-confirm-message">Delete ok?</p>
           </div>
           <div class="modal-footer">
@@ -2084,7 +2084,7 @@
                         <div>
                           <div class="col-xs-12" style="padding-left:2px;padding-right:2px;">
                             <div class="addSectionTitleExample">
-                              <span class="fa fa-caret-down pull-left collapsible-section" style="display:none;padding-top:2px;"></span>
+                              <span class="si si-caret-down-fill pull-left collapsible-section" style="display:none;padding-top:2px;"></span>
                               <span class="addSectionTitleText"><span rsf:id="msg=simplepage.layout.section.title"></span></span>
                             </div>
                           </div>
@@ -2103,7 +2103,7 @@
                         <div class="container">
                           <div class="col-xs-12 row" style="padding-left:2px;padding-right:2px;">
                             <div class="col addSectionTitleExample">
-                              <span class="fa fa-caret-down pull-left collapsible-section" style="display:none;padding-top:2px;"></span>
+                              <span class="si si-caret-down-fill pull-left collapsible-section" style="display:none;padding-top:2px;"></span>
                               <span class="addSectionTitleText"><span rsf:id="msg=simplepage.layout.section.title"></span></span>
                             </div>
                           </div>
@@ -2127,7 +2127,7 @@
                         <div class="container">
                           <div class="col-xs-12 row" style="padding-left:2px;padding-right:2px;">
                             <div class="col addSectionTitleExample">
-                              <span class="fa fa-caret-down pull-left collapsible-section" style="display:none;padding-top:2px;"></span>
+                              <span class="si si-caret-down-fill pull-left collapsible-section" style="display:none;padding-top:2px;"></span>
                               <span class="addSectionTitleText"><span rsf:id="msg=simplepage.layout.section.title"></span></span>
                             </div>
                           </div>
@@ -2151,7 +2151,7 @@
                         <div class="container">
                           <div class="col-xs-12 row" style="padding-left:2px;padding-right:2px;">
                             <div class="col addSectionTitleExample">
-                              <span class="fa fa-caret-down pull-left collapsible-section" style="display:none;padding-top:2px;"></span>
+                              <span class="si si-caret-down-fill pull-left collapsible-section" style="display:none;padding-top:2px;"></span>
                               <span class="addSectionTitleText"><span rsf:id="msg=simplepage.layout.section.title"></span></span>
                             </div>
                           </div>
@@ -2175,7 +2175,7 @@
                         <div class="container">
                           <div class="col-xs-12 row" style="padding-left:2px;padding-right:2px;">
                             <div class="col addSectionTitleExample">
-                              <span class="fa fa-caret-down pull-left collapsible-section" style="display:none;padding-top:2px;"></span>
+                              <span class="si si-caret-down-fill pull-left collapsible-section" style="display:none;padding-top:2px;"></span>
                               <span class="addSectionTitleText"><span rsf:id="msg=simplepage.layout.section.title"></span></span>
                             </div>
                           </div>
@@ -2430,11 +2430,11 @@
       <li class="bottomButtons">
         <span id="expandCollapseButtons" style="display:none;">
           <a href="#" role="button" id="expandAllSections" class="button menuitem">
-            <span class="fa fa-toggle-down" aria-hidden="true" style="padding-right:5px;"></span>
+            <span class="si si-caret-down-fill" aria-hidden="true" style="padding-right:5px;"></span>
             <span rsf:id="msg=simplepage.expand.all"></span>
           </a>
           <a href="#" role="button" id="collapseAllSections" style="display:none;" class="button menuitem">
-            <span class="fa fa-toggle-up" aria-hidden="true" style="padding-right:5px;"></span>
+            <span class="si si-caret-up-fill" aria-hidden="true" style="padding-right:5px;"></span>
             <span rsf:id="msg=simplepage.collapse.all"></span>
           </a>
         </span>
@@ -2452,7 +2452,7 @@
       <div rsf:id="sectionWrapper:">
         <h3 rsf:id="sectionHeader" id="sectionHeader" class="sectionHeader">
 	  <a class="d-block text-decoration-none" tabindex="0" data-bs-toggle="collapse" href="#collapsibleContent" aria-expanded="true" aria-controls="collapsibleContent">
-            <span aria-hidden="true" class="collapseIcon fa-caret-down"></span>
+            <span aria-hidden="true" class="si collapseIcon si-caret-down-fill"></span>
             <span rsf:id="sectionHeaderText" class="sectionHeaderText"></span>
             <span class="toggleCollapse" rsf:id="msg=simplepage.clickToCollapse"></span>
           </a>
@@ -2463,12 +2463,12 @@
               <span rsf:id="section-td" class="sectionedit">
                 <h3 class="lb-offscreen" rsf:id="break-msg"></h3>
                 <button type="button" rsf:id="section-del-link">
-                  <span aria-hidden="true" class="fa-compress fa-edit-icon"></span>
+                  <span aria-hidden="true" class="si si-compress lesson-icon-edit"></span>
               </button>
               </span>
               <span rsf:id="section2" class="sectionedit sectionedit2">
                 <a role="button" rsf:id="section3" class="columnopen" style="text-decoration: none;" data-bs-toggle="modal" data-bs-target="#column-dialog" aria-controls="column-dialog" aria-expanded="false" href="#">
-                  <span aria-hidden="true" class="fa-cog fa-edit-icon sectioneditfont"></span>
+                  <span aria-hidden="true" class="si si-settings lesson-icon-edit sectioneditfont"></span>
                 </a>
               </span>
             </div>
@@ -2478,7 +2478,7 @@
                   class="btn btn-link add-bottom"
                   aria-controls="addContentDiv"
                   aria-expanded="false">
-                <span aria-hidden="true" class="fa-plus fa-edit-icon plus-edit-icon"></span>
+                <span aria-hidden="true" class="si si-add lesson-icon-edit plus-edit-icon"></span>
               </button>
             </span>
             <div class="indent mainList" rsf:id="itemTable:" border="0" style="z-index: 1;" role="list" aria-labelledby="itemContainer::maintablelabel">
@@ -2498,7 +2498,7 @@
                   </div>
                   <div rsf:id="contentCol" class="contentCol">
                     <div rsf:id="link-div:" class="link-div">
-                      <span rsf:id="item-icon" aria-hidden="true" class="fa-item-text"></span>
+                      <span rsf:id="item-icon" aria-hidden="true" class="lesson-icon-item"></span>
                       <span rsf:id="link-note" class="lb-offscreen"></span>
                       <span class="link-div-head" role="heading" aria-level="3">
                         <a class="itemlink" href="#" rsf:id="link">
@@ -2536,13 +2536,13 @@
                   <div rsf:id="edit-td" role="toolbar" class="edit-col">
                     <div>
                       <a rsf:id="edit-link" role="button" class="usebutton edit-link" data-bs-toggle="modal" data-bs-target="#edit-item-dialog" aria-controls="edit-item-dialog" href="#" onclick="return false">
-                        <span aria-hidden="true" class="fa-edit fa-edit-icon"></span>
+                        <span aria-hidden="true" class="si si-edit lesson-icon-edit"></span>
                       </a>
                       <a role="button" href="#" class="usebutton del-item-link" onclick="return false">
-                        <span aria-hidden="true" class="fa-trash-o fa-edit-icon"></span>
+                        <span aria-hidden="true" class="si si-trash lesson-icon-edit"></span>
                       </a>
                       <a role="button" class="usebutton add-link" aria-controls="addContentDiv" aria-expanded="false">
-                        <span aria-hidden="true" class="fa-plus plus-edit-icon fa-edit-icon"></span>
+                        <span aria-hidden="true" class="si si-add plus-edit-icon lesson-icon-edit"></span>
                       </a>
                     </div>
                   </div>
@@ -2585,13 +2585,13 @@
                   <div rsf:id="resourceFolder-td" class="edit-col">
                     <div>
                       <a href="#" class="usebutton edit-resourceFolder" rsf:id="edit-resourceFolder">
-                        <span aria-hidden="true" class="fa-edit fa-edit-icon"></span>
+                        <span aria-hidden="true" class="si si-edit lesson-icon-edit"></span>
                       </a>
                       <a aria-hidden="true" href="#" class="usebutton del-item-link" onclick="return false">
-                        <span aria-hidden="true" class="fa-trash-o fa-edit-icon" style="pointer-events: none;"></span>
+                        <span aria-hidden="true" class="si si-trash lesson-icon-edit" style="pointer-events: none;"></span>
                       </a>
                       <a href="#" class="usebutton add-link" data-bs-toggle="modal" data-bs-target="#addContentDiv" aria-controls="addContentDiv" aria-expanded="false" onclick="return false">
-                        <span class="fa-plus fa-edit-icon plus-edit-icon"></span>
+                        <span class="si si-add lesson-icon-edit plus-edit-icon"></span>
                       </a>
                     </div>
                   </div>
@@ -2609,13 +2609,13 @@
                   <div rsf:id="twitter-td" class="edit-col">
                     <div>
                       <a href="#" id="edit-twitter" rsf:id="edit-twitter" class="usebutton edit-twitter" data-bs-toggle="modal" data-bs-target="#add-twitter-dialog" aria-controls="add-twitter-dialog" aria-expanded="false" click="return false">
-                        <span aria-hidden="true" class="fa-edit fa-edit-icon"></span>
+                        <span aria-hidden="true" class="si si-edit lesson-icon-edit"></span>
                       </a>
                       <a aria-hidden="true" href="#" class="usebutton del-item-link" onclick="return false">
-                        <span class="fa-trash-o fa-edit-icon"></span>
+                        <span class="si si-trash lesson-icon-edit"></span>
                       </a>
                       <a href="#" class="usebutton add-link" data-bs-toggle="modal" data-bs-target="#addContentDiv" aria-controls="addContentDiv" aria-expanded="false" onclick="return false">
-                        <span class="fa-plus fa-edit-icon plus-edit-icon"></span>
+                        <span class="si si-add lesson-icon-edit plus-edit-icon"></span>
                       </a>
                     </div>
                   </div>
@@ -2636,13 +2636,13 @@
                   <div rsf:id="announcements-td" class="edit-col">
                     <div>
                       <a href="#" rsf:id="edit-announcements" class="usebutton edit-announcements" data-bs-toggle="modal" data-bs-target="#add-announcements-dialog" aria-controls="add-announcements-dialog" aria-expanded="false" onclick="return false">
-                        <span aria-hidden="true" class="fa-edit fa-edit-icon"></span>
+                        <span aria-hidden="true" class="si si-edit lesson-icon-edit"></span>
                       </a>
                       <a aria-hidden="true" href="#" class="usebutton del-item-link" onclick="return false">
-                        <span class="fa-trash-o fa-edit-icon"></span>
+                        <span class="si si-trash lesson-icon-edit"></span>
                       </a>
                       <a href="#" class="usebutton add-link" data-bs-toggle="modal" data-bs-target="#addContentDiv" aria-controls="addContentDiv" aria-expanded="false" onclick="return false">
-                        <span class="fa-plus fa-edit-icon plus-edit-icon"></span>
+                        <span class="si si-add lesson-icon-edit plus-edit-icon"></span>
                       </a>
                     </div>
                   </div>
@@ -2665,13 +2665,13 @@
                   <div rsf:id="forum-summary-td" class="edit-col">
                     <div>
                       <a href="#" rsf:id="edit-forum-summary" class="usebutton edit-forum-summary" data-bs-toggle="modal" data-bs-target="#add-forum-summary-dialog" aria-controls="add-forum-summary-dialog" aria-expanded="false" onclick="return false">
-                        <span aria-hidden="true" class="fa-edit fa-edit-icon"></span>
+                        <span aria-hidden="true" class="si si-edit lesson-icon-edit"></span>
                       </a>
                       <a aria-hidden="true" href="#" class="usebutton del-item-link" onclick="return false">
-                        <span class="fa-trash-o fa-edit-icon"></span>
+                        <span class="si si-trash lesson-icon-edit"></span>
                       </a>
                       <a href="#" class="usebutton add-link" data-bs-toggle="modal" data-bs-target="#addContentDiv" aria-controls="addContentDiv" aria-expanded="false" onclick="return false">
-                        <span class="fa-plus fa-edit-icon plus-edit-icon"></span>
+                        <span class="si si-add lesson-icon-edit plus-edit-icon"></span>
                       </a>
                     </div>
                   </div>
@@ -2694,13 +2694,13 @@
                   <div rsf:id="calendar-td" class="edit-col">
                     <div>
                       <a rsf:id="edit-calendar" href="#" class="usebutton edit-calendar" data-bs-toggle="modal" data-bs-target="#edit-item-dialog" aria-controls="edit-item-dialog" aria-expanded="false" onclick="return false">
-                        <span aria-hidden="true" class="fa-edit fa-edit-icon"></span>
+                        <span aria-hidden="true" class="si si-edit lesson-icon-edit"></span>
                       </a>
                       <a aria-hidden="true" href="#" class="usebutton del-item-link" onclick="return false">
-                        <span class="fa-trash-o fa-edit-icon"></span>
+                        <span class="si si-trash lesson-icon-edit"></span>
                       </a>
                       <a href="#" class="usebutton add-link" data-bs-toggle="modal" data-bs-target="#addContentDiv" aria-controls="addContentDiv" aria-expanded="false" onclick="return false">
-                        <span class="fa-plus fa-edit-icon plus-edit-icon"></span>
+                        <span class="si si-add lesson-icon-edit plus-edit-icon"></span>
                       </a>
                     </div>
                   </div>
@@ -2728,13 +2728,13 @@
                   <div rsf:id="edittext-td" role="toolbar" class="edit-col">
                     <div>
                       <a role="button" href="#" class="usebutton itemLink" rsf:id="edit-link">
-                        <span aria-hidden="true" class="fa-edit fa-edit-icon"></span>
+                        <span aria-hidden="true" class="si si-edit lesson-icon-edit"></span>
                       </a>
                       <a role="button" href="#" class="usebutton del-item-link" onclick="return false">
-                        <span aria-hidden="true" class="fa-trash-o fa-edit-icon"></span>
+                        <span aria-hidden="true" class="si si-trash lesson-icon-edit"></span>
                       </a>
                       <a role="button" class="usebutton add-link" data-bs-toggle="modal" data-bs-target="#addContentDiv" aria-controls="addContentDiv" aria-expanded="false" href="#" onclick="return false">
-                        <span aria-hidden="true" class="fa-plus fa-edit-icon plus-edit-icon"></span>
+                        <span aria-hidden="true" class="si si-add lesson-icon-edit plus-edit-icon"></span>
                       </a>
                     </div>
                   </div>
@@ -2760,13 +2760,13 @@
                     <div rsf:id="editmm-td" role="toolbar" class="edit-col">
                       <div>
                         <a rsf:id="iframe-edit" role="button" class="usebutton multimedia-edit" data-bs-toggle="modal" data-bs-target="#edit-multimedia-dialog" aria-controls="edit-multimedia-dialog" aria-expanded="false" href="#" onclick="return false">
-                          <span aria-hidden="true" class="fa-edit fa-edit-icon"></span>
+                          <span aria-hidden="true" class="si si-edit lesson-icon-edit"></span>
                         </a>
                         <a role="button" href="#" class="usebutton del-item-link" onclick="return false">
-                          <span aria-hidden="true" class="fa-trash-o fa-edit-icon"></span>
+                          <span aria-hidden="true" class="si si-trash lesson-icon-edit"></span>
                         </a>
                         <a role="button" class="usebutton add-link" data-bs-toggle="modal" data-bs-target="#addContentDiv" aria-controls="addContentDiv" aria-expanded="false">
-                          <span aria-hidden="true" class="fa-plus fa-edit-icon plus-edit-icon"></span>
+                          <span aria-hidden="true" class="si si-add lesson-icon-edit plus-edit-icon"></span>
                         </a>
                       </div>
                     </div>
@@ -2791,13 +2791,13 @@
                     <div rsf:id="editimage-td" role="toolbar" class="edit-col">
                       <div>
                         <a  rsf:id="image-edit" role="button" class="usebutton multimedia-edit" data-bs-toggle="modal" data-bs-target="#edit-multimedia-dialog" aria-controls="edit-multimedia-dialog" aria-expanded="false" href="#" onclick="return false">
-                          <span aria-hidden="true" class="fa-edit fa-edit-icon"></span>
+                          <span aria-hidden="true" class="si si-edit lesson-icon-edit"></span>
                         </a>
                         <a role="button" href="#" class="usebutton del-item-link" onclick="return false">
-                          <span aria-hidden="true" class="fa-trash-o fa-edit-icon"></span>
+                          <span aria-hidden="true" class="si si-trash lesson-icon-edit"></span>
                         </a>
                         <a role="button" class="usebutton add-link" data-bs-toggle="modal" data-bs-target="#addContentDiv" aria-controls="addContentDiv" aria-expanded="false">
-                          <span aria-hidden="true" class="fa-plus fa-edit-icon plus-edit-icon"></span>
+                          <span aria-hidden="true" class="si si-add lesson-icon-edit plus-edit-icon"></span>
                         </a>
                       </div>
                     </div>
@@ -2829,13 +2829,13 @@
                     <div rsf:id="youtube-td" role="toolbar" class="edit-col">
                       <div>
                         <a role="button" rsf:id="youtube-edit" class="usebutton edit-youtube" data-bs-toggle="modal" data-bs-target="#youtube-dialog" aria-controls="youtube-dialog" aria-expanded="false" href="#" onclick="return false">
-                          <span aria-hidden="true" class="fa-edit fa-edit-icon"></span>
+                          <span aria-hidden="true" class="si si-edit lesson-icon-edit"></span>
                         </a>
                         <a role="button" href="#" class="usebutton del-item-link" onclick="return false">
-                          <span aria-hidden="true" class="fa-trash-o fa-edit-icon"></span>
+                          <span aria-hidden="true" class="si si-trash lesson-icon-edit"></span>
                         </a>
                         <a role="button" class="usebutton add-link" href="#" onclick="return false">
-                          <span aria-hidden="true" class="fa-plus fa-edit-icon plus-edit-icon"></span>
+                          <span aria-hidden="true" class="si si-add lesson-icon-edit plus-edit-icon"></span>
                         </a>
                       </div>
                     </div>
@@ -2893,13 +2893,13 @@
                     <div rsf:id="movie-td" role="toolbar" class="edit-col">
                       <div>
                         <a rsf:id="edit-movie" role="button" class="usebutton edit-movie" data-bs-toggle="modal" data-bs-target="#movie-dialog" aria-controls="movie-dialog" aria-expanded="false" href="#" onclick="return false">
-                          <span aria-hidden="true" class="fa-edit fa-edit-icon"></span>
+                          <span aria-hidden="true" class="si si-edit lesson-icon-edit"></span>
                         </a>
                         <a role="button" href="#" class="usebutton del-item-link" onclick="return false">
-                          <span aria-hidden="true" class="fa-trash-o fa-edit-icon"></span>
+                          <span aria-hidden="true" class="si si-trash lesson-icon-edit"></span>
                         </a>
                         <a role="button" class="usebutton add-link" href="#" onclick="return false">
-                          <span aria-hidden="true" class="fa-plus fa-edit-icon plus-edit-icon"></span>
+                          <span aria-hidden="true" class="si si-add lesson-icon-edit plus-edit-icon"></span>
                         </a>
                       </div>
                     </div>
@@ -2950,16 +2950,16 @@
                   <div rsf:id="comments-td" role="toolbar" class="edit-col">
                     <div>
                       <a role="button" href="#" class="usebutton gradingPaneLink" rsf:id="gradingPaneLink">
-                        <span aria-hidden="true" class="fa-list-ul fa-edit-icon"></span>
+                        <span aria-hidden="true" class="si si-list-ul lesson-icon-edit"></span>
                       </a>
                       <a rsf:id="edit-comments" role="button" class="usebutton edit-comments" data-bs-toggle="modal" data-bs-target="#comments-dialog" aria-controls="comments-dialog" aria-expanded="false" href="#" onclick="return false">
-                        <span aria-hidden="true" class="fa-edit fa-edit-icon"></span>
+                        <span aria-hidden="true" class="si si-edit lesson-icon-edit"></span>
                       </a>
                       <a role="button" href="#" class="usebutton del-item-link" onclick="return false">
-                        <span aria-hidden="true" class="fa-trash-o fa-edit-icon"></span>
+                        <span aria-hidden="true" class="si si-trash lesson-icon-edit"></span>
                       </a>
                       <a role="button" class="usebutton add-link" href="#" onclick="return false">
-                        <span aria-hidden="true" class="fa-plus fa-edit-icon plus-edit-icon"></span>
+                        <span aria-hidden="true" class="si si-add lesson-icon-edit plus-edit-icon"></span>
                       </a>
                     </div>
                   </div>
@@ -2986,8 +2986,8 @@
                             <input class="form-check-input" type="checkbox" rsf:id="select-checklistitem" />
                             <label class="form-check-label" rsf:id="select-checklistitem-name"></label>
                             <span class="tooltip-content" rsf:id="select-checklistitem-linked-details"></span>
-                            <span class="fa fa-link" aria-hidden="true" rsf:id="linked-checklistitem-linked-icon"></span>
-                            <span class="fa fa-chain-broken" aria-hidden="true" rsf:id="linked-checklistitem-broken-link-icon"></span>
+                            <span class="si si-link" aria-hidden="true" rsf:id="linked-checklistitem-linked-icon"></span>
+                            <span class="si si-unlink" aria-hidden="true" rsf:id="linked-checklistitem-broken-link-icon"></span>
                           </div>
                         </div>
                         <input type="hidden" rsf:id="checklistId" id="checklistId" class="checklistId" />
@@ -2998,16 +2998,16 @@
                   <div rsf:id="editchecklist-td" role="toolbar" class="edit-col">
                     <div>
                       <a role="button" href="#" class="usebutton itemLink" rsf:id="edit-checklistProgress">
-                        <span aria-hidden="true" class="fa-list-ul fa-edit-icon"></span>
+                        <span aria-hidden="true" class="si si-list-ul lesson-icon-edit"></span>
                       </a>
                       <a role="button" href="#" class="usebutton itemLink" rsf:id="edit-checklist">
-                        <span aria-hidden="true" class="fa-edit fa-edit-icon fa-edit-icon"></span>
+                        <span aria-hidden="true" class="si si-edit lesson-icon-edit lesson-icon-edit"></span>
                       </a>
                       <a role="button" href="#" class="usebutton del-item-link" onclick="return false">
-                        <span aria-hidden="true" class="fa-trash-o fa-edit-icon"></span>
+                        <span aria-hidden="true" class="si si-trash lesson-icon-edit"></span>
                       </a>
                       <a role="button" class="usebutton add-link">
-                        <span aria-hidden="true" class="fa-plus plus-edit-icon fa-edit-icon"></span>
+                        <span aria-hidden="true" class="si si-add plus-edit-icon lesson-icon-edit"></span>
                       </a>
                     </div>
                   </div>
@@ -3021,15 +3021,15 @@
                   <div class="studentDiv" rsf:id="studentDiv">
                     <div rsf:id="item-group-titles7" class="item-group-titles"></div>
                     <div class="studentContentTable" rsf:id="studentContentTable" role="list">
-                      <span class="bi bi-file-earmark-text item-image student-image" aria-hidden="true"></span>
+                      <span class="si si-file-text item-image student-image" aria-hidden="true"></span>
                       <h3 class="studentContentTitle" rsf:id="studentContentTitle" id="studentContentTitle"></h3>
                       <div rsf:id="studentRow:" class="studentRow" role="listitem">
-                        <span rsf:id="newPageImg" aria-hidden="true" class="fa-file-o fa-fw"></span>
-                        <span rsf:id="newPageImgT" aria-hidden="true" class="fa-fw">&nbsp;</span>
-                        <span rsf:id="newContentImg" aria-hidden="true" class="fa-th-list fa-fw"></span>
-                        <span rsf:id="newContentImgT" aria-hidden="true" class="fa-fw">&nbsp;</span>
-                        <span rsf:id="newCommentsImg" aria-hidden="true" class="fa-comments fa-fw"></span>
-                        <span rsf:id="newCommentsImgT" aria-hidden="true" class="fa-fw">&nbsp;</span>
+                        <span rsf:id="newPageImg" aria-hidden="true" class="si si-file-earmark si-fw"></span>
+                        <span rsf:id="newPageImgT" aria-hidden="true" class="si si-fw">&nbsp;</span>
+                        <span rsf:id="newContentImg" aria-hidden="true" class="si si-list si-fw"></span>
+                        <span rsf:id="newContentImgT" aria-hidden="true" class="si si-fw">&nbsp;</span>
+                        <span rsf:id="newCommentsImg" aria-hidden="true" class="si si-chat-dots si-fw"></span>
+                        <span rsf:id="newCommentsImgT" aria-hidden="true" class="si si-fw">&nbsp;</span>
                         <a href="#" rsf:id="studentLink" class="studentLink"></a>
                         <span rsf:id="studentGradingCell" class="gradingCell"></span>
                         <div rsf:id="linkCell" class="linkCell">
@@ -3058,16 +3058,16 @@
                   <div rsf:id="student-td" role="toolbar" class="edit-col">
                     <div>
                       <a role="button" href="#" class="usebutton gradingPaneLink" rsf:id="studentGradingPaneLink">
-                        <span aria-hidden="true" class="fa-list-ul fa-edit-icon"></span>
+                        <span aria-hidden="true" class="si si-list-ul lesson-icon-edit"></span>
                       </a>
                       <a role="button" rsf:id="edit-student" class="usebutton edit-student" data-bs-toggle="modal" data-bs-target="#student-dialog" aria-controls="student-dialog" aria-expanded="false" href="#" onclick="return false">
-                        <span aria-hidden="true" class="fa-edit fa-edit-icon"></span>
+                        <span aria-hidden="true" class="si si-edit lesson-icon-edit"></span>
                       </a>
                       <a role="button" href="#" class="usebutton del-item-link" onclick="return false">
-                        <span aria-hidden="true" class="fa-trash-o fa-edit-icon"></span>
+                        <span aria-hidden="true" class="si si-trash lesson-icon-edit"></span>
                       </a>
                       <a role="button" class="usebutton add-link" href="#" onclick="return false">
-                        <span aria-hidden="true" class="fa-plus fa-edit-icon plus-edit-icon"></span>
+                        <span aria-hidden="true" class="si si-add lesson-icon-edit plus-edit-icon"></span>
                       </a>
                     </div>
                   </div>
@@ -3196,7 +3196,7 @@
                     </div>
 
                     <div class="contentCol">
-                      <span class="bi bi-list-ul item-image question-image" aria-hidden="true"></span>
+                      <span class="si si-list-ul item-image question-image" aria-hidden="true"></span>
                       <span class="lb-offscreen" rsf:id="questionNote"></span>
                       <div class="questionText fs-4 fw-bold" rsf:id="questionText"></div>
                       <div class="multiplechoiceDiv" rsf:id="multipleChoiceDiv">
@@ -3243,15 +3243,15 @@
                   <div rsf:id="question-td" role="toolbar" class="edit-col">
                     <div>
                       <a role="button" href="#" class="usebutton gradingPaneLink" rsf:id="questionGradingPaneLink">
-                        <span aria-hidden="true" class="fa-list-ul fa-edit-icon"></span>
+                        <span aria-hidden="true" class="si si-list-ul lesson-icon-edit"></span>
                       </a>
                       <a role="button" rsf:id="edit-question" class="usebutton edit-question" data-bs-toggle="modal" data-bs-target="#question-dialog" aria-controls="question-dialog" aria-expanded="false" href="#" onclick="return false">
-                        <span aria-hidden="true" class="fa-edit fa-edit-icon"></span>
+                        <span aria-hidden="true" class="si si-edit lesson-icon-edit"></span>
                       </a><a role="button" href="#" class="usebutton del-item-link" onclick="return false">
-                        <span aria-hidden="true" class="fa-trash-o fa-edit-icon"></span>
+                        <span aria-hidden="true" class="si si-trash lesson-icon-edit"></span>
                       </a>
                       <a role="button" class="usebutton add-link">
-                        <span aria-hidden="true" class="fa-plus plus-edit-icon fa-edit-icon"></span>
+                        <span aria-hidden="true" class="si si-add plus-edit-icon lesson-icon-edit"></span>
                       </a>
                     </div>
                   </div>
@@ -3437,7 +3437,7 @@
         </div>
         <div class="modal-body">
           <span id="delete-dialog-comment-url" style="display:none"></span>
-          <i class="bi bi-exclamation-triangle" style="color: red; margin:0 7px 0 0;"></i>
+          <i class="si si-warning" style="color: red; margin:0 7px 0 0;"></i>
           <span rsf:id="msg=simplepage.delete_comment_confirm" id="delete-comment-confirm"></span>
         </div>
         <div class="modal-footer">

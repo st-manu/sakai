@@ -366,45 +366,45 @@ public class ReorderProducer implements ViewComponentProducer, NavigationCaseRep
 
 		switch (pageItem.getType()) {
 			case SimplePageItem.FORUM:
-				return new UIStyleDecorator("si-sakai-forums");
+				return new UIStyleDecorator("si si-sakai-forums");
 			case SimplePageItem.ASSIGNMENT:
-				return new UIStyleDecorator("si-sakai-assignment-grades");
+				return new UIStyleDecorator("si si-sakai-assignment-grades");
 			case SimplePageItem.ASSESSMENT:
-				return new UIStyleDecorator("si-sakai-samigo");
+				return new UIStyleDecorator("si si-sakai-samigo");
 			case SimplePageItem.SCORM:
-				return new UIStyleDecorator("si-sakai-scorm-tool");
+				return new UIStyleDecorator("si si-sakai-scorm-tool");
 			case SimplePageItem.QUESTION:
-				return new UIStyleDecorator("si-question");
+				return new UIStyleDecorator("si si-question");
 			case SimplePageItem.COMMENTS:
-				return new UIStyleDecorator("si-sakai-chat");
+				return new UIStyleDecorator("si si-sakai-chat");
 			case SimplePageItem.BLTI:
-				return new UIStyleDecorator("si-sakai-basiclti");
+				return new UIStyleDecorator("si si-sakai-basiclti");
 			case SimplePageItem.PAGE:
-				return new UIStyleDecorator("si-folder-open");
+				return new UIStyleDecorator("si si-folder-open");
 			case SimplePageItem.CHECKLIST:
-				return new UIStyleDecorator("si-check");
+				return new UIStyleDecorator("si si-check");
 			case SimplePageItem.URL:
-				return new UIStyleDecorator("si-external");
+				return new UIStyleDecorator("si si-external");
 			case SimplePageItem.STUDENT_CONTENT:
-				return new UIStyleDecorator("si-sakai-singleuser");
+				return new UIStyleDecorator("si si-sakai-singleuser");
 			case SimplePageItem.PEEREVAL:
-				return new UIStyleDecorator("si-sakai-users");
+				return new UIStyleDecorator("si si-sakai-users");
 			case SimplePageItem.RESOURCE:
 				return getImageSourceDecoratorFromMimeType(pageItem);
 			case SimplePageItem.MULTIMEDIA:
 				return getImageSourceDecoratorFromMimeType(pageItem);
 			case SimplePageItem.TEXT:
-				return new UIStyleDecorator("si-sakai-font");
+				return new UIStyleDecorator("si si-sakai-font");
 			case SimplePageItem.ANNOUNCEMENTS:
-				return new UIStyleDecorator("si-sakai-announcements");
+				return new UIStyleDecorator("si si-sakai-announcements");
 			case SimplePageItem.TWITTER:
-				return new UIStyleDecorator("si-twitter");
+				return new UIStyleDecorator("si si-twitter");
 			case SimplePageItem.CALENDAR:
-				return new UIStyleDecorator("si-sakai-schedule");
+				return new UIStyleDecorator("si si-sakai-schedule");
 			case SimplePageItem.FORUM_SUMMARY:
-				return new UIStyleDecorator("si-sakai-forums");
+				return new UIStyleDecorator("si si-sakai-forums");
       		case SimplePageItem.RESOURCE_FOLDER:
-                return new UIStyleDecorator("si-sakai-resources");
+                return new UIStyleDecorator("si si-sakai-resources");
 			default:
 				return new UIStyleDecorator("");
 		}
@@ -436,7 +436,7 @@ public class ReorderProducer implements ViewComponentProducer, NavigationCaseRep
 		src = imageToMimeMap.get(mimeType);
 
 		if (src == null) {
-			src = "si-file-earmark";
+			src = "si si-file-earmark";
 		}
 
 		return new UIStyleDecorator(src);

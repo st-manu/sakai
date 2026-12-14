@@ -1477,7 +1477,7 @@ public class ShowPageProducer implements ViewComponentProducer, DefaultView, Nav
 							itemicon.decorate(new UIStyleDecorator("si si-sakai-video-training"));
 							break;
 						case SimplePageItem.BLTI:
-							String bltiIcon = "fa-globe";
+							String bltiIcon = "si si-globe";
 							if (bltiEntity != null && ((BltiInterface)bltiEntity).servicePresent()) {
 								LessonEntity lessonEntity = (bltiEntity == null ? null : bltiEntity.getEntity(i.getSakaiId()));
 								String tmp = ((BltiInterface)lessonEntity).getIcon();
@@ -1486,7 +1486,7 @@ public class ShowPageProducer implements ViewComponentProducer, DefaultView, Nav
 							itemicon.decorate(new UIStyleDecorator(bltiIcon));
 							break;
 					    case SimplePageItem.PAGE:
-						itemicon.decorate(new UIStyleDecorator("fa-folder-open-o"));
+						itemicon.decorate(new UIStyleDecorator("si si-folder-open"));
 						break;
 					    case SimplePageItem.RESOURCE:
 						String mimeType = simplePageBean.getContentType(i);
@@ -1495,7 +1495,7 @@ public class ShowPageProducer implements ViewComponentProducer, DefaultView, Nav
 						//if (!useSakaiIcons)
 						    src = imageToMimeMap.get(mimeType);
 						if (src == null) {
-						    src = "fa-file-o";
+						    src = "si si-file-earmark";
 						    //String image = ContentTypeImageService.getContentTypeImage(mimeType);
 						    // if (image != null)
 						    //	src = "/library/image/" + image;
@@ -5552,7 +5552,7 @@ public class ShowPageProducer implements ViewComponentProducer, DefaultView, Nav
 	}
 
 	private void addStatusIcon(Status status, UIContainer container, String iconId) {
-		String iconClass = "fa fa-";
+		String iconClass = "si si-";
 		String title;
 		switch (status) {
 			case COMPLETED:
@@ -5560,11 +5560,11 @@ public class ShowPageProducer implements ViewComponentProducer, DefaultView, Nav
 				title = messageLocator.getMessage("simplepage.status.completed");
 				break;
 			case DISABLED:
-				iconClass += "circle-o";
+				iconClass += "empty-circle";
 				title = messageLocator.getMessage("simplepage.status.disabled");
 				break;
 			case FAILED:
-				iconClass += "times";
+				iconClass += "close";
 				title = messageLocator.getMessage("simplepage.status.failed");
 				break;
 			case REQUIRED:

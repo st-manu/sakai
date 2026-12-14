@@ -2470,7 +2470,7 @@ $(document).ready(function () {
     const newHtml = `
     <div>
       <h3 class="sectionHeader skip">
-        <span aria-hidden="true" class="collapseIcon fa-caret-down"></span>
+        <span aria-hidden="true" class="si collapseIcon si-caret-down-fill"></span>
         <span class="sectionHeaderText"></span>
         <span class="toggleCollapse">${msg('simplepage.clickToCollapse')}</span>
       </h3>
@@ -2480,18 +2480,18 @@ $(document).ready(function () {
             <span class="sectionedit">
               <h3 class="lb-offscreen">${breakHereMsg}</h3>
               <button type="button" data-merge-id="${newitem}" aria-label="${joinItemsMsg}" title="${joinItemsMsg}" class="section-merge-link">
-                <span aria-hidden="true" class="fa-compress fa-edit-icon sectioneditfont"></span>
+                <span aria-hidden="true" class="si si-compress lesson-icon-edit sectioneditfont"></span>
               </button>
             </span>
             <span class="sectionedit sectionedit2">
               <a href="#" title="${columnOpenMsg}" class="columnopen" style="text-decoration: none;" data-bs-toggle="modal" data-bs-target="#column-dialog" aria-controls="column-dialog" aria-expanded="false">
-                <span aria-hidden="true" class="fa-cog fa-edit-icon sectioneditfont"></span>
+                <span aria-hidden="true" class="si si-settings lesson-icon-edit sectioneditfont"></span>
               </a>
             </span>
           </div>
           <span class="sectionedit addbottom">
             <a href="#" title="Add new item at bottom of this column" class="add-bottom">
-              <span aria-hidden="true" class="fa-plus fa-edit-icon plus-edit-icon"></span>
+              <span aria-hidden="true" class="si si-add lesson-icon-edit plus-edit-icon"></span>
             </a>
           </span>
           <div border="0" role="list" style="z-index: 1;" class="indent mainList">
@@ -2553,18 +2553,18 @@ $(document).ready(function () {
         <span class="sectionedit">
           <h3 class="lb-offscreen">${breakHereMsg}</h3>
           <button type="button" data-merge-id="${newitem}" aria-label="${joinItemsMsg}" title="${joinItemsMsg}" class="column-merge-link">
-            <span aria-hidden="true" class="fa-compress fa-edit-icon sectioneditfont"></span>
+            <span aria-hidden="true" class="si si-compress lesson-icon-edit sectioneditfont"></span>
           </button>
         </span>
         <span class="sectionedit sectionedit2">
           <a href="#" title="${columnOpenMsg}" class="columnopen" style="text-decoration: none;" data-bs-toggle="modal" data-bs-target="#column-dialog" aria-controls="column-dialog" aria-expanded="false">
-            <span aria-hidden="true" class="fa-cog fa-edit-icon sectioneditfont"></span>
+            <span aria-hidden="true" class="si si-settings lesson-icon-edit sectioneditfont"></span>
           </a>
         </span>
       </div>
       <span class="sectionedit addbottom">
         <a href="#" title="Add new item at bottom of this column" class="add-bottom">
-          <span aria-hidden="true" class="fa-plus fa-edit-icon plus-edit-icon"></span>
+          <span aria-hidden="true" class="si si-add lesson-icon-edit plus-edit-icon"></span>
         </a>
       </span>
       <div border="0" role="list" style="z-index: 1;" class="indent mainList">
@@ -2818,7 +2818,7 @@ $(document).ready(function () {
     cursor: 'pointer',
     activation: 'click',
     closePosition: 'title',
-    closeText: '<span class="bi bi-x" aria-hidden="true"></span>'
+    closeText: '<span class="si si-close" aria-hidden="true"></span>'
   });
 
   function submitgrading(item) {
@@ -2974,18 +2974,18 @@ function setCollapsedStatus(header, collapse) {
 
   if (collapse === null) {
     // toggle
-    collapse = header.find('.collapseIcon').hasClass("fa-caret-down");
+    collapse = header.find('.collapseIcon').hasClass("si-caret-down-fill");
   }
   if (collapse) {
-    header.find('.collapseIcon').addClass("fa-caret-right");
-    header.find('.collapseIcon').removeClass("fa-caret-down");
+    header.find('.collapseIcon').addClass("si-caret-right-fill");
+    header.find('.collapseIcon').removeClass("si-caret-down-fill");
     header.find('.toggleCollapse').text(msg('simplepage.clickToExpand'));
     header.attr('aria-expanded', 'false');
     header.addClass('closedSectionHeader');
     header.removeClass('openSectionHeader');
   } else {
-    header.find('.collapseIcon').removeClass("fa-caret-right");
-    header.find('.collapseIcon').addClass("fa-caret-down");
+    header.find('.collapseIcon').removeClass("si-caret-right-fill");
+    header.find('.collapseIcon').addClass("si-caret-down-fill");
     header.find('.toggleCollapse').text(msg('simplepage.clickToCollapse'));
     header.attr('aria-expanded', 'true');
     header.addClass('openSectionHeader');
@@ -3334,7 +3334,7 @@ $(function () {
       $("#mm-error-container").show();
     }
 
-    var nextStuff = '<span class="remove-upload" title="' + msg('simplepage.remove_from_uploads') + '"><span class="mm-file-input-delete fa fa-trash"></span></span>';
+    var nextStuff = '<span class="remove-upload" title="' + msg('simplepage.remove_from_uploads') + '"><span class="si mm-file-input-delete si-trash"></span></span>';
     lastInput.after(nextStuff);
     $('.mm-file-input-delete').off('click').on('click', mmFileInputDelete);
     // hide the original button as a new one has been created with the annotation of the new number of files.

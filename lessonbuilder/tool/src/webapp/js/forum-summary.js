@@ -55,7 +55,7 @@ function showForums(forumsUrl, toolHref, itemsToShow, forumSummaryDiv  ){
 function outputForums(messagesArray, toolHref, forumSummaryDiv) {
 	const title = msg("simplepage.forum-header-title");
 	const fragments = [];
-	fragments.push(`<div class="forumSummaryHeaderDiv"><h3 class="forumSummaryHeader"><span aria-hidden="true" class="fa-item-text icon-sakai--sakai-forums"></span><a href="${toolHref}" class="forumSummaryLink" title="${title}">${title}</a></h3></div>`);
+	fragments.push(`<div class="forumSummaryHeaderDiv"><h3 class="forumSummaryHeader"><span aria-hidden="true" class="lesson-icon-item si si-sakai-forums"></span><a href="${toolHref}" class="forumSummaryLink" title="${title}">${title}</a></h3></div>`);
 
 	if (messagesArray.length === 0) {
 		fragments.push(`<p>${msg("simplepage.forum-summary-no-message")}</p>`);
