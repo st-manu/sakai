@@ -35,7 +35,7 @@
             <td class="actions">
               {{#if canManage}}
               <a href="{{{actionURL this 'tagcollections' this.collection.tagCollectionId "edit"}}}" class="btn btn-primary btn-xs">{{{t this "Edit"}}}</a>
-              <a href="{{{actionURL this 'tagcollections' this.collection.tagCollectionId "delete"}}}" class="btn btn-warning btn-xs tagservice-delete-btn" data-record-type="tagcollection" aria-label="{{{t this "Delete Tag Collection"}}}" title="{{{t this "Delete Tag Collection"}}}"><span class="fa fa-trash" aria-hidden="true"></span></a>
+              <a href="{{{actionURL this 'tagcollections' this.collection.tagCollectionId "delete"}}}" class="btn btn-warning btn-xs tagservice-delete-btn" data-record-type="tagcollection" aria-label="{{{t this "Delete Tag Collection"}}}" title="{{{t this "Delete Tag Collection"}}}"><span class="si si-trash" aria-hidden="true"></span></a>
               {{/if}}
               <a href="{{{actionURL this 'tagsintagcollection' this.collection.tagCollectionId "manage"}}}" class="btn btn-primary btn-xs">{{{t this "View Tags"}}}</a>
             </td>
