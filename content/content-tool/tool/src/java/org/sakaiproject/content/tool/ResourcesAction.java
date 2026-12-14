@@ -24,7 +24,6 @@ package org.sakaiproject.content.tool;
 import static org.sakaiproject.content.util.IdUtil.isolateContainingId;
 import static org.sakaiproject.content.util.IdUtil.isolateName;
 
-import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.MalformedURLException;
@@ -975,6 +974,19 @@ protected static final String PARAM_PAGESIZE = "collections_per_page";
 		
 		ListItem item = new ListItem(entityId);
 		context.put("item", item);
+
+		ResourceTypeRegistry registry = (ResourceTypeRegistry) state.getAttribute(STATE_RESOURCES_TYPE_REGISTRY);
+		if (registry == null)
+		{
+			registry = (ResourceTypeRegistry) ComponentManager.get("org.sakaiproject.content.api.ResourceTypeRegistry");
+			state.setAttribute(STATE_RESOURCES_TYPE_REGISTRY, registry);
+		}
+		if (registry != null && item.getEntity() != null)
+		{
+			Set<ContentPermissions> morePermissions = new TreeSet<>(getPermissions(entityId, null));
+			context.put("moreActions", getActions(item.getEntity(), morePermissions, registry));
+			context.put("labeler", new ResourceTypeLabeler());
+		}
 
 
 		if (state.getAttribute(STATE_MESSAGE) == null)
@@ -3919,7 +3931,7 @@ protected static final String PARAM_PAGESIZE = "collections_per_page";
 			
 			context.put("title", (new ResourceTypeLabeler()).getLabel(pipe.getAction()));
 			context.put("instruction", trb.getFormattedMessage("instr.create", new Object[]{typeDef.getLabel()}));
-			context.put("required", trb.getFormattedMessage("instr.require", new Object[]{"<span class=\"reqStarInline\">*</span>"}));
+			context.put("required", trb.getFormattedMessage("instr.require", new Object[]{"*"}));
 			
 			if(contentHostingService.isAvailabilityEnabled())
 			{
@@ -4307,6 +4319,8 @@ protected static final String PARAM_PAGESIZE = "collections_per_page";
 			
 			List<String> items_to_be_copied = (List<String>) state.getAttribute(STATE_ITEMS_TO_BE_COPIED);
 			List<String> items_to_be_moved = (List<String>) state.getAttribute(STATE_ITEMS_TO_BE_MOVED);
+			context.put("pasteCopyCount", items_to_be_copied == null ? 0 : items_to_be_copied.size());
+			context.put("pasteMoveCount", items_to_be_moved == null ? 0 : items_to_be_moved.size());
 			
 			boolean need_to_expand_all = Boolean.TRUE.toString().equals((String)state.getAttribute(STATE_NEED_TO_EXPAND_ALL));
 			Set<String> expandedCollections = getExpandedCollections(state);
@@ -4368,6 +4382,7 @@ protected static final String PARAM_PAGESIZE = "collections_per_page";
 			}
 
 			context.put("site", items);
+			context.put("currentFolder", item);
 
 			boolean show_all_sites = false;
 			
@@ -5457,7 +5472,7 @@ protected static final String PARAM_PAGESIZE = "collections_per_page";
 		copyrightChoicesIntoContext(state, context);
 		publicDisplayChoicesIntoContext(state, context);
 		
-		context.put("required", trb.getFormattedMessage("instr.require", new Object[]{"<span class=\"reqStarInline\">*</span>"}));
+		context.put("required", trb.getFormattedMessage("instr.require", new Object[]{"*"}));
 		
 		ListItem item = (ListItem) state.getAttribute(STATE_REVISE_PROPERTIES_ITEM);
 		if(item == null)
@@ -5610,31 +5625,6 @@ protected static final String PARAM_PAGESIZE = "collections_per_page";
 			context.put ("dav_group_user", "/dav/group-user/");
 		}
 
-		String webdav_instructions = ServerConfigurationService.getString("webdav.instructions.url");
-		int extIndex = webdav_instructions.indexOf(".html");
-		String webdav_doc = webdav_instructions.substring(0,extIndex).trim();
-		String locale = new ResourceLoader().getLocale().getLanguage();
-		String country = new ResourceLoader().getLocale().getCountry();
-
-		if ((locale == null) || locale.equalsIgnoreCase("en") || (locale.trim().length()==0)){
-			webdav_instructions = ServerConfigurationService.getString("webdav.instructions.url");
-		}else{
-			String locale_country_webdav_instructions = String.format("%s_%s_%s.html", webdav_doc, locale, country);
-			File contentRoot = new File(getServletContext().getRealPath("/"));
-			File localeFile;
-			localeFile = new File(contentRoot.getParent(), locale_country_webdav_instructions);
-			if (localeFile.exists()){
-				webdav_instructions = locale_country_webdav_instructions;
-			} else {
-				String locale_webdav_instructions = String.format("%s_%s.html", webdav_doc, locale);
-				localeFile = new File(contentRoot.getParent(), locale_webdav_instructions);
-				if ( localeFile.exists() ) {
-					webdav_instructions = locale_webdav_instructions;
-				}
-			}
-		}
-
-		context.put("webdav_instructions" ,webdav_instructions);
 
 		String siteId = toolManager.getCurrentPlacement().getContext();
 		boolean inMyWorkspace = siteService.isUserSite(toolManager.getCurrentPlacement().getContext());
@@ -5963,6 +5953,19 @@ protected static final String PARAM_PAGESIZE = "collections_per_page";
 		
 		state.setAttribute(STATE_MODE, MODE_LIST);
 	}	// doCancel
+
+	/**
+	* Cancel a copy or move in progress and return to the list.
+	*/
+	public void doCancelPaste ( RunData data)
+	{
+		SessionState state = ((JetspeedRunData)data).getPortletSessionState (((JetspeedRunData)data).getJs_peid ());
+		initCopyContext(state);
+		initMoveContext(state);
+		state.removeAttribute(STATE_ITEMS_TO_BE_COPIED);
+		state.removeAttribute(STATE_ITEMS_TO_BE_MOVED);
+		state.setAttribute(STATE_MODE, MODE_LIST);
+	}
 
 	/**
 	* Remove the collection id from the expanded collection list

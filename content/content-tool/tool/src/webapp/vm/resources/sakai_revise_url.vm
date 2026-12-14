@@ -1,27 +1,21 @@
 <!-- resources/sakai_revise_url.vm, use with org.sakaiproject.tool.content.ResourcesHelperAction.java -->
-<div class="portletBody specialLink">
-	#contentMenu("resources")
-	<h3>
-		$tlang.getString("revise.url")
-	</h3>
+<div class="portletBody specialLink sakai-resources">
+#set($resourcesFlowTitle = $tlang.getString("revise.url"))
+	#resourcesFlowHeader($resourcesFlowTitle)
 	#if ($itemAlertMessage)
-		<div class="sak-banner-error">$tlang.getString("label.alert") $formattedText.escapeHtml($itemAlertMessage)</div>
+		<div class="sakai-banner sakai-banner--error">$tlang.getString("label.alert") $formattedText.escapeHtml($itemAlertMessage)</div>
 	#end
 	<form name="addContentForm" id="addContentForm" method="post" action="#toolForm("ResourcesHelperAction")" >
 		<input type="hidden" name="pipe-init-id" id="pipe-init-id" value="$!{pipe-init-id}" />
 		<input type="hidden" name="requestStateId" id="requestStateId" value="$!{requestStateId}" />
-		#if($!{item.isMissing("content")})
-			<p class="longtext validation"  style="margin-bottom:1em">
-		#else
-			<p class="longtext"  style="margin-bottom:1em">
-		#end
-			<label for="content" class="block">$tlang.getString("label.url")</label>
-			<input type="text" name="content" id="content" size="60" value="$!validator.escapeHtml("$!decodedUrl")" />
-		</p>
+		<div class="sakai-form-field">
+			<label class="sakai-form-label required" for="content">$tlang.getString("label.url")</label>
+			<input type="text" class="sakai-form-control" name="content" id="content" size="60" value="$!validator.escapeHtml("$!decodedUrl")" aria-required="true"#if($!{item.isMissing("content")}) aria-invalid="true"#end />
+		</div>
 
-		<p class="act">
-			<input type="button" class="active" name="savechanges" id="saveChanges" onclick="showNotif('submitnotifxxx','saveChanges','addContentForm');document.getElementById('addContentForm').action='#toolLink("ResourcesHelperAction" "doContinue")';submitform('addContentForm');" value="$tlang.getString("label.continue")"  accesskey="s"/>
-			<input type="button" name="cancel" onclick="document.getElementById('addContentForm').action='#toolLink("ResourcesHelperAction" "doCancel")';submitform('addContentForm');" value="$tlang.getString("label.cancel")"  accesskey="x"/>
+		<div class="sakai-actions sakai-resources__actions">
+			<input type="button" class="sakai-btn sakai-btn-primary" name="savechanges" id="saveChanges" onclick="showNotif('submitnotifxxx','saveChanges','addContentForm');document.getElementById('addContentForm').action='#toolLink("ResourcesHelperAction" "doContinue")';submitform('addContentForm');" value="$tlang.getString("label.continue")"  accesskey="s"/>
+			<input type="button" class="sakai-btn sakai-btn-ghost" name="cancel" onclick="document.getElementById('addContentForm').action='#toolLink("ResourcesHelperAction" "doCancel")';submitform('addContentForm');" value="$tlang.getString("label.cancel")"  accesskey="x"/>
 
 			#if ($hasNotificationDialog)
 				## SAK-18932 show email checkbox only when possible to use it
@@ -59,8 +53,8 @@
 					</select>
 				#end
 			#end
-		</p>
-		<p id="submitnotifxxx" class="sak-banner-info" style="visibility:hidden">$tlang.getString("processmessage.save.url")</p>
+		</div>
+		<p id="submitnotifxxx" class="sakai-banner sakai-banner--info" style="visibility:hidden">$tlang.getString("processmessage.save.url")</p>
 		<input type="hidden" name="sakai_csrf_token" value="$sakai_csrf_token" />
 	</form>
 </div>

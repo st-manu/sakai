@@ -1,16 +1,13 @@
 <!-- sakai_resources_hideFinish.vm, version: $Revision:  $, use with org.sakaiproject.tool.content.ResourcesAction.java -->
-<div class="portletBody">
-  #contentMenu("permissions")
-  <div class="page-header">
-    <h1>$permissionsLabel</h1>
-  </div>
+<div class="portletBody sakai-resources">
+  #resourcesBackHeader($permissionsLabel "doCancel")
   #if($folderName)
-  <div><span>${folderLabel}</span><span class="fw-bolder">$folderName</span></div>
+  <p class="sakai-resources__context"><span>${folderLabel}</span> <strong>$folderName</strong></p>
   #end
   #if(!$reference)
   <div class="sak-banner-warn">$warning</div>
   #end
-  <div class="mt-4">
+  <div class="sakai-resources__permissions">
     <sakai-permissions tool="content"
 		    on-refresh="${startPage}"
         #if($reference)reference="$reference"#end

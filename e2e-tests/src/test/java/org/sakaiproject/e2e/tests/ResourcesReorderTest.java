@@ -44,8 +44,9 @@ class ResourcesReorderTest extends SakaiUiTestBase {
         page.navigate(siteUrl);
         sakai.toolClick("Resources");
 
-        page.locator("button[title='Actions']").first().click();
-        page.getByRole(AriaRole.MENUITEM, new Page.GetByRoleOptions().setName("Create Folders").setExact(true)).click();
+        page.locator(".sakai-resources__add [data-bs-toggle='dropdown']").click();
+        page.locator(".sakai-resources__add")
+                .getByRole(AriaRole.MENUITEM, new Locator.GetByRoleOptions().setName("Create Folders").setExact(true)).click();
         page.getByRole(AriaRole.TEXTBOX, new Page.GetByRoleOptions().setName("Folder Name").setExact(true)).fill(folderA);
         page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Add Another Folder").setExact(true)).click();
         page.getByRole(AriaRole.TEXTBOX, new Page.GetByRoleOptions().setName("Folder Name").setExact(true)).nth(1).fill(folderB);
@@ -57,7 +58,7 @@ class ResourcesReorderTest extends SakaiUiTestBase {
         assertThat(page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName(folderC).setExact(true))).isVisible();
         // Refresh the request-cached member count used to make Reorder available.
         page.reload();
-        assertThat(page.locator("button[title='Actions']")).not().hasCount(0);
+        assertThat(page.locator(".sakai-resources__row-menu summary")).not().hasCount(0);
 
         openResourcesReorder();
         assertReorderChrome();
@@ -108,30 +109,17 @@ class ResourcesReorderTest extends SakaiUiTestBase {
     }
 
     private void openResourcesReorder() {
-        Locator actionsButtons = page.locator("button[title='Actions']");
-        int count = actionsButtons.count();
-        for (int i = 0; i < count; i++) {
-            page.keyboard().press("Escape");
-            actionsButtons.nth(i).click();
-            Locator reorderInOpenMenu = page.locator(".dropdown-menu.show a.dropdown-item")
-                .filter(new Locator.FilterOptions().setHasText(Pattern.compile("Reorder", Pattern.CASE_INSENSITIVE)));
-            try {
-                reorderInOpenMenu.first().click(new Locator.ClickOptions().setTimeout(3_000));
-                waitForResourcesReorderReady();
-                return;
-            } catch (RuntimeException notInThisMenu) {
-                // Try the next Actions button.
-            }
-        }
-
-        Locator anyReorder = page.locator("a.dropdown-item")
+        Locator secondary = page.locator(".sakai-tool-header__secondary a")
             .filter(new Locator.FilterOptions().setHasText(Pattern.compile("Reorder", Pattern.CASE_INSENSITIVE)));
-        if (anyReorder.count() > 0) {
-            anyReorder.first().click(new Locator.ClickOptions().setForce(true));
-            waitForResourcesReorderReady();
-            return;
+        if (secondary.count() > 0 && secondary.first().isVisible()) {
+            secondary.first().click();
+        } else {
+            page.locator(".sakai-tool-header__more > summary").click();
+            page.locator(".sakai-overflow-menu__panel a")
+                .filter(new Locator.FilterOptions().setHasText(Pattern.compile("Reorder", Pattern.CASE_INSENSITIVE)))
+                .first().click();
         }
-        fail("Expected an Actions menu containing Reorder for a collection with multiple members.");
+        waitForResourcesReorderReady();
     }
 
     private void waitForResourcesReorderReady() {
@@ -148,7 +136,7 @@ class ResourcesReorderTest extends SakaiUiTestBase {
     private void assertReorderChrome() {
         Locator portlet = page.locator(".portletBody.sakai-reorder");
         assertThat(portlet).isVisible();
-        assertThat(portlet.locator(".page-header h1")).isVisible();
+        assertThat(portlet.locator(".sakai-tool-header__title")).isVisible();
         assertThat(portlet.locator(".instruction")).containsText(Pattern.compile("Drag items|move buttons|Save", Pattern.CASE_INSENSITIVE));
         assertThat(page.locator(".sakai-reorder-undo.noPrint")).isVisible();
         assertThat(page.locator("#undo-last")).isDisabled();

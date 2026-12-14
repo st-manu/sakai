@@ -21,12 +21,14 @@ import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.AriaRole;
 import com.microsoft.playwright.options.FilePayload;
+import com.microsoft.playwright.options.LoadState;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.regex.Pattern;
 import org.sakaiproject.e2e.support.SakaiHelper;
 
 /** Shared steps for the Resources list and its create, upload and item action pages. */
@@ -43,9 +45,12 @@ final class ResourcesUi {
         this.sakai = sakai;
     }
 
-    /** The site folder is always the first listed row; its icon title differs when it is empty. */
+    /**
+     * The current folder is not a row of its list: its breadcrumb identifies it and the header owns
+     * its add actions.
+     */
     Locator rootRow() {
-        return page.locator("tr").filter(new Locator.FilterOptions().setHas(page.locator("button[title='Actions']"))).first();
+        return page.locator(".sakai-resources__path");
     }
 
     Locator itemLink(String name) {
@@ -56,10 +61,37 @@ final class ResourcesUi {
         return page.locator("tr").filter(new Locator.FilterOptions().setHas(itemLink(name)));
     }
 
-    /** Opens an item's Actions menu and picks one of its entries. */
+    /** Opens an item's overflow menu and picks one of its entries. */
     void itemAction(Locator itemRow, String action) {
-        itemRow.locator("button[title='Actions']").click();
-        itemRow.getByRole(AriaRole.MENUITEM, new Locator.GetByRoleOptions().setName(action).setExact(true)).click();
+
+        Locator toggle = itemRow.locator("summary.sakai-overflow-menu__toggle");
+        if (toggle.count() == 0) {
+            // Add actions belong to the current folder, in the tool header menu.
+            addAction(action);
+            return;
+        }
+
+        toggle.first().click();
+        Locator entry = itemRow.locator(".sakai-overflow-menu__panel a")
+            .filter(new Locator.FilterOptions().setHasText(Pattern.compile("^" + Pattern.quote(action) + "$")));
+        if (entry.count() == 0) {
+            page.keyboard().press("Escape");
+            addAction(action);
+            return;
+        }
+        entry.first().click();
+    }
+
+    /** Picks one of the current folder's add actions from the tool header menu. */
+    void addAction(String action) {
+
+        Locator add = page.locator(".sakai-resources__add");
+        Locator toggle = add.locator(".dropdown-toggle");
+        toggle.first().click();
+        add.locator(".dropdown-menu a")
+            .filter(new Locator.FilterOptions().setHasText(Pattern.compile("^" + Pattern.quote(action) + "$")))
+            .first()
+            .click();
     }
 
     /** Opens Create Folders in the given folder with one row per name and every row's access options shown. */
@@ -76,10 +108,6 @@ final class ResourcesUi {
         for (int i = 0; i < names.size(); i++) {
             page.locator("#content_" + i).fill(names.get(i));
             page.locator("#propsTrigger_" + i).click();
-        }
-        // Every row reuses the id collapseAccess, so one header toggles the panels of all rows.
-        page.locator("#propertiesDiv_0 a[data-bs-target='#collapseAccess']").click();
-        for (int i = 0; i < names.size(); i++) {
             assertThat(page.locator("#hidden_true_" + i)).isVisible();
         }
     }
@@ -108,7 +136,8 @@ final class ResourcesUi {
     }
 
     void upload(Locator folderRow, String fileName, String contentType, byte[] content, boolean hidden) {
-        itemAction(folderRow, "Upload Files");
+        openFolderRow(folderRow);
+        addAction("Upload Files");
         page.locator("input[type=file]").setInputFiles(new FilePayload(fileName, contentType, content));
         if (hidden) {
             page.locator("#hidden_true").check();
@@ -119,7 +148,8 @@ final class ResourcesUi {
 
     /** Uploads several files at once into the folder shown in the given row. */
     void uploadFiles(Locator folderRow, List<FilePayload> files, boolean overwrite) {
-        itemAction(folderRow, "Upload Files");
+        openFolderRow(folderRow);
+        addAction("Upload Files");
         page.locator("input[type=file]").setInputFiles(files.toArray(new FilePayload[0]));
         if (overwrite) {
             page.locator("#overwrite_2").check();
@@ -132,6 +162,17 @@ final class ResourcesUi {
     void openFolder(String name) {
         itemLink(name).first().click();
         assertThat(rootRow()).containsText(name);
+    }
+
+    /** Opens the folder shown in the given row so that its own add actions become available. */
+    private void openFolderRow(Locator folderRow) {
+
+        Locator name = folderRow.locator("a .resource-name");
+        if (name.count() == 0) {
+            return;
+        }
+        name.first().click();
+        page.waitForLoadState(LoadState.DOMCONTENTLOADED);
     }
 
     /** The access URL of the only listed item with this name. */

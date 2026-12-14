@@ -63,9 +63,10 @@ class ResourcesQuotaTest extends SakaiUiTestBase {
         assertThat(allowHtml).hasAttribute("aria-describedby", "allow-html-help_0");
         assertThat(page.locator("#allow-html-help_0")).containsText("User-uploaded HTML");
         page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Update").setExact(true)).click();
+        page.locator(".sakai-tool-header__more > summary").click();
         page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Check Quota").setExact(true)).click();
         assertThat(page.locator(".highlightPanel")).containsText("2 GB");
-        page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Back").setExact(true)).click();
+        page.locator(".sakai-back-link").click();
         openRootProperties();
         assertThat(enabled).isChecked();
         assertThat(quota).hasValue("2");
@@ -112,8 +113,9 @@ class ResourcesQuotaTest extends SakaiUiTestBase {
 
     private void openRootProperties() {
         page.waitForLoadState(LoadState.DOMCONTENTLOADED);
-        page.locator("button[title='Actions']").first().click();
-        page.getByRole(AriaRole.MENUITEM, new Page.GetByRoleOptions().setName("Edit Details").setExact(true)).first().click();
+        page.locator(".sakai-tool-header__more > summary").click();
+        page.locator(".sakai-overflow-menu__panel")
+                .getByRole(AriaRole.LINK, new Locator.GetByRoleOptions().setName("Edit Details").setExact(true)).first().click();
         sakai.waitForPortalFocus();
         assertThat(page.locator("input[name^='quota']")).isVisible();
     }

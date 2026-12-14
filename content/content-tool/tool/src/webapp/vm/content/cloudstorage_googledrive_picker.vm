@@ -1,6 +1,6 @@
 <!-- Start of cloudstorage_googledrive_picker.vm-->
 <h4>
-	<span class="fa fa-google" aria-hidden="true"></span>
+	<span class="si si-google" aria-hidden="true"></span>
 	$tlang.getString('googledrive.integration')
 </h4>
 #if(!$!googledriveUserAccount)

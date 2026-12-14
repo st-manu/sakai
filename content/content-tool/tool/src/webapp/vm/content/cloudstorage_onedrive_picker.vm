@@ -84,7 +84,7 @@
 
 
 <h4 id='onedrive-title'>
-	<span class="fa fa-windows" aria-hidden="true"></span>
+	<span class="si si-windows" aria-hidden="true"></span>
 	$tlang.getString('onedrive.integration')
 </h4>
 
@@ -100,11 +100,11 @@
 			<tr>
 				<td headers="title" style="text-indent: $width" class="specialLink">
 					#if ($onedriveItem.isFolder())
-						#set($folderClass = "fa fa-folder-o")
+						#set($folderClass = "si-folder")
 						#if($onedriveItem.hasChildren() && !$onedriveItem.isExpanded())
-							#set($folderClass = "fa fa-folder")
+							#set($folderClass = "si-folder")
 						#elseif($onedriveItem.hasChildren() && $onedriveItem.isExpanded())
-							#set($folderClass = "fa fa-folder-open")
+							#set($folderClass = "si-folder-open")
 						#end
 						<a	#if($onedriveItem.hasChildren()) href="#toolLinkParam("FilePickerAction" "doNavigateOneDrive" "onedriveCollectionId=${validator.escapeUrl(${onedriveItem.id})}&onedriveTeamId=$!{teamId}")" title="$tlang.getString('sh.go')" #end>
 							<span class="$folderClass" aria-hidden="true"></span>
@@ -144,12 +144,12 @@
 		#set($team = $entry.value)
 		<tr>
 			<td>
-				#set($folderClass = "fa fa-chevron-right")
+				#set($folderClass = "si-chevron-right")
 				#if(${team.isExpanded()})
-					#set($folderClass = "fa fa-chevron-down")
+					#set($folderClass = "si-chevron-down")
 				#end
 				<a href="#toolLinkParam("FilePickerAction" "doNavigateOneDrive" "onedriveTeamId=${validator.escapeUrl(${team.team.id})}")" title="$tlang.getString('sh.go')">
-						<span class="fa fa-globe" aria-hidden="true"></span>
+						<span class="si si-globe" aria-hidden="true"></span>
 						<span class="$folderClass" aria-hidden="true"></span>
 						<span class="sr-only">$tlang.getString('gen.folder1')</span>
 						$formattedText.escapeHtml(${team.team.name})

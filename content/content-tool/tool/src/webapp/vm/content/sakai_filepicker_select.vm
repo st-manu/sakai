@@ -138,7 +138,7 @@ table.listHier .attach {
 						$formattedText.escapeHtml("$item.name")
 						#if($upOneLevel)
 							<a href="#toolLinkParam("ResourcesAction" "doNavigate" "collectionId=$formattedText.escapeUrl($upOneLevel.id)&navRoot=$formattedText.escapeUrl($upOneLevel.root)")" title= "$tlang.getString('sh.one')">
-							<span class="fa fa-level-up" aria-hidden="true"></span>
+							<span class="si si-arrow-up" aria-hidden="true"></span>
 							<span class="sr-only">$tlang.getString('sh.one')</span>
 							</a>
 						#end
@@ -160,22 +160,22 @@ table.listHier .attach {
 				<th id="title">
 					#if ($expandallflag && "$expandallflag" == "$TRUE")
 						<a href="#toolLinkParam("ResourcesAction" "doUnexpandall" "collectionId=$formattedText.escapeUrl($collectionId)")" title ="$tlang.getString('collapse.all')">
-						<span class="fa fa-compress" aria-hidden="true"></span>
+						<span class="si si-compress" aria-hidden="true"></span>
 						<span class="sr-only">$tlang.getString('collapseall')</span>
 						</a>								 
 					#else
 						<a href="#toolLinkParam("ResourcesAction" "doExpandall" "collectionId=$formattedText.escapeUrl($collectionId)")" title ="$stlang.getString('label.expand.all')">
-						<span class="fa fa-expand" aria-hidden="true"></span>
+						<span class="si si-expand" aria-hidden="true"></span>
 						<span class="sr-only">$stlang.getString('label.expand.all')</span>
 						</a>								 
 					#end
 					<a href="#toolLinkParam("ResourcesAction" "doSort" "criteria=title&collectionId=$formattedText.escapeUrl($collectionId)")" title ="$tlang.getString('sh.sorttit')"> 
 						$tlang.getString("gen.title1")
 						#if ($currentSortAsc.equals("true")) 
-							<span class="fa fa-chevron-up" aria-hidden="true"></span>
+							<span class="si si-chevron-up" aria-hidden="true"></span>
 							<span class="sr-only">$tlang.getString('sh.sorttitas')</span>
 						#else 
-							<span class="fa fa-chevron-down" aria-hidden="true"></span>
+							<span class="si si-chevron-down" aria-hidden="true"></span>
 							<span class="sr-only">$tlang.getString('sh.sorttitdesc')</span>
 						#end 
 					</a>
@@ -307,7 +307,7 @@ table.listHier .attach {
 						<h4>
 							<a href="#"
 								onclick="document.getElementById('attachForm').action='#toolLink("ResourcesAction" "doHideOtherSites")';submitform('attachForm');" title= "$tlang.getString('list.hide')">
-								<span class="fa fa-caret-down" aria-hidden="true"></span><span class="sr-only">$tlang.getString('list.hide')</span> $formattedText.escapeHtml("$tlang.getString('list.hide')")
+								<span class="si si-caret-down-fill" aria-hidden="true"></span><span class="sr-only">$tlang.getString('list.hide')</span> $formattedText.escapeHtml("$tlang.getString('list.hide')")
 							</a>
 						</h4>
 						</th>
@@ -493,7 +493,7 @@ table.listHier .attach {
 						<th colspan="3">
 						<h4>
 							<a href="#toolLink("ResourcesAction" "doShowOtherSites")" title= "$tlang.getString('list.show')">
-								<span class="fa fa-caret-right" aria-hidden="true"></span><span class="sr-only">$tlang.getString('list.show')</span> $formattedText.escapeHtml("$tlang.getString('list.show')")
+								<span class="si si-caret-right-fill" aria-hidden="true"></span><span class="sr-only">$tlang.getString('list.show')</span> $formattedText.escapeHtml("$tlang.getString('list.show')")
 							</a>
 						</h4>
 						</th>

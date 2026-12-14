@@ -1,15 +1,11 @@
 <!-- resources/sakai_create_text.vm, use with org.sakaiproject.tool.content.ResourcesHelperAction.java -->
-<div class="portletBody specialLink">
-	#contentMenu("resources")
-	<h3>
-		$tlang.getString("create.html")
-	</h3>
+<div class="portletBody specialLink sakai-resources">
+#set($resourcesFlowTitle = $tlang.getString("create.html"))
+	#resourcesFlowHeader($resourcesFlowTitle)
 	#if ($itemAlertMessage)
-		<div class="sak-banner-error">$tlang.getString("label.alert") $formattedText.escapeHtml($itemAlertMessage)</div>
+		<div class="sakai-banner sakai-banner--error">$tlang.getString("label.alert") $formattedText.escapeHtml($itemAlertMessage)</div>
 	#end
-	<p class="instruction">
-		$tlang.getString("instr.html")
-	</p>
+	<p class="sakai-form-help">$tlang.getString("instr.html")</p>
 	<form name="addContentForm" id="addContentForm" method="post" action="#toolForm("ResourcesHelperAction")" >
                 #set($contextkey = "ckeditor-autosave-context")
 		#set($entitykey = "ckeditor-autosave-entity-id")
@@ -19,26 +15,17 @@
 
 		<input type="hidden" name="pipe-init-id" id="pipe-init-id" value="$!{pipe-init-id}" />
 		<input type="hidden" name="requestStateId" id="requestStateId" value="$!{requestStateId}" />
-		#if($!{item.isMissing("contenttext")})
-			<p class="longtext validation">
-		#else
-			<p class="longtext">
-		#end
-			<table border="0">
-				<tr>
-					<td>
-					<!-- id can't be content, or it conflicts with portal markup, but java expects name to be content -->
-						<textarea name="content" id="contenttext" rows="30" cols="80" wrap="virtual">$validator.escapeHtmlTextarea("$!{pipe.contentstring}")</textarea>
-						#chef_setupformattedtextarea("contenttext")
-					</td>
-				</tr>
-			</table>
-		</p>
-		<p class="act">
-			<input type="button" class="active" name="savechanges" id="saveChanges" onclick="showNotif('submitnotifxxx','saveChanges','addContentForm');document.getElementById('addContentForm').action='#toolLink("ResourcesHelperAction" "doContinue")';submitform('addContentForm');" value="$tlang.getString("label.continue")" accesskey="s" />
-			<input type="button" name="cancel" onclick="document.getElementById('addContentForm').action='#toolLink("ResourcesHelperAction" "doCancel")';submitform('addContentForm');" value="$tlang.getString("label.cancel")" accesskey="x" />
-		</p>
-		<p id="submitnotifxxx" class="sak-banner-info"  style="visibility:hidden">$tlang.getString("processmessage.html")</p>
+		<div class="sakai-form-field">
+			<label class="sakai-form-label required" for="contenttext">$tlang.getString("create.html")</label>
+			<!-- id can't be content, or it conflicts with portal markup, but java expects name to be content -->
+			<textarea class="sakai-form-control sakai-resources__editor" name="content" id="contenttext" rows="30" cols="80" wrap="virtual" aria-required="true"#if($!{item.isMissing("contenttext")}) aria-invalid="true"#end>$validator.escapeHtmlTextarea("$!{pipe.contentstring}")</textarea>
+			#chef_setupformattedtextarea("contenttext")
+		</div>
+		<div class="sakai-actions">
+			<input type="button" class="sakai-btn sakai-btn-primary" name="savechanges" id="saveChanges" onclick="showNotif('submitnotifxxx','saveChanges','addContentForm');document.getElementById('addContentForm').action='#toolLink("ResourcesHelperAction" "doContinue")';submitform('addContentForm');" value="$tlang.getString("label.continue")" accesskey="s" />
+			<input type="button" class="sakai-btn sakai-btn-ghost" name="cancel" onclick="document.getElementById('addContentForm').action='#toolLink("ResourcesHelperAction" "doCancel")';submitform('addContentForm');" value="$tlang.getString("label.cancel")" accesskey="x" />
+		</div>
+		<p id="submitnotifxxx" class="sakai-banner sakai-banner--info" style="visibility:hidden">$tlang.getString("processmessage.html")</p>
 		<input type="hidden" name="sakai_csrf_token" value="$sakai_csrf_token" />
 	</form>
 </div>

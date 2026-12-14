@@ -1,62 +1,60 @@
 <!-- sakai_resources_showFinish.vm, version: $Revision:  $, use with org.sakaiproject.tool.content.ResourcesAction.java -->
-<div class="portletBody">
-	#if ($alertMessage)
-		<div class="sak-banner-error">$tlang.getString("label.alert") $formattedText.escapeHtml($alertMessage)</div>
-	#end
-	<div class="sak-banner-error">$tlang.getString("show.sure")</div>
-	<h3>
-		$tlang.getString("show.show")
-	</h3>
+<div class="portletBody sakai-resources">
+	#set($resourcesFlowTitle = $tlang.getString("show.show"))
+	#resourcesFlowHeader($resourcesFlowTitle)
 	<form action="#toolForm("ResourcesAction")" name="showFileForm" method="post" >
 		<input type="hidden" name="collectionId" value="$formattedText.escapeHtml($collectionId)" />
 		#if ($showItems.size()>0)
-			<table class ="listHier lines" cellspacing="0" summary="$tlang.getString("show.table")" border="0" cellpadding="0">
+			<table class="sakai-table sakai-table--hover sakai-table--stack">
+				<thead>
 				<tr>
-					<th id="title">
+					<th scope="col" id="title">
 						$tlang.getString("title.name")
 					</th>
-					<th id="size">
+					<th scope="col" id="size">
 						$tlang.getString("title.size")
 					</th>
-					<th id="created">
+					<th scope="col" id="created">
 						$tlang.getString("title.created")
 					</th>
-					<th id="last">
+					<th scope="col" id="last">
 						$tlang.getString("title.last")
 					</th>
 				</tr>
-				#foreach ($member in $showItems)
+				</thead>
+				<tbody>				#foreach ($member in $showItems)
 					<tr>
-						<td headers="title">
-							<h4>
+						<td headers="title" class="sakai-table__primary" data-label="$tlang.getString('gen.title')">
+							<span class="resource-name">
 								#if($member.isCollection())
-									<span class="fa fa-folder" aria-hidden="true"></span>
+									<span class="si si-folder" aria-hidden="true"></span>
 								#else
 									<span class="$member.iconClass" aria-hidden="true"></span>
 								#end
-								<span class="sr-only">$!member.label</span>
+								<span class="visually-hidden">$!member.label</span>
 								<a href="$member.accessUrl" target="_blank">
 									$member.name
 								</a>
-							</h4>
+							</span>
 						</td>
-						<td headers="size">
+						<td headers="size" class="sakai-table__nowrap" data-label="$tlang.getString('gen.size')">
 							$member.size
 						</td>
-						<td headers="created">
+						<td headers="created" class="sakai-table__nowrap" data-label="$tlang.getString('gen.created')">
 							$member.createdBy
 						</td>
-						<td headers="last">
+						<td headers="last" class="sakai-table__nowrap" data-label="$tlang.getString('gen.lastmod')">
 							$member.modifiedTime
 						</td>
 					</tr>
 				#end
+				</tbody>
 			</table>
-			<p class ="act">
-				<input type="submit" class="active"  name="eventSubmit_doFinalizeShow" value="$tlang.getString("show.show1")" accesskey="s" />
-				<input type="submit" name="eventSubmit_doCancel" value="$tlang.getString("label.cancel")" accesskey="x" />
+			<div class="sakai-actions">
+				<input type="submit" class="sakai-btn sakai-btn-primary"  name="eventSubmit_doFinalizeShow" value="$tlang.getString("show.show1")" accesskey="s" />
+				<input type="submit" class="sakai-btn sakai-btn-ghost" name="eventSubmit_doCancel" value="$tlang.getString("label.cancel")" accesskey="x" />
 				<input type="hidden" name="sakai_csrf_token" value="$sakai_csrf_token" />
-			</p>
+			</div>
 		#end
 	</form>
 </div>

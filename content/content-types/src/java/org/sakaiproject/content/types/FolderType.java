@@ -138,18 +138,18 @@ public class FolderType extends BaseResourceType implements ExpandableResourceTy
 
     @Override
     public String getIconClass(ContentEntity entity, boolean expanded) {
-        String iconClass = "fa fa-folder-open-o";
+        String iconClass = "si si-folder-open";
         if (entity.isCollection()) {
             ContentCollection collection = (ContentCollection) entity;
             int memberCount = collection.getMemberCount();
             if (memberCount == 0) {
-                iconClass = "fa fa-folder-o";
+                iconClass = "si si-folder";
             } else if (memberCount > ResourceType.EXPANDABLE_FOLDER_SIZE_LIMIT) {
-                iconClass = "fa fa-folder";
+                iconClass = "si si-folder";
             } else if (expanded) {
-                iconClass = "fa fa-folder-open";
+                iconClass = "si si-folder-open";
             } else {
-                iconClass = "fa fa-folder";
+                iconClass = "si si-folder";
             }
         }
         return iconClass;
@@ -157,14 +157,14 @@ public class FolderType extends BaseResourceType implements ExpandableResourceTy
 
     @Override
     public String getIconClass(ContentEntity entity) {
-        String iconClass = "fa fa-folder-open-o";
+        String iconClass = "si si-folder-open";
         if (entity != null && entity.isCollection()) {
             ContentCollection collection = (ContentCollection) entity;
             int memberCount = collection.getMemberCount();
             if (memberCount == 0) {
-                iconClass = "fa fa-folder-o";
+                iconClass = "si si-folder";
             } else if (memberCount > ResourceType.EXPANDABLE_FOLDER_SIZE_LIMIT) {
-                iconClass = "fa fa-folder";
+                iconClass = "si si-folder";
             }
         }
         return iconClass;

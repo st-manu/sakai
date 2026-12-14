@@ -46,7 +46,7 @@
       });
     mytree.jstree(true).add_action("all", {
       "id": "action_link",
-      "class": "fa fa-link",
+      "class": "si-link",
       "title": "Attach a link",
       "text": "",
       "after": true,
@@ -58,7 +58,7 @@
     });
     mytree.jstree(true).add_action("all", {
       "id": "action_copy",
-      "class": "fa fa-files-o",
+      "class": "si-files",
       "title": "Attach a copy",
       "text": "",
       "after": true,

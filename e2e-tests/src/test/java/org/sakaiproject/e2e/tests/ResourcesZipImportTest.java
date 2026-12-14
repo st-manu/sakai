@@ -73,7 +73,7 @@ class ResourcesZipImportTest extends SakaiUiTestBase {
             .hasCount(0);
 
         // Rejection must release the original ZIP's edit lock immediately.
-        resourceRow("unsafe-package.zip").locator("button[title='Actions']").click();
+        resourceRow("unsafe-package.zip").locator(".sakai-resources__row-menu summary").click();
         page.getByRole(AriaRole.MENUITEM, new Page.GetByRoleOptions().setName("Edit Details").setExact(true)).click();
         assertThat(page.locator("input[name^='displayName']").first()).isVisible();
         page.locator("#cancel_button").click();
@@ -97,15 +97,16 @@ class ResourcesZipImportTest extends SakaiUiTestBase {
                 zip.closeEntry();
             }
         }
-        page.locator("button[title='Actions']").first().click();
-        page.getByRole(AriaRole.MENUITEM, new Page.GetByRoleOptions().setName("Upload Files").setExact(true)).click();
+        page.locator(".sakai-resources__add [data-bs-toggle='dropdown']").click();
+        page.locator(".sakai-resources__add")
+                .getByRole(AriaRole.MENUITEM, new Locator.GetByRoleOptions().setName("Upload Files").setExact(true)).click();
         page.locator("input[type=file]").setInputFiles(new FilePayload(name, "application/zip", bytes.toByteArray()));
         page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Continue").setExact(true)).click();
         assertThat(page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName(name).setExact(true))).isVisible();
     }
 
     private void expand(String name) {
-        resourceRow(name).locator("button[title='Actions']").click();
+        resourceRow(name).locator(".sakai-resources__row-menu summary").click();
         page.getByRole(AriaRole.MENUITEM, new Page.GetByRoleOptions().setName("Expand ZIP Archive").setExact(true)).click();
         assertThat(page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName(name).setExact(true))).isVisible();
     }
