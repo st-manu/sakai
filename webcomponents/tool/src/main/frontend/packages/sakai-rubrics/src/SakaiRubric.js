@@ -81,7 +81,7 @@ export class SakaiRubric extends RubricsElement {
       this._renderCriteria = true;
 
       e.stopPropagation();
-      this.querySelector(".rubric-toggle span.fa").classList.replace("fa-chevron-right", "fa-chevron-down");
+      this.querySelector(".rubric-toggle span.si").classList.replace("si-chevron-right", "si-chevron-down");
     });
 
     criteriaBlock.addEventListener("hide.bs.collapse", e => {
@@ -89,7 +89,7 @@ export class SakaiRubric extends RubricsElement {
       this._renderCriteria = false;
 
       e.stopPropagation();
-      this.querySelector(".rubric-toggle span.fa").classList.replace("fa-chevron-down", "fa-chevron-right");
+      this.querySelector(".rubric-toggle span.si").classList.replace("si-chevron-down", "si-chevron-right");
     });
   }
 
@@ -106,7 +106,7 @@ export class SakaiRubric extends RubricsElement {
               aria-controls="rubric-collapse-${this.rubric.id}"
               aria-expanded="false"
               title="${this.tr("toggle_details")} ${this.rubric.title}">
-            <span class="fa fa-chevron-right"></span>
+            <span class="si si-chevron-right"></span>
           </button>
           <span class="rubric-name">${this.rubric.title}</span>
           ${this.rubric.locked ? html`
@@ -116,7 +116,7 @@ export class SakaiRubric extends RubricsElement {
                 role="tooltip"
                 title="${this.tr("weighted_status")}"
                 aria-label="${this.tr("weighted_status")}"
-                class="fa fa-percent icon-spacer">
+                class="si si-percent icon-spacer">
               </span>
             ` : nothing }
             <span
@@ -124,7 +124,7 @@ export class SakaiRubric extends RubricsElement {
               role="tooltip"
               title="${this.rubric.title} ${this.tr("is_locked")}"
               aria-label="${this.rubric.title} ${this.tr("is_locked")}"
-              class="locked fa fa-lock icon-spacer">
+              class="si locked si-locked icon-spacer">
             </span>`
           : nothing}
           <sakai-rubric-edit
@@ -161,7 +161,7 @@ export class SakaiRubric extends RubricsElement {
                   title="${this.draftLabel}"
                   aria-label="${this.draftLabel}"
                   @click=${this.draftChange}>
-                <span class="fa ${this.draftIcon}" aria-hidden="true"></span>
+                <span class="si ${this.draftIcon}" aria-hidden="true"></span>
               </button>
             </div>
             <div class="action-container">
@@ -171,7 +171,7 @@ export class SakaiRubric extends RubricsElement {
                   title="${this.weightLabel}"
                   aria-label="${this.weightLabel}"
                   @click=${this.weightedChange}>
-                <span class="fa ${this._weightedIcon}" aria-hidden="true"></span>
+                <span class="si ${this._weightedIcon}" aria-hidden="true"></span>
               </button>
             </div>`
           : nothing}
@@ -181,7 +181,7 @@ export class SakaiRubric extends RubricsElement {
                 title="${this.tr(this.shareTitleKey, [ this.rubric.title ])}"
                 aria-label="${this.tr(this.shareTitleKey, [ this.rubric.title ])}"
                 @click=${this.sharingChange}>
-              <span class="fa ${this._shareIcon}" aria-hidden="true"></span>
+              <span class="si ${this._shareIcon}" aria-hidden="true"></span>
             </button>
           </div>
           <div class="action-container">
@@ -190,7 +190,7 @@ export class SakaiRubric extends RubricsElement {
                 title="${this.tr("copy")} ${this.rubric.title}"
                 aria-label="${this.tr("copy")} ${this.rubric.title}"
                 @click=${this.cloneRubric}>
-              <span class="fa fa-copy" aria-hidden="true"></span>
+              <span class="si si-copy" aria-hidden="true"></span>
             </button>
           </div>
           ${!this.rubric.locked ? html`
@@ -411,7 +411,7 @@ export class SakaiRubric extends RubricsElement {
   handleDraftBtn() {
 
     if (this.rubric.draft) {
-      this.draftIcon = "fa-eye-slash highlight";
+      this.draftIcon = "si-hidden highlight";
       if (this.rubric.weighted) {
         if (!this._validWeight) {
           this.draftLabel = this.tr("draft_invalid_weight_publish") + this.tr("total_weight_wrong");
@@ -422,7 +422,7 @@ export class SakaiRubric extends RubricsElement {
         this.draftLabel = this.tr("draft_turn_off");
       }
     } else {
-      this.draftIcon = "fa-eye";
+      this.draftIcon = "si-visible";
       if (this.rubric.associated) {
         this.draftLabel = this.tr("draft_in_use");
       } else if (this.rubric.weighted) {
@@ -436,10 +436,10 @@ export class SakaiRubric extends RubricsElement {
   handleWeightBtn() {
 
     if (this.rubric.weighted) {
-      this._weightedIcon = "fa-percent";
+      this._weightedIcon = "si-percent";
       this.weightLabel = this.tr("weighted_label");
     } else {
-      this._weightedIcon = "fa-hashtag";
+      this._weightedIcon = "si-hashtag";
       this.weightLabel = this.tr("standard_label");
     }
 
@@ -450,10 +450,10 @@ export class SakaiRubric extends RubricsElement {
 
     if (this.rubric.shared) {
       this.shareTitleKey = "revoke";
-      this._shareIcon = "fa-users";
+      this._shareIcon = "si-people";
     } else {
       this.shareTitleKey = "share";
-      this._shareIcon = "fa-user";
+      this._shareIcon = "si-person-fill";
     }
     this.shareValues = this.rubric.title;
   }

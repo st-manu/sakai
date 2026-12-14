@@ -117,7 +117,7 @@ export class SakaiRubricsList extends RubricsElement {
       <br>
       <div class="act">
         <button type="button" class="active add-rubric" @click=${this.createNewRubric}>
-          <span class="add fa fa-plus"></span>
+          <span class="si add si-add"></span>
           ${this._i18n.add_rubric}
         </button>
       </div>

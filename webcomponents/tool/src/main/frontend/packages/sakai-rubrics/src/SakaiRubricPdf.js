@@ -43,7 +43,7 @@ export class SakaiRubricPdf extends RubricsElement {
         href="${ifDefined(this._url)}"
         download
         @click=${e => e.stopPropagation()}
-        class="linkStyle pdf fa fa-file-pdf-o">
+        class="si linkStyle pdf si-file-earmark-pdf">
       </a>
     `;
   }

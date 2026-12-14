@@ -20,7 +20,7 @@ export class SakaiRubricReadonly extends SakaiRubric {
               aria-controls="rubric-collapse-shared-${this.rubric.id}"
               aria-expanded="false"
               title="${this._i18n.toggle_details} ${this.rubric.title}">
-            <span class="fa fa-chevron-right"></span>
+            <span class="si si-chevron-right"></span>
           </button>
           <span class="rubric-name">${this.rubric.title}</span>
 
@@ -31,7 +31,7 @@ export class SakaiRubricReadonly extends SakaiRubric {
                 role="tooltip"
                 title="${this.tr("weighted_status")}"
                 aria-label="${this.tr("weighted_status")}"
-                class="fa fa-percent icon-spacer">
+                class="si si-percent icon-spacer">
               </span>
             ` : nothing }
           ${this.isSuperUser ? html`
@@ -40,7 +40,7 @@ export class SakaiRubricReadonly extends SakaiRubric {
               role="tooltip"
               title="${this.rubric.title} ${this.tr("is_locked")}"
               aria-label="${this.rubric.title} ${this.tr("is_locked")}"
-              class="locked fa fa-lock icon-spacer">
+              class="si locked si-locked icon-spacer">
             </span>
             ` : nothing}
           ` : nothing}
@@ -67,12 +67,12 @@ export class SakaiRubricReadonly extends SakaiRubric {
         ${this.isSuperUser ? html`
           <div class="action-container">
             <span class="d-none d-sm-none d-md-block visually-hidden">${this._i18n.delete_rubric}</span>
-            <span role="button" title="${this._i18n.revoke.replace("{}", this.rubric.title)}" tabindex="0" class="fa fa-users" @click="${this.revokeShareRubric}"></span>
+            <span role="button" title="${this._i18n.revoke.replace("{}", this.rubric.title)}" tabindex="0" class="si si-people" @click="${this.revokeShareRubric}"></span>
           </div>
         ` : nothing}
           <div class="action-container">
             <span class="d-none d-sm-none d-md-block visually-hidden">${this._i18n.copy}</span>
-            <span role="button" title="${this._i18n.copy_to_site.replace("{}", this.rubric.title)}" tabindex="0" class="clone fa fa-copy" @click="${this.copyToSite}"></span>
+            <span role="button" title="${this._i18n.copy_to_site.replace("{}", this.rubric.title)}" tabindex="0" class="si clone si-copy" @click="${this.copyToSite}"></span>
           </div>
           ${this.enablePdfExport ? html`
             <div class="action-container">
@@ -86,7 +86,7 @@ export class SakaiRubricReadonly extends SakaiRubric {
         ${this.isSuperUser && !this.rubric.locked ? html`
           <div class="action-container">
             <span class="d-none d-sm-none d-md-block visually-hidden">${this._i18n.delete_rubric}</span>
-            <span role="button" title="${this._i18n.remove.replace("{}", this.rubric.title)}" tabindex="0" class="fa fa-times delete-rubric-button" @click="${this.deleteRubric}"></span>
+            <span role="button" title="${this._i18n.remove.replace("{}", this.rubric.title)}" tabindex="0" class="si si-close delete-rubric-button" @click="${this.deleteRubric}"></span>
           </div>
           ` : nothing}
         </div>
