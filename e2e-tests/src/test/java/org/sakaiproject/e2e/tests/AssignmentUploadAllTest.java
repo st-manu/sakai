@@ -157,7 +157,9 @@ class AssignmentUploadAllTest extends SakaiUiTestBase {
     private void openSubmissionList(String siteUrl, String title) {
         sakai.gotoPath(siteUrl);
         sakai.toolClick("Assignments");
-        page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Grade " + title).setExact(true)).click();
+        Locator row = page.locator("#assignments-list tr").filter(new Locator.FilterOptions().setHasText(title)).first();
+        sakai.openOverflowMenu(row);
+        row.getByRole(AriaRole.LINK, new Locator.GetByRoleOptions().setName("Grade " + title).setExact(true)).click();
         assertThat(page.locator("#submissionList")).isVisible();
     }
 

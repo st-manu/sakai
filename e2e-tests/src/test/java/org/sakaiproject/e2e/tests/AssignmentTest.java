@@ -168,6 +168,7 @@ class AssignmentTest extends SakaiUiTestBase {
         assertThat(rubricRow).isVisible();
         assertThat(rubricRow).containsText(Pattern.compile("55\\.13|55", Pattern.CASE_INSENSITIVE));
 
+        sakai.openOverflowMenu(rubricRow);
         Locator editLink = rubricRow.locator("a").filter(new Locator.FilterOptions().setHasText(Pattern.compile("^Edit\\b", Pattern.CASE_INSENSITIVE))).first();
         editLink.click();
         assertThat(page.locator("#new_assignment_title")).hasValue(rubricAssignmentTitle);
@@ -471,8 +472,9 @@ class AssignmentTest extends SakaiUiTestBase {
     }
 
     private void editAssignment(String title) {
-        page.locator("tr").filter(new Locator.FilterOptions().setHasText(title))
-            .getByRole(AriaRole.LINK, new Locator.GetByRoleOptions().setName(Pattern.compile("^Edit\\b"))).click();
+        Locator row = page.locator("tr").filter(new Locator.FilterOptions().setHasText(title)).first();
+        sakai.openOverflowMenu(row);
+        row.getByRole(AriaRole.LINK, new Locator.GetByRoleOptions().setName(Pattern.compile("^Edit\\b"))).click();
         assertThat(page.locator("#new_assignment_title")).hasValue(title);
     }
 
@@ -496,8 +498,8 @@ class AssignmentTest extends SakaiUiTestBase {
     private void openAddAssignmentForm() {
         goToAssignmentsList();
 
-        Locator addLink = page.locator(".navIntraTool a, .navIntraTool button, .navIntraTool [role=\"button\"]")
-            .filter(new Locator.FilterOptions().setHasText(Pattern.compile("^(Add|New)$", Pattern.CASE_INSENSITIVE)))
+        Locator addLink = page.locator(".sakai-tool-header__actions a")
+            .filter(new Locator.FilterOptions().setHasText(Pattern.compile("^Add$", Pattern.CASE_INSENSITIVE)))
             .first();
 
         String href = null;
@@ -628,9 +630,15 @@ class AssignmentTest extends SakaiUiTestBase {
     private void openReorderAssignments() {
         goToAssignmentsList();
 
-        Locator reorderLink = page.locator(".navIntraTool a, .navIntraTool button, .navIntraTool [role=\"button\"]")
+        Locator reorderLink = page.locator(".sakai-tool-header__actions a")
             .filter(new Locator.FilterOptions().setHasText(Pattern.compile("^Reorder$", Pattern.CASE_INSENSITIVE)))
             .first();
+        if (!reorderLink.isVisible()) {
+            page.locator(".sakai-tool-header__actions .sakai-overflow-menu__toggle").click();
+            reorderLink = page.locator(".sakai-overflow-menu__panel a")
+                .filter(new Locator.FilterOptions().setHasText(Pattern.compile("^Reorder$", Pattern.CASE_INSENSITIVE)))
+                .first();
+        }
         assertThat(reorderLink).isVisible();
         reorderLink.click(new Locator.ClickOptions().setForce(true));
         page.waitForLoadState(LoadState.DOMCONTENTLOADED);
@@ -648,13 +656,13 @@ class AssignmentTest extends SakaiUiTestBase {
     private void assertAssignmentReorderChrome() {
         Locator portlet = page.locator(".portletBody.sakai-reorder");
         assertThat(portlet).isVisible();
-        assertThat(portlet.locator(".page-header h1")).isVisible();
+        assertThat(portlet.locator(".sakai-tool-header__title")).isVisible();
         assertThat(portlet.locator(".instruction")).containsText(Pattern.compile("Drag assignments|move buttons|Save", Pattern.CASE_INSENSITIVE));
         assertThat(page.locator(".sakai-reorder-undo.noPrint")).isVisible();
         assertThat(page.locator("#undo-last")).isDisabled();
         assertThat(page.locator("#undo-all")).isDisabled();
         assertThat(page.locator("#reorder-list-sortingToolBar.sakai-reorder-list-header")).isVisible();
-        assertThat(page.locator("#reorder-list-sortingToolBar .bi-sort-up, #reorder-list-sortingToolBar .bi-sort-down, #reorder-list-sortingToolBar a").first()).isVisible();
+        assertThat(page.locator("#reorder-list-sortingToolBar .si-sort-up, #reorder-list-sortingToolBar .si-sort-down, #reorder-list-sortingToolBar a").first()).isVisible();
         assertThat(page.locator("#reorder-list li.reorder-element [data-action=\"move-up\"]").first()).isVisible();
         assertThat(page.locator("#reorder-list li.reorder-element [data-action=\"move-down\"]").first()).isVisible();
     }
@@ -706,12 +714,18 @@ class AssignmentTest extends SakaiUiTestBase {
         if (page.locator("#assignments-list").isVisible()) {
             return;
         }
-        Locator assignmentsNav = page.locator(".navIntraTool a, .navIntraTool button")
+        Locator assignmentsNav = page.locator(".sakai-tool-nav a")
             .filter(new Locator.FilterOptions().setHasText(Pattern.compile("^Assignments$", Pattern.CASE_INSENSITIVE)))
             .first();
         if (assignmentsNav.count() > 0) {
             assignmentsNav.click(new Locator.ClickOptions().setForce(true));
             page.waitForLoadState(LoadState.DOMCONTENTLOADED);
+        } else {
+            String currentUrl = page.url().replaceFirst("\\?.*$", "");
+            if (currentUrl.contains("/tool/")) {
+                page.navigate(currentUrl + "?view=lisofass1&sakai_action=doView");
+                page.waitForLoadState(LoadState.DOMCONTENTLOADED);
+            }
         }
     }
 
@@ -761,11 +775,12 @@ class AssignmentTest extends SakaiUiTestBase {
         String title = "Gradebook association " + sakai.randomId();
         sakai.gotoPath(course);
         sakai.toolClick("Gradebook");
-        page.locator(".navIntraTool a").filter(new Locator.FilterOptions().setHasText("Settings")).first().click();
+        page.locator("#gradebookMoreMenu summary").click();
+        page.locator("#settingsPageLink").click();
         page.locator(".accordion button").filter(new Locator.FilterOptions().setHasText("Categories")).first().click();
         page.getByLabel("Categories only", new Page.GetByLabelOptions().setExact(true)).check();
         page.locator(".gb-category-row input[name$=name]").first().fill("Selected category");
-        page.locator(".act button.active").first().click();
+        page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Save Changes").setExact(true)).click();
         assertThat(page.getByText("The settings were successfully updated", new Page.GetByTextOptions().setExact(true))).isVisible();
         sakai.gotoPath(course);
         sakai.toolClick("Gradebook");

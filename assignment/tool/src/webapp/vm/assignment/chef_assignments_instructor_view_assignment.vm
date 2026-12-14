@@ -1,10 +1,10 @@
 <!-- start: chef_assignments_instructor_view_assignment.vm  -->
-<div class="portletBody">
-
-	<h3>
-		$tlang.getString("viewassig.viewass1")
-	</h3>
-	#if ($alertMessage)<div class="sak-banner-error"><strong>$tlang.getString("gen.alert")</strong> $alertMessage</div>#end
+<div class="portletBody sakai-tool-body sakai-assignments">
+	#set($assignmentsCanUpdate = $!service.allowUpdateAssignment($assignmentReference))
+	#set($assignmentsCanGrade = $!service.allowGradeSubmission($assignmentReference))
+	#set($assignmentsDetailTitle = $formattedText.escapeHtml($formattedText.unEscapeHtml($assignment.Title)))
+	#assignmentsDetailHeader($assignmentsDetailTitle $assignmentReference $assignmentsCanUpdate $assignmentsCanGrade)
+	#if ($alertMessage)<div class="sakai-banner sakai-banner--error"><strong>$tlang.getString("gen.alert")</strong> $alertMessage</div>#end
 		#if ($allowAddAssignment && !$hideAssignmentFlag)
 		## show assignment content
 		<p class="discTria">
@@ -405,9 +405,7 @@
 		<p class="act">
 			#if ($assignment.Draft)
 				<input type="submit" accesskey="s" name="eventSubmit_doPost_assignment" value="$tlang.getString("gen.pos")" class="active" onclick="SPNR.disableControlsAndSpin( this, null );" />
-				<input type="submit"accesskey="x" name="eventSubmit_doDone_view_assignment" value="$tlang.getString("gen.can")" onclick="SPNR.disableControlsAndSpin( this, null );" />
 			#else
-				<input type="submit" accesskey="x" name="eventSubmit_doDone_view_assignment" value="$tlang.getString("gen.backtolist")" class="btn btn-normal active" onclick="SPNR.disableControlsAndSpin( this, null );" />
 			#if($assignment.TypeOfSubmission.ordinal() == 6 && $value_ContentId && $value_ContentLaunchURL)
 				<input type="submit" accesskey="x" name="eventSubmit_doDone_view_assignment" value="$tlang.getString("external.tool.goto")" class="btn btn-normal active" onclick="window.location='#toolLinkParam("$action" "doView_external_tool_launch")';return false;" />
 				#if ($externalToolDeleted)

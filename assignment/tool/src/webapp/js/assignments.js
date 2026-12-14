@@ -508,12 +508,15 @@ ASN.checkEnableRemove = function()
         }
     }
 
+    var bulkActions = document.getElementById( "assignments-bulk-actions" );
+    if( bulkActions )
+    {
+        bulkActions.hidden = !selected;
+    }
+
     document.getElementById( "btnRemove" ).disabled = !selected;
-    document.getElementById( "btnRemove" ).className = (selected ? "active" : "" );
     document.getElementById( "btnPublish" ).disabled = !selected;
-    document.getElementById( "btnPublish" ).className = (selected ? "active" : "" );
     document.getElementById( "btnUnpublish" ).disabled = !selected;
-    document.getElementById( "btnUnpublish" ).className = (selected ? "active" : "" );
 };
 
 ASN.checkEnableRestore = function()
@@ -529,10 +532,14 @@ ASN.checkEnableRestore = function()
         }
     }
 
+    var bulkActions = document.getElementById( "trash-bulk-actions" );
+    if( bulkActions )
+    {
+        bulkActions.hidden = !selected;
+    }
+
     document.getElementById( "btnRestore" ).disabled = !selected;
-    document.getElementById( "btnRestore" ).className = (selected ? "active" : "" );
     document.getElementById( "btnHardRemove" ).disabled = !selected;
-    document.getElementById( "btnHardRemove" ).className = (selected ? "active" : "" );
 };
 
 ASN.toggleResubmitTimePanel = function()

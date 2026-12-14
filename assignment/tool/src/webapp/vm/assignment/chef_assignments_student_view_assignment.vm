@@ -1,19 +1,15 @@
 <!-- start: chef_assignments_student_view_assignment.vm -->
 #set ($submissionType = $assignment.TypeOfSubmission)
 #set($allowUpdateAssignment=$!service.allowUpdateAssignment($assignmentReference))
-<div class="container-fluid">
-	<h3 class="mb-4">
-		$tlang.getString("viewassig.viewass1") 	
-	</h3>
+<div class="portletBody sakai-tool-body sakai-assignments">
+	#set($assignmentsPageTitle = $formattedText.escapeHtml($formattedText.unEscapeHtml($assignment.Title)))
+	#assignmentsBackHeader($assignmentsPageTitle)
 	#if ($alertMessage)
-		<div class="alert alert-danger" role="alert">
+		<div class="sakai-banner sakai-banner--error" role="alert">
 			<strong>$tlang.getString("gen.alert")</strong> $alertMessage
 		</div>
 	#end
 	#if (!$hideAssignmentFlag)
-		<p class="lead mb-3">
-			 $tlang.getString("gen.settfor") "$formattedText.escapeHtml($formattedText.unEscapeHtml($assignment.title))"
-		</p>
 		<div class="card mb-4">
 			<div class="card-body">
 				<dl class="row">
@@ -96,7 +92,7 @@
 	#else
 		<div class="d-flex align-items-center mb-3">
 			<button class="btn btn-link p-0" onclick="location='#toolLink("AssignmentAction" "doShow_view_assignment")'; return false;" title="$tlang.getString("viewassig.shoassinf")">
-				<i class="bi bi-chevron-right"></i>
+				<i class="si si-chevron-right"></i>
 				$tlang.getString("gen.settfor") "$formattedText.escapeHtml($formattedText.unEscapeHtml($assignment.title))"
 			</button>
 		</div>
@@ -104,19 +100,10 @@
 
 	<hr class="itemSeparator"/>
 	#if ($!nonElectronicType)
-		<p class="sak-banner-info">
+		<p class="sakai-banner sakai-banner--info">
 			$tlang.getString("nonelec_instruction")
 		</p>
 	#end
 
-	<form name="viewAssignmentsForm" action="#toolForm("AssignmentAction")" method="post">
-		<input type="hidden" name="assignmentId" value="$assignmentReference" />
-		<div class="d-grid gap-2 d-md-flex justify-content-md-end">
-			<button type="submit" name="eventSubmit_doCancel_student_view_assignment" class="btn btn-primary" onclick="SPNR.disableControlsAndSpin( this, null );">
-				$tlang.getString("gen.don")
-			</button>
-		</div>
-		<input type="hidden" name="sakai_csrf_token" value="$sakai_csrf_token" />
-	</form>
 </div>
 <!-- end: chef_assignments_student_view_assignment.vm -->

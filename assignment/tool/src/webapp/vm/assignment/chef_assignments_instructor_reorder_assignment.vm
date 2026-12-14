@@ -1,14 +1,8 @@
 <!-- start: chef_assignments_instructor_reorder_assignment.vm  -->
-<div class="portletBody container-fluid sakai-reorder">
-	#if ($allowAddAssignment || $!allowGradeSubmission)
-		## for user who cannot create assignment nor grade submission, no need to show "Assignment List" link at all since there is really no other toolbar choices
-		#navBarHREF( $allowAddAssignment $allowGradeSubmission $allowAddAssignment $allowRecoverAssignment $allowAllGroups $assignmentscheck $allowUpdateSite $enableViewOption $view "reorder" )
-	#end
-	#if ($alertMessage)<div class="sak-banner-error"><strong>$tlang.getString("gen.alert")</strong> $alertMessage</div>#end
-
-	<div class="page-header">
-		<h1>$tlang.getString("gen.reordertitle")</h1>
-	</div>
+<div class="portletBody sakai-tool-body sakai-assignments sakai-reorder">
+	#set($assignmentsPageTitle = $tlang.getString("reorder.assignments.title"))
+	#assignmentsFlowHeader($assignmentsPageTitle)
+	#if ($alertMessage)<div class="sakai-banner sakai-banner--error"><strong>$tlang.getString("gen.alert")</strong> $alertMessage</div>#end
 
 	<form name="reorderForm" id="reorderForm" action="#toolForm("AssignmentAction")" method="post" onsubmit="return true;">
 		<input name="assignmentSize" id="assignmentSize" value="$assignmentsize" type="hidden" />
@@ -16,18 +10,18 @@
 		<input type="hidden" name="view" id="view" value="" />
 		<input type="hidden" name="eventSubmit_doAssignment_form" value="" />
 
-		<div class="instruction">
+		<p class="sakai-form-help">
 			$tlang.getString('reorder.instruction.general')
 			<span id="inputKbdMessage" class="visually-hidden">$tlang.getString('reorder.instruction.general.hidden')</span>
-		</div>
+		</p>
 
 		<div class="sakai-reorder-undo noPrint">
-			<button type="button" class="btn btn-transparent btn-sm" id="undo-last" disabled>
-				<span class="bi bi-arrow-counterclockwise" aria-hidden="true"></span>
+			<button type="button" class="sakai-btn sakai-btn-ghost" id="undo-last" disabled>
+				<span class="si si-arrow-counterclockwise" aria-hidden="true"></span>
 				$tlang.getString("reorder.undo.last.label")
 			</button>
-			<button type="button" class="btn btn-transparent btn-sm" id="undo-all" disabled>
-				<span class="bi bi-arrow-repeat" aria-hidden="true"></span>
+			<button type="button" class="sakai-btn sakai-btn-ghost" id="undo-all" disabled>
+				<span class="si si-arrow-repeat" aria-hidden="true"></span>
 				$tlang.getString("reorder.undo.all.label")
 			</button>
 		</div>
@@ -40,9 +34,9 @@
 					$tlang.getString("listassig.sorbytit")
 					#if ($sortedBy.equals("title"))
 						#if ($sortedAsc.equals("true"))
-							<span id="sortascendingtitle" class="bi bi-sort-up" aria-hidden="true" title="$tlang.getString("gen.sorasc")"></span>
+							<span id="sortascendingtitle" class="si si-sort-up" aria-hidden="true" title="$tlang.getString("gen.sorasc")"></span>
 						#else
-							<span id="sortdescendingtitle" class="bi bi-sort-down" aria-hidden="true" title="$tlang.getString("gen.sordes")"></span>
+							<span id="sortdescendingtitle" class="si si-sort-down" aria-hidden="true" title="$tlang.getString("gen.sordes")"></span>
 						#end
 					#end
 			</a>
@@ -50,9 +44,9 @@
 				$tlang.getString("listassig.sorbyope")
 				#if ($sortedBy.equals("opendate"))
 					#if ($sortedAsc.equals("true"))
-						<span id="sortascendingopendate" class="bi bi-sort-up" aria-hidden="true" title="$tlang.getString("gen.sorasc")"></span>
+						<span id="sortascendingopendate" class="si si-sort-up" aria-hidden="true" title="$tlang.getString("gen.sorasc")"></span>
 					#else
-						<span id="sortdescendingopendate" class="bi bi-sort-down" aria-hidden="true" title="$tlang.getString("gen.sordes")"></span>
+						<span id="sortdescendingopendate" class="si si-sort-down" aria-hidden="true" title="$tlang.getString("gen.sordes")"></span>
 					#end
 				#end
 			</a>
@@ -60,9 +54,9 @@
 				$tlang.getString("gen.sorbydue")
 				#if ($sortedBy.equals("duedate"))
 					#if ($sortedAsc.equals("true"))
-						<span id="sortascendingduedate" class="bi bi-sort-up" aria-hidden="true" title="$tlang.getString("gen.sorasc")"></span>
+						<span id="sortascendingduedate" class="si si-sort-up" aria-hidden="true" title="$tlang.getString("gen.sorasc")"></span>
 					#else
-						<span id="sortdescendingduedate" class="bi bi-sort-down" aria-hidden="true" title="$tlang.getString("gen.sordes")"></span>
+						<span id="sortdescendingduedate" class="si si-sort-down" aria-hidden="true" title="$tlang.getString("gen.sordes")"></span>
 					#end
 				#end
 			</a>
@@ -91,7 +85,7 @@
 								#if ($count == 1) disabled="disabled" #end
 								title="$tlang.getString('reorder.move.up')"
 								aria-label="$tlang.getString('reorder.move.up')">
-							<span class="bi bi-chevron-up" aria-hidden="true"></span>
+							<span class="si si-chevron-up" aria-hidden="true"></span>
 						</button>
 						<button type="button"
 								class="btn btn-icon"
@@ -99,7 +93,7 @@
 								#if ($count == $reorderListSize) disabled="disabled" #end
 								title="$tlang.getString('reorder.move.down')"
 								aria-label="$tlang.getString('reorder.move.down')">
-							<span class="bi bi-chevron-down" aria-hidden="true"></span>
+							<span class="si si-chevron-down" aria-hidden="true"></span>
 						</button>
 					</div>
 
@@ -125,9 +119,9 @@
 		</ul>
 		</sakai-reorderer>
 
-		<div class="act">
-			<input type="button" name="save" value="$tlang.getString("gen.sav")" onclick="SPNR.disableControlsAndSpin( this, null ); ASN.submitForm( 'reorderForm', 'reorder', null, null ); return false;" class="active btn btn-primary" accesskey="s" />
-			<input type="button" name="cancel" value="$tlang.getString("gen.can")" onclick="SPNR.disableControlsAndSpin( this, null ); ASN.submitForm( 'reorderForm', 'cancelreorder', null, null ); return false;" class="btn btn-secondary" accesskey="x" />
+		<div class="sakai-actions">
+			<input type="button" name="save" value="$tlang.getString("gen.sav")" onclick="SPNR.disableControlsAndSpin( this, null ); ASN.submitForm( 'reorderForm', 'reorder', null, null ); return false;" class="sakai-btn sakai-btn-primary" accesskey="s" />
+			<input type="button" name="cancel" value="$tlang.getString("gen.can")" onclick="SPNR.disableControlsAndSpin( this, null ); ASN.submitForm( 'reorderForm', 'cancelreorder', null, null ); return false;" class="sakai-btn sakai-btn-ghost" accesskey="x" />
 		</div>
 		<input type="hidden" name="sakai_csrf_token" value="$sakai_csrf_token" />
 	</form>

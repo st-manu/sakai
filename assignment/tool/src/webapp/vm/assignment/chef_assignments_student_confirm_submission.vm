@@ -12,17 +12,16 @@
 	});
 </script>
 
-<div class="portletBody">
-    <h3>
-		$tlang.getString("subm.conf")
-    </h3>
+<div class="portletBody sakai-tool-body sakai-assignments">
+    #set($assignmentsPageTitle = $tlang.getString("subm.conf"))
+    #assignmentsFlowHeader($assignmentsPageTitle)
 	
     #if ($alertMessage)
-        <div class="sak-banner-error"><strong>$tlang.getString("gen.alert")</strong> $alertMessage</div>
+        <div class="sakai-banner sakai-banner--error"><strong>$tlang.getString("gen.alert")</strong> $alertMessage</div>
     #end
 
     #if ($!canSubmit)
-        <div class="sak-banner-warn"><strong>$tlang.getString("gen.alert")</strong> $!submissionConfirmAlert</div>
+        <div class="sakai-banner sakai-banner--warn"><strong>$tlang.getString("gen.alert")</strong> $!submissionConfirmAlert</div>
     #end
 
     #set($allowUpdateAssignment = $!service.allowUpdateAssignment($assignmentReference))
@@ -139,7 +138,7 @@
             evaluated-item-owner-id="$submitter.Id"
         #end
     ></sakai-rubric-student>
-    <p class="instruction">
+    <p class="sakai-form-help">
         $tlang.getString("reviewrubric")
     </p>
     #end
@@ -191,7 +190,7 @@
     <form id="addSubmissionForm" name="addSubmissionForm" action="#toolForm("AssignmentAction")" method="post" onsubmit="return true;">
 	    #if ($plagiarismNote)
 			<p>
-				<span class="bi bi-award" aria-hidden="true" aria-label="$reviewIndicator"></span>
+				<span class="si si-award" aria-hidden="true" aria-label="$reviewIndicator"></span>
 				<em>
 					$plagiarismNote
 					#if ($plagiarismFileTypes || $plagiarismProviderInfo)
@@ -228,20 +227,20 @@
         <input type="hidden" name="eventSubmit_doRead_add_submission_form" aria-label="eventSubmit_doRead_add_submission_form" value="x"/>
         <input type="hidden" name="option" aria-label="option" id="option" value="cancel"/>
         ## submission information
-        <div class="act">
+        <div class="sakai-actions">
             #if (!$!canSubmit)
-                <input name="eventSubmit_doPost_submission" aria-label="eventSubmit_doPost_submission" type="submit" value="$tlang.getString("gen.subm3")" disabled="disabled"/>
-                <input name="eventSubmit_doCancel_show_submission" aria-label="eventSubmit_doCancel_show_submission" type="submit" value="$tlang.getString("gen.revi")" disabled="disabled"/>
+                <input class="sakai-btn sakai-btn-primary" name="eventSubmit_doPost_submission" aria-label="eventSubmit_doPost_submission" type="submit" value="$tlang.getString("gen.subm3")" disabled="disabled"/>
+                <input class="sakai-btn sakai-btn-ghost" name="eventSubmit_doCancel_show_submission" aria-label="eventSubmit_doCancel_show_submission" type="submit" value="$tlang.getString("gen.revi")" disabled="disabled"/>
             #else
                 #if ($!submission.Submitted && $!submission.DateSubmitted)
                     #set($name=$tlang.getString("resubmit"))
                 #else
                     #set($name=$tlang.getString("gen.subm3"))
                 #end
-                <input type="button" class="active" name="post" accesskey="s" id="post" value="$!name" aria-label="post"
+                <input type="button" class="sakai-btn sakai-btn-primary" name="post" accesskey="s" id="post" value="$!name" aria-label="post"
                        onclick="SPNR.disableControlsAndSpin( this, null ); ASN.submitForm( 'addSubmissionForm', 'post', null, null ); return false;" 
 					    #if ($!submissionConfirmOptionsRequired) disabled="disabled" #end />
-                <input class="disableme" type="button" name="revise" accesskey="r" id="revise" aria-label="revise"
+                <input class="sakai-btn sakai-btn-ghost" type="button" name="revise" accesskey="r" id="revise" aria-label="revise"
                        value="$tlang.getString("gen.revi")"
                        onclick="SPNR.disableControlsAndSpin( this, null ); ASN.submitForm( 'addSubmissionForm', 'revise', null, null ); return false;"/>
             #end

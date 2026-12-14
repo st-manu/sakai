@@ -1,29 +1,32 @@
 <!-- start: chef_assignments_instructor_delete_assignment.vm  -->
-<div class="portletBody">
-	<h3>
-		#if ($assignments.size()>1)
-			$tlang.getString($multipleMessage)
-		#else
-			$tlang.getString($singleMessage)
-		#end
-	</h3>
+<div class="portletBody sakai-tool-body sakai-assignments">
+	#if ($assignments.size()>1)
+		#set($assignmentsPageTitle = $tlang.getString($multipleMessage))
+	#else
+		#set($assignmentsPageTitle = $tlang.getString($singleMessage))
+	#end
+	#assignmentsFlowHeader($assignmentsPageTitle)
 
 		#if ($alertMessage)
-			<div class="sak-banner-error">  <strong>$tlang.getString("gen.alert")</strong>  $alertMessage</div>
+			<div class="sakai-banner sakai-banner--error">  <strong>$tlang.getString("gen.alert")</strong>  $alertMessage</div>
 		#else
-			<div class="sak-banner-warn">
+			<div class="sakai-banner sakai-banner--warn">
 				$confirmMessage
 			</div>
 		#end
 		<form name="form1" method="post" action="#toolForm("AssignmentAction")">
-			<table class="listHier lines nolines" cellspacing="0" summary="$tlang.getString("gen.lisofassto")">
+			<table class="sakai-table sakai-table--hover sakai-table--stack" cellspacing="0" summary="$tlang.getString("gen.lisofassto")">
+				<caption class="visually-hidden">$tlang.getString("gen.lisofassto")</caption>
+				<thead>
 				<tr>
-					<th id="title">$tlang.getString("gen.title")</th>
+					<th id="title" scope="col" class="sakai-table__primary">$tlang.getString("gen.title")</th>
 					<th id="duedate">$tlang.getString("gen.duedat")</th>
 					##<th id="section">$tlang.getString("gen.sect")</th>
 					<th id="status">$tlang.getString("gen.status")</th>
 					<th id="submissions">$tlang.getString("gen.subm2")</th>
 				</tr>
+				</thead>
+				<tbody>
 				#foreach ($assignment in $assignments)
 					<tr>
 						<td headers="title">
@@ -32,7 +35,7 @@
 							#end
 							$formattedText.escapeHtml($formattedText.unEscapeHtml($assignment.Title))
 							#if ($showGroupLockConsequences && $assignment.isGroup)
-								<p class="instruction">
+								<p class="sakai-form-help">
 									#if ($service.canReleaseGroupLocks($assignment))
 										$tlang.getString("group.locks.delete.release")
 									#else
@@ -59,11 +62,12 @@
 						</td>
 					</tr>
 				#end
+			</tbody>
 			</table>
-			<p class="act">
-				<input type="submit" accesskey="s" onclick="SPNR.disableControlsAndSpin( this, null );" class="active" name="$submitName" value="$tlang.getString($submitLabel)" />
-				<input type="submit" accesskey="x" onclick="SPNR.disableControlsAndSpin( this, null );" name="eventSubmit_doCancel_bulk_operation" value="$tlang.getString("gen.can")" />
-			</p>
+			<div class="sakai-actions">
+				<input type="submit" accesskey="s" onclick="SPNR.disableControlsAndSpin( this, null );" class="sakai-btn sakai-btn-primary" name="$submitName" value="$tlang.getString($submitLabel)" />
+				<input type="submit" accesskey="x" onclick="SPNR.disableControlsAndSpin( this, null );" class="sakai-btn sakai-btn-ghost" name="eventSubmit_doCancel_bulk_operation" value="$tlang.getString("gen.can")" />
+			</div>
 			<input type="hidden" name="sakai_csrf_token" value="$sakai_csrf_token" />
 		</form>
 	</div>

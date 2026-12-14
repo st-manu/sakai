@@ -1,25 +1,25 @@
 <!-- start:  chef_assignments_student_view_assignment_honor_pledge.vm  -->
-<div class="portletBody container-fluid">
+<div class="portletBody sakai-tool-body sakai-assignments">
+    #set($assignmentsPageTitle = $tlang.getString("honor.pledge.title"))
+    #assignmentsFlowHeader($assignmentsPageTitle)
     #if ($alertMessage)
-        <div class="sak-banner-error">
+        <div class="sakai-banner sakai-banner--error">
             <strong>$tlang.getString("gen.alert")</strong>
             $alertMessage
         </div>
-        <div class="clear"></div>
     #else
-        <h3>
-            $tlang.getString('assignment.title')
+        <h2 class="sakai-form-section__title">
             $formattedText.escapeHtml($formattedText.unEscapeHtml($!assignment.Title))
             #assignmentIcons($assignment)
-        </h3>
+        </h2>
 
-        <div class="jumbotron" id="honor-pledge-agreement">
-            <h4>$tlang.getString("gen.hpa.title")</h4>
+        <div class="sakai-form-section" id="honor-pledge-agreement">
+            <h3 class="sakai-form-section__title">$tlang.getString("gen.hpa.title")</h3>
             <p>$!honorPledgeText</p>
         </div>
     #end
     <form name="assignmentHonorPledgeForm" action="#toolForm($action)" method="post">
-        <p class="act">
+        <div class="sakai-actions">
             #if (!$alertMessage)
                 <input type="submit"
                        accesskey="s"
@@ -27,15 +27,15 @@
                        value="$tlang.getString("gen.agree")"
                        aria-label="$tlang.getString("gen.agree")"
                        onclick="SPNR.disableControlsAndSpin( this, null );"
-                       class="active"/>
+                       class="sakai-btn sakai-btn-primary"/>
             #end
             <input type="submit"
                    accesskey="x"
                    name="eventSubmit_doCancel_assignment_honor_pledge"
                    value="$tlang.getString('gen.backtolist')"
                    aria-label="$tlang.getString('gen.backtolist')"
-                   onclick="SPNR.disableControlsAndSpin( this, null );"/>
-        </p>
+                   onclick="SPNR.disableControlsAndSpin( this, null );" class="sakai-btn sakai-btn-ghost"/>
+        </div>
         <input type="hidden" name="assignmentReference" value="$formattedText.escapeUrl($assignmentReference)"/>
         <input type="hidden" name="sakai_csrf_token" value="$sakai_csrf_token"/>
     </form>

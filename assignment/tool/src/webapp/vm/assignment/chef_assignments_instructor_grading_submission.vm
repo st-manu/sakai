@@ -17,19 +17,25 @@
 
 <!-- END RUBRICS JAVASCRIPT -->
 
-<div class="portletBody">
-  <div id="rubric-save-error" class="sak-banner-error" role="alert" hidden>$tlang.getString("rubric_save_failed")</div>
+<div class="portletBody sakai-tool-body sakai-assignments">
+  <div id="rubric-save-error" class="sakai-banner sakai-banner--error" role="alert" hidden>$tlang.getString("rubric_save_failed")</div>
 
     #set($gradeType = $assignment.TypeOfGrade.ordinal())
-    #navBarOnClick( $allowAddAssignment $allowGradeSubmission $allowAddAssignment $allowRecoverAssignment $allowAllGroups $assignmentscheck $allowUpdateSite $enableViewOption $view "gradeForm" "")
+    <header class="sakai-tool-header">
+        <a class="sakai-back-link" href="#toolLinkParam("$action" "doGrade_assignment" "assignmentId=$formattedText.escapeUrl($assignmentReference)")">
+            <span class="si si-arrow-left" aria-hidden="true"></span>
+            <span>$tlang.getString("gen.subm2")</span>
+        </a>
+        <h1 class="sakai-tool-header__title">$tlang.getString("grading.title")</h1>
+    </header>
     ## confirmation
     #if ($!gradingDone)
-        <div class="sak-banner-success">
+        <div class="sakai-banner sakai-banner--success">
             $!tlang.getString("saved_grading")
         </div>
     #end
     #if ($alertMessage)
-        <div class="sak-banner-error"><strong>$tlang.getString("gen.alert")</strong> $alertMessage</div>
+        <div class="sakai-banner sakai-banner--error"><strong>$tlang.getString("gen.alert")</strong> $alertMessage</div>
         #end
 
     ## the form
@@ -459,7 +465,7 @@
                         #end
                         #if($assignment.getAllowPeerAssessment())
                             <div class="alert alert-secondary d-inline-flex align-items-center ms-2 mb-0 py-1 px-2">
-                                <span class="bi bi-info-circle me-2" aria-hidden="true"></span>
+                                <span class="si si-info me-2" aria-hidden="true"></span>
                                 <span>$tlang.getString('peerassessment.peerGradeInfo')</span>
                             </div>
                         #end
@@ -822,16 +828,16 @@
             </div> <!-- End of the allowResubmitContainer -->
         #end
         <div class="navPanel">
-            <div class="act">
-                    <input type="button" id="save" accesskey="d" class="active" name="save" value="$tlang.getString('gen.savdragra')"
+            <div class="sakai-actions">
+                    <input type="button" id="save" accesskey="d" class="sakai-btn sakai-btn-primary" name="save" value="$tlang.getString('gen.savdragra')"
                            onclick="ASN.submitForm( 'gradeForm', 'savegrade', '$formattedText.escapeUrl( $submissionReference )', null ); return false;"
                            title="$tlang.getString("gen.savdratit")"/>
-					<input type="button" id="save-and-return" accesskey="s" name="return" value="$tlang.getString('gen.retustud')"
+					<input type="button" id="save-and-return" accesskey="s" class="sakai-btn sakai-btn-secondary" name="return" value="$tlang.getString('gen.retustud')"
                            onclick="ASN.submitForm( 'gradeForm', 'returngrade', '$formattedText.escapeUrl( $submissionReference )', null ); return false;"
                            title="$tlang.getString("gen.retustudtit")"/>
-					<input type="button" accesskey="v" name="preview" value="$tlang.getString('gen.pre')"
+					<input type="button" accesskey="v" class="sakai-btn sakai-btn-secondary" name="preview" value="$tlang.getString('gen.pre')"
                            onclick="ASN.submitForm( 'gradeForm', 'previewgrade', '$formattedText.escapeUrl( $submissionReference )', null ); return false;"/>
-					<input type="button" accesskey="x" name="cancel" value="$tlang.getString('cancel_changes')" onclick="ASN.cancelGradeSubmission();" />
+					<input type="button" accesskey="x" class="sakai-btn sakai-btn-ghost" name="cancel" value="$tlang.getString('cancel_changes')" onclick="ASN.cancelGradeSubmission();" />
                     #if ($!prevSubmissionId)
                         <input type="hidden" name="prevSubmissionId" id="prevSubmissionId" value="$!prevSubmissionId"/>
                     #end
