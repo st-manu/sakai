@@ -207,7 +207,7 @@ class CalendarTest extends SakaiUiTestBase {
     }
 
     private void ensureSiteParticipant(String eid) {
-        page.locator(".navIntraTool a").filter(new Locator.FilterOptions().setHasText(Pattern.compile("^Add Participants$", Pattern.CASE_INSENSITIVE)))
+        page.locator(".sakai-tool-nav a, .sakai-tool-header__actions a, .navIntraTool a").filter(new Locator.FilterOptions().setHasText(Pattern.compile("^Add Participants$", Pattern.CASE_INSENSITIVE)))
             .first().click(new Locator.ClickOptions().setForce(true));
         page.waitForLoadState(LoadState.DOMCONTENTLOADED);
 
@@ -255,11 +255,11 @@ class CalendarTest extends SakaiUiTestBase {
         ensureSiteParticipant(memberEid);
         ensureSiteParticipant(nonMemberSiteParticipantEid);
 
-        page.locator(".navIntraTool a").filter(new Locator.FilterOptions().setHasText(Pattern.compile("^Manage Groups$", Pattern.CASE_INSENSITIVE)))
+        page.locator(".sakai-tool-nav a, .sakai-tool-header__actions a, .navIntraTool a").filter(new Locator.FilterOptions().setHasText(Pattern.compile("^Manage Groups$", Pattern.CASE_INSENSITIVE)))
             .first().click(new Locator.ClickOptions().setForce(true));
         page.waitForLoadState(LoadState.DOMCONTENTLOADED);
 
-        page.locator(".navIntraTool a").filter(new Locator.FilterOptions().setHasText(Pattern.compile("^Create New Group$", Pattern.CASE_INSENSITIVE)))
+        page.locator(".sakai-tool-nav a, .sakai-tool-header__actions a, .navIntraTool a").filter(new Locator.FilterOptions().setHasText(Pattern.compile("^Create New Group$", Pattern.CASE_INSENSITIVE)))
             .first().click(new Locator.ClickOptions().setForce(true));
         page.waitForLoadState(LoadState.DOMCONTENTLOADED);
 
@@ -295,7 +295,7 @@ class CalendarTest extends SakaiUiTestBase {
     }
 
     private void clickAddEvent() {
-        page.locator(".navIntraTool a").filter(new Locator.FilterOptions().setHasText("Add Event")).first()
+        page.locator(".sakai-tool-nav a, .sakai-tool-header__actions a, .navIntraTool a").filter(new Locator.FilterOptions().setHasText("Add Event")).first()
             .click(new Locator.ClickOptions().setForce(true));
     }
 

@@ -8,7 +8,7 @@
     <div class="sakai-sideHeading">
       <button type="button" id="calendarToolbarToggle" class="sakai-calendarToolbarToggle btn-link" aria-expanded="true" aria-controls="calendarToolbarCollapse">
         $tlang.getString("view.toggleToolbar")
-        <span class="fa fa-chevron-down" aria-hidden="true"></span>
+        <span class="si si-chevron-down" aria-hidden="true"></span>
       </button>
     </div>
   </div>

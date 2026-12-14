@@ -75,12 +75,12 @@
 	}
 
 	.sakai-calendarToolbarToggle {
-		.fa-chevron-down {
+		.si-chevron-down {
 			margin-left: $standard-space;
 			transition: transform 0.2s ease;
 		}
 
-		&[aria-expanded="true"] .fa-chevron-down {
+		&[aria-expanded="true"] .si-chevron-down {
 			transform: rotate(180deg);
 		}
 	}
@@ -717,27 +717,27 @@
 
 // Icons used in more than one tool so not restricted by a specific namespace.
 .icon{
-	@extend .fa;
-	@extend .fa-fw;
-	&.icon-calendar-academic-calendar				{	@extend .fa-graduation-cap}
-	&.icon-calendar-activity						{	@extend .fa-rocket}
-	&.icon-calendar-cancellation					{	@extend .fa-calendar-times-o}
-	&.icon-calendar-class-section-discussion		{	@extend .fa-comments}
-	&.icon-calendar-class-section-lab				{	@extend .fa-flask}
-	&.icon-calendar-class-section-lecture			{	@extend .fa-book}
-	&.icon-calendar-class-section-small-group		{	@extend .fa-users}
-	&.icon-calendar-class-session					{	@extend .fa-bell}
-	&.icon-calendar-computer-session				{	@extend .fa-desktop}
-	&.icon-calendar-deadline						{	@extend .fa-hourglass-end}
-	&.icon-calendar-exam							{	@extend .fa-check-square-o}
-	&.icon-calendar-meeting							{	@extend .fa-clock-o}
-	&.icon-calendar-multidisciplinary-conference	{	@extend .fa-cubes}
-	&.icon-calendar-quiz							{	@extend .fa-star}
-	&.icon-calendar-special-event					{	@extend .fa-certificate}
-	&.icon-calendar-web-assignment					{	@extend .fa-code}
-	&.icon-calendar-formative-assessment			{	@extend .fa-pencil-square-o}
-	&.icon-calendar-submission-date					{	@extend .fa-hourglass-end}
-	&.icon-calendar-tutorial						{	@extend .fa-graduation-cap}
-	&.icon-calendar-workshop						{	@extend .fa-group}
-	&.icon-calendar-attachment						{	@extend .fa-paperclip}
+	@extend .si;
+	@extend .si-fw;
+	&.icon-calendar-academic-calendar				{	@extend .si-graduation-cap}
+	&.icon-calendar-activity						{	@extend .si-rocket}
+	&.icon-calendar-cancellation					{	@extend .si-calendar-x}
+	&.icon-calendar-class-section-discussion		{	@extend .si-chat-dots}
+	&.icon-calendar-class-section-lab				{	@extend .si-flask}
+	&.icon-calendar-class-section-lecture			{	@extend .si-book}
+	&.icon-calendar-class-section-small-group		{	@extend .si-people}
+	&.icon-calendar-class-session					{	@extend .si-bell}
+	&.icon-calendar-computer-session				{	@extend .si-desktop}
+	&.icon-calendar-deadline						{	@extend .si-hourglass-end}
+	&.icon-calendar-exam							{	@extend .si-check-square}
+	&.icon-calendar-meeting							{	@extend .si-clock}
+	&.icon-calendar-multidisciplinary-conference	{	@extend .si-cubes}
+	&.icon-calendar-quiz							{	@extend .si-star-fill}
+	&.icon-calendar-special-event					{	@extend .si-award}
+	&.icon-calendar-web-assignment					{	@extend .si-code}
+	&.icon-calendar-formative-assessment			{	@extend .si-edit-square}
+	&.icon-calendar-submission-date					{	@extend .si-hourglass-end}
+	&.icon-calendar-tutorial						{	@extend .si-graduation-cap}
+	&.icon-calendar-workshop						{	@extend .si-people}
+	&.icon-calendar-attachment						{	@extend .si-attachment}
 }
