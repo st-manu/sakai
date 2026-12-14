@@ -28,7 +28,7 @@ $(document).ready( function() {
             console.log(element);
             $(element).after(
                 ' <button onclick="copyToClipboardNoScroll(this, $(\''+element+'\').text());return false;">' +
-                '<i class="fa fa-clipboard" aria-hidden="true"></i> $tlang.getString('gen.clipboard')</button>' +
+                '<i class="si si-clipboard" aria-hidden="true"></i> $tlang.getString('gen.clipboard')</button>' +
                 '</p>'
             );
         });
