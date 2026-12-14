@@ -3,45 +3,35 @@
 <head th:replace="~{fragments/common :: head}" />
 <body>
   <div th:replace="~{fragments/common :: scripts}" />
-  <div class="portletBody">
+  <div class="portletBody sakai-tool-body">
+    <header class="sakai-tool-header"><h1 class="sakai-tool-header__title" th:text="#{menu.auto.groups}">Title</h1></header>
     <div id="menu" th:insert="~{fragments/menus :: main (autogroups)}" />
     <div><h1 th:text="#{autogroups.header.wizard}"></h1></div>
     <div th:replace="~{fragments/wizard :: step (step1)}"></div>
-    <br/>
-    <div class="row" th:if="${step1ErrorMessage != null}">
-      <div class="col-sm-8">
-        <div class="sak-banner-error" th:text="${step1ErrorMessage}">You must at least select a role.</div>
+    <div class="sakai-banner sakai-banner--error" role="alert" th:if="${step1ErrorMessage != null}" th:text="${step1ErrorMessage}">You must at least select a role.</div>
+    <p class="sakai-form-help" th:if="${!siteRoleList.isEmpty()}" th:text="#{autogroups.step1.info}">Let's start with the first step. Please select which site role(s) to include in the groups you are creating.</p>
+    <form id="autogroups-wizard-step1-form" class="autogroups-wizard-form" th:if="${!siteRoleList.isEmpty()}" th:action="@{/autogroups/submitStep1}" th:object="${autoGroupsForm}" method="post">
+      <div class="sakai-table-wrap">
+        <table class="sakai-table sakai-table--hover sakai-table--stack">
+          <thead>
+            <tr>
+              <th><input type="checkbox" id="group-manager-select-all-roles" th:text="| #{autogroups.step1.table.selectallnone}|"/></th>
+              <th><label for="group-manager-select-all-roles" th:text="#{autogroups.step1.table.role}"></label></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="role : ${siteRoleList}">
+              <td data-label=""><input th:id="${role.id}" type="checkbox" class="group-manager-role-checkbox" name="selectedRoleList" th:field="*{selectedRoleList}" th:value="${role.id}"/></td>
+              <td class="sakai-table__primary" th:attr="data-label=#{autogroups.step1.table.role}"><label th:for="${role.id}" th:text="${role.id}"></label></td>
+            </tr>
+          </tbody>
+        </table>
       </div>
-    </div>    
-    <div class="row" th:if="${!siteRoleList.isEmpty()}">
-      <div class="col-sm-8">
-        <p th:text="#{autogroups.step1.info}">Let's start with the first step. Please select which site role(s) to include in the groups you are creating.</p>
+      <div class="sakai-actions">
+        <input accesskey="x" type="submit" class="sakai-btn sakai-btn-primary" id="autogroups-continue-button" th:value="#{autogroups.button.continue}" />
+        <button type="button" class="sakai-btn sakai-btn-ghost" th:data-url="@{/}" accesskey="x" id="autogroups-cancel-button" th:text="#{autogroups.button.cancel}">Cancel</button>
       </div>
-    </div>
-    <div class="row" th:if="${!siteRoleList.isEmpty()}">
-      <div class="col-sm-8">
-          <form id="autogroups-wizard-step1-form" class="autogroups-wizard-form" th:action="@{/autogroups/submitStep1}" th:object="${autoGroupsForm}" method="post">
-            <table class="table table-bordered table-striped table-hover">
-            <thead>
-              <tr>
-                <th><input type="checkbox" id="group-manager-select-all-roles" th:text="| #{autogroups.step1.table.selectallnone}|"/></th>
-                <th><label for="group-manager-select-all-roles" th:text="#{autogroups.step1.table.role}"></label></th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr th:each="role : ${siteRoleList}">
-                <td><input th:id="${role.id}" type="checkbox" class="group-manager-role-checkbox" name="selectedRoleList" th:field="*{selectedRoleList}" th:value="${role.id}"/></td>
-                <td><label th:for="${role.id}" th:text="${role.id}"></label></td>
-              </tr>
-            </tbody>
-            </table>
-            <div class="act">
-              <input accesskey="x" type="submit" class="active" id="autogroups-continue-button" th:value="#{autogroups.button.continue}" />
-              <button type="button" class="btn btn-link" th:data-url="@{/}" accesskey="x" id="autogroups-cancel-button" th:text="#{autogroups.button.cancel}">Cancel</button>
-            </div>
-          </form>
-      </div>
-    </div>
+    </form>
   </div>
   <script th:replace="~{fragments/javascript :: autoGroupsStep1Js}" />
 </body>

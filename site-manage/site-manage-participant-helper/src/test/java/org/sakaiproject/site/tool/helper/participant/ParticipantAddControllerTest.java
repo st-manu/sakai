@@ -127,14 +127,14 @@ public class ParticipantAddControllerTest {
                 .andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/roles"));
         MvcResult roles = mvc.perform(get("/roles").session(session)).andExpect(status().isOk()).andReturn();
         String html = roles.getResponse().getContentAsString();
-        assertTrue(html, html.contains("sak-banner-warn"));
+        assertTrue(html, html.contains("sakai-banner--warn"));
         assertTrue(html, html.contains("existing"));
         assertTrue(html, html.contains("new-user"));
         assertTrue(html, html.contains("Following duplicated entry has been removed"));
         assertFalse(html, html.contains("You may continue adding the other participants"));
         String refreshed = mvc.perform(get("/roles").session(session))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
-        assertFalse(refreshed, refreshed.contains("sak-banner-warn"));
+        assertFalse(refreshed, refreshed.contains("sakai-banner--warn"));
     }
 
     @Test
@@ -143,9 +143,9 @@ public class ParticipantAddControllerTest {
                 .param("officialAccountParticipant", "existing").param("statusChoice", "active"))
                 .andExpect(status().isOk()).andReturn();
         String html = result.getResponse().getContentAsString();
-        assertTrue(html, html.contains("sak-banner-warn"));
+        assertTrue(html, html.contains("sakai-banner--warn"));
         assertTrue(html, html.contains("already members of this site"));
-        assertTrue(html, html.contains("sak-banner-error"));
+        assertTrue(html, html.contains("sakai-banner--error"));
         assertTrue(html, html.contains("id=\"officialAccountParticipant\""));
     }
 
@@ -155,7 +155,7 @@ public class ParticipantAddControllerTest {
                 .param("officialAccountParticipant", "existing\r\nnew-user\r\nunknown").param("statusChoice", "active"))
                 .andExpect(status().isOk()).andReturn();
         String html = result.getResponse().getContentAsString();
-        assertTrue(html, html.contains("sak-banner-warn"));
+        assertTrue(html, html.contains("sakai-banner--warn"));
         assertTrue(html, html.contains("You may continue adding the other participants"));
         assertTrue(html, html.contains("id=\"officialAccountParticipant\""));
     }

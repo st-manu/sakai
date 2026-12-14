@@ -126,7 +126,7 @@ class GroupRoleMembershipTest extends SakaiUiTestBase {
     }
 
     private Locator navLink(String label) {
-        return page.locator(".navIntraTool a")
+        return page.locator(".sakai-tool-nav a, .sakai-tool-header__actions a, .navIntraTool a")
             .filter(new Locator.FilterOptions().setHasText(exactly(label)))
             .first();
     }

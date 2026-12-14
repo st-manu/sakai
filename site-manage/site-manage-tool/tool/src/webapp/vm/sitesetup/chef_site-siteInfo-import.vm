@@ -1,37 +1,39 @@
+#parse("/vm/sitesetup/siteinfo_macros.vm")
 ##<!-- $Header: /cvs/sakai2/legacy/tools/src/webapp/vm/sitesetup/chef_site-siteInfo-import.vm,v 1.4 2005/06/06 20:06:02 htripath.indiana.edu Exp $ -->
-<div class="portletBody">
-	#if($menu)#toolbar($menu)#end
-	<h3>
+<div class="portletBody sakai-tool-body">
+#set($siteInfoViewTitle = $tlang.getString("java.import"))
+#siteInfoHeader($siteInfoViewTitle)
+<h3>
 		$tlang.getString("sitinfimp.merge.heading")
 	</h3>
 	<h4>$tlang.getString("sitinfimp.merge.subheading")</h4>
 	#if ($alertMessage)
-		<div class="sak-banner-error">$tlang.getString("sitinfimp.alert") $alertMessage</div>
+		<div class="sakai-banner sakai-banner--error" role="alert">$tlang.getString("sitinfimp.alert") $alertMessage</div>
 	#end
 	<form name="featuresForm" action="#toolForm("$action")" method="post">
 
         #if (($!sites && $sites.size() > 1) || ($!templateSites && $templateSites.size() > 0) || ($!hiddenSites && $hiddenSites.size() > 0))
 
-            <div class="sak-banner-info">$tlang.getString("sitinfimp.youcan")</div>
+            <div class="sakai-banner sakai-banner--info" role="status">$tlang.getString("sitinfimp.youcan")</div>
 
             #if ($!templateSites && $templateSites.size() > 0)
-                <div class="mb-4">
-                    <div class="fw-bold mb-2">$tlang.getString("sitinfimp.templatesites")</div>
+                <div>
+                    <div class="sakai-form-label">$tlang.getString("sitinfimp.templatesites")</div>
                     #foreach($templateSite in $templateSites)
                         #if ($!currentSite && ($templateSite.Id != $!currentSite.Id))
                         #set($templateDescription = $formattedText.stripHtmlFromText($!templateSite.description, true))
-                        <div class="py-2 px-2 rounded #if ($foreach.count % 2 == 0) bg-body-tertiary #end">
-                            <label class="d-flex align-items-start gap-2 mb-0 w-100">
-                                <input class="form-check-input mt-1 flex-shrink-0" type="checkbox" name="importSites" value="$templateSite.getId()"
+                        <div class="import-site-option">
+                            <label class="sakai-form-choice">
+                                <input type="checkbox" name="importSites" value="$templateSite.getId()"
                                     #if ($!importSiteList.containsKey($!templateSite))
                                         checked="checked"
                                     #end
                                  />
-                                <span class="d-block flex-grow-1" style="min-width: 0;">
-                                    <span class="fw-medium d-block">$formattedText.escapeHtml($templateSite.getTitle())</span>
-                                    <span class="small text-body-secondary font-monospace d-block">$tlang.getString("java.siteid") $formattedText.escapeHtml($templateSite.getId())</span>
+                                <span>
+                                    <span>$formattedText.escapeHtml($templateSite.getTitle())</span>
+                                    <span class="sakai-form-help">$tlang.getString("java.siteid") $formattedText.escapeHtml($templateSite.getId())</span>
                                     #if("$!templateDescription" != "")
-                                        <span class="small text-muted d-block text-truncate" title="$formattedText.escapeHtml($templateDescription)">$formattedText.escapeHtml($templateDescription)</span>
+                                        <span class="sakai-form-help" title="$formattedText.escapeHtml($templateDescription)">$formattedText.escapeHtml($templateDescription)</span>
                                     #end
                                 </span>
                             </label>
@@ -43,23 +45,23 @@
 
             ## import is possible when use has maintain rights on at least one site other than the current one
             #if ($!sites && $sites.size()>1)
-                <div class="mb-4">
-                    <div class="fw-bold mb-2">$tlang.getString("sitinfimp.mysites")</div>
+                <div>
+                    <div class="sakai-form-label">$tlang.getString("sitinfimp.mysites")</div>
                     #foreach($site in $sites)
                         #if ($!currentSite && ($site.Id != $!currentSite.Id))
                             #set($siteDescription = $formattedText.stripHtmlFromText($!site.description, true))
-                            <div class="py-2 px-2 rounded #if ($foreach.count % 2 == 0) bg-body-tertiary #end">
-                                <label class="d-flex align-items-start gap-2 mb-0 w-100">
-                                    <input class="form-check-input mt-1 flex-shrink-0" type="checkbox" name="importSites" value="$site.getId()"
+                            <div class="import-site-option">
+                                <label class="sakai-form-choice">
+                                    <input type="checkbox" name="importSites" value="$site.getId()"
                                         #if ($!importSiteList.containsKey($!site))
                                             checked="checked"
                                         #end
                                      />
-                                    <span class="d-block flex-grow-1" style="min-width: 0;">
-                                        <span class="fw-medium d-block">$formattedText.escapeHtml($site.getTitle())</span>
-                                        <span class="small text-body-secondary font-monospace d-block">$tlang.getString("java.siteid") $formattedText.escapeHtml($site.getId())</span>
+                                    <span>
+                                        <span>$formattedText.escapeHtml($site.getTitle())</span>
+                                        <span class="sakai-form-help">$tlang.getString("java.siteid") $formattedText.escapeHtml($site.getId())</span>
                                         #if("$!siteDescription" != "")
-                                            <span class="small text-muted d-block text-truncate" title="$formattedText.escapeHtml($siteDescription)">$formattedText.escapeHtml($siteDescription)</span>
+                                            <span class="sakai-form-help" title="$formattedText.escapeHtml($siteDescription)">$formattedText.escapeHtml($siteDescription)</span>
                                         #end
                                     </span>
                                 </label>
@@ -70,21 +72,21 @@
             #end
 
             #if ($!hiddenSites && $hiddenSites.size() > 0)
-                <div class="mb-4">
-                    <details class="border rounded-3 p-2">
-                        <summary class="fw-bold mb-2">$tlang.getString("sitinfimp.hiddensites")</summary>
-                        <div class="pt-2">
+                <div>
+                    <details >
+                        <summary class="sakai-form-label">$tlang.getString("sitinfimp.hiddensites")</summary>
+                        <div>
                             #foreach($hiddenSite in $hiddenSites)
                                 #if ($!currentSite && ($hiddenSite.Id != $!currentSite.Id))
                                     #set($hiddenSiteDescription = $formattedText.stripHtmlFromText($!hiddenSite.description, true))
-                                    <div class="py-2 px-2 rounded #if ($foreach.count % 2 == 0) bg-body-tertiary #end">
-                                        <label class="d-flex align-items-start gap-2 mb-0 w-100">
-                                            <input class="form-check-input mt-1 flex-shrink-0" type="checkbox" name="importSites" #if ($!importSiteList.containsKey($!hiddenSite)) checked="checked" #end value="$hiddenSite.getId()"/>
-                                            <span class="d-block flex-grow-1" style="min-width: 0;">
-                                                <span class="fw-medium d-block">$formattedText.escapeHtml($hiddenSite.getTitle())</span>
-                                                <span class="small text-body-secondary font-monospace d-block">$tlang.getString("java.siteid") $formattedText.escapeHtml($hiddenSite.getId())</span>
+                                    <div class="import-site-option">
+                                        <label class="sakai-form-choice">
+                                            <input type="checkbox" name="importSites" #if ($!importSiteList.containsKey($!hiddenSite)) checked="checked" #end value="$hiddenSite.getId()"/>
+                                            <span>
+                                                <span>$formattedText.escapeHtml($hiddenSite.getTitle())</span>
+                                                <span class="sakai-form-help">$tlang.getString("java.siteid") $formattedText.escapeHtml($hiddenSite.getId())</span>
                                                 #if("$!hiddenSiteDescription" != "")
-                                                    <span class="small text-muted d-block text-truncate" title="$formattedText.escapeHtml($hiddenSiteDescription)">$formattedText.escapeHtml($hiddenSiteDescription)</span>
+                                                    <span class="sakai-form-help" title="$formattedText.escapeHtml($hiddenSiteDescription)">$formattedText.escapeHtml($hiddenSiteDescription)</span>
                                                 #end
                                             </span>
                                         </label>
@@ -99,21 +101,21 @@
             <input type="hidden" name="back" value="58" />
             <input type="hidden" name="templateIndex" value="28" />
             <input type="hidden" name="continue" value="27" />
-            <p class="act">
-                <input type="submit" accesskey="s" class="active" name="eventSubmit_doContinue" value="$tlang.getString("sitinfimp.con")" onclick="SPNR.disableControlsAndSpin( this, null );" />
+            <div class="sakai-actions">
+                <input type="submit" accesskey="s" class="sakai-btn sakai-btn-primary" name="eventSubmit_doContinue" value="$tlang.getString("sitinfimp.con")" onclick="SPNR.disableControlsAndSpin( this, null );" />
                 #if ($cleanImport)
-                    <input type="submit" accesskey="b" name="eventSubmit_doBack" value="$tlang.getString('gen.back')" onclick="SPNR.disableControlsAndSpin( this, null );" />
+                    <input class="sakai-btn sakai-btn-ghost" type="submit" accesskey="b" name="eventSubmit_doBack" value="$tlang.getString('gen.back')" onclick="SPNR.disableControlsAndSpin( this, null );" />
                 #end
-                <input type="submit" accesskey="x" name="eventSubmit_doCancel" value="$tlang.getString("sitinfimp.can")" onclick="SPNR.disableControlsAndSpin( this, null );" />
-            </p>
+                <input class="sakai-btn sakai-btn-ghost" type="submit" accesskey="x" name="eventSubmit_doCancel" value="$tlang.getString("sitinfimp.can")" onclick="SPNR.disableControlsAndSpin( this, null );" />
+            </div>
 		#else
 			## show "no site available warning"
-			<p class="instruction">
+			<p class="sakai-form-help">
 				$tlang.getString("import.noOtherSite")
 			</p>
-			<p class="act">
-				<input type="submit" accesskey="x" name="eventSubmit_doCancel" value="$tlang.getString("sitinfimp.can")" onclick="SPNR.disableControlsAndSpin( this, null );" />
-			</p>
+			<div class="sakai-actions">
+				<input class="sakai-btn sakai-btn-ghost" type="submit" accesskey="x" name="eventSubmit_doCancel" value="$tlang.getString("sitinfimp.can")" onclick="SPNR.disableControlsAndSpin( this, null );" />
+			</div>
 		#end
         <input type="hidden" name="sakai_csrf_token" value="$sakai_csrf_token" />
 	</form>

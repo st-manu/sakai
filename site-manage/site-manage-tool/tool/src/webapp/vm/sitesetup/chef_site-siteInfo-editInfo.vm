@@ -1,12 +1,11 @@
+#parse("/vm/sitesetup/siteinfo_macros.vm")
 ##<!-- $Header: /cvs/sakai2/legacy/tools/src/webapp/vm/sitesetup/chef_site-siteInfo-editInfo.vm,v 1.3 2005/05/23 04:04:12 ggolden.umich.edu Exp $ -->
 ## Edit Site Information
-<div class="portletBody container-fluid">
-	#if($menu)#toolbar($menu)#end
-	## header for edit site information page
-	<div class="page-header">
-		<h1>$tlang.getString("java.editsite")</h1>
-	</div>
-	<form name="classInformationForm" id="classInformationForm" method="post" action="#toolForm("SiteAction")">
+<div class="portletBody sakai-tool-body">
+#set($siteInfoViewTitle = $tlang.getString("java.editsite"))
+#siteInfoHeader($siteInfoViewTitle)
+## header for edit site information page
+<form name="classInformationForm" id="classInformationForm" method="post" action="#toolForm("SiteAction")">
 	## definie form
 	#if(!$existingSite)
 		## adding new site
@@ -14,18 +13,21 @@
 			$tlang.getString("sinfo.other")
 		</h3>
 	#end
-	#if ($alertMessage)<div class="sak-banner-error">$tlang.getString("sitediinf.alert") $alertMessage</div>#end
+	#if ($alertMessage)<div class="sakai-banner sakai-banner--error" role="alert">$tlang.getString("sitediinf.alert") $alertMessage</div>#end
 	## adding a new course site
 	#if ($isCourseSite)
-	<table class="listHier lines nolines indnt1" style="width:auto" summary="$tlang.getString("sinfo.rosterlist.summary")" border="0">
+	<div class="sakai-table-wrap">
+	<table class="sakai-table sakai-table--hover sakai-table--stack" summary="$tlang.getString("sinfo.rosterlist.summary")">
 		#if ($!selectedProviderCourse)
-			<tr class="exclude" id="selectedProviderCourse-head"><td colspan="2" style="padding:.4em 0">
-				<h4><span >$tlang.getString("sinfo.youare")</span></h4>
-			</td></tr>
+			<tr class="exclude" id="selectedProviderCourse-head">
+				<td colspan="2">
+					<h4><span>$tlang.getString("sinfo.youare")</span></h4>
+				</td>
+			</tr>
 			#set ($selectedProviderCourse-num=0)
 			#foreach ($item in $!selectedProviderCourseTitles.keySet())
 				<tr>
-					<td style="padding-left:1em">
+					<td class="sakai-table__primary">
 					#set ($selectedProviderCourse-num=1)
 					$!selectedProviderCourseTitles.get($item)
 					</td>
@@ -42,32 +44,32 @@
 		#end
 		#foreach($id in $!providerCourseTitles.keys())
 			<tr>
-				<td style="padding-left:1em">
+				<td class="sakai-table__primary">
 					$!providerCourseTitles.get($id)
 				</td>
 			</tr>
 		#end
 		#if ($!cmAuthorizerSections || $!cmRequestedSections || $!manualAddNumber)
-			<tr class="exclude"><td colspan="2" style="padding:.4em 0">
-			<h4><span >$tlang.getString("sinfo.requestedSections")</span></h4>
+			<tr class="exclude"><td colspan="2">
+			<h4><span>$tlang.getString("sinfo.requestedSections")</span></h4>
 			#foreach ($sect in $!cmRequestedSections)
 				<tr>
-					<td style="padding-left:1em">
+					<td class="sakai-table__primary">
 						$sect.title $tlang.getString("man.requested")
 					</td>
-				</tr>	
+				</tr>
 			#end
 		   #foreach ($sect in $!cmAuthorizerSections)
 		    	<tr>
-					<td style="padding-left:1em">
+					<td class="sakai-table__primary">
 						$sect.eid: $sect.title, $sect.categoryDescription (Pending approval by $sect.authorizer)
 					</td>
-				</tr>	
+				</tr>
 			#end
 			#if($existingSite)
 				#foreach($id in $!manualCourseList)
 						<tr>
-						<td style="padding-left:1em">
+						<td class="sakai-table__primary">
 							$id $tlang.getString("man.requested")
 						</td>
 						</tr>
@@ -80,7 +82,7 @@
 							#set($bound = $!form_requiredFields.size())
 							#set($bound = $bound - 1)
 							<tr>
-							<td style="padding-left:1em">
+							<td class="sakai-table__primary">
 								#set($courseFieldString="")
 								#foreach ($fieldCount in [0..$!bound])
 									#set($courseFieldString=$courseFieldString.concat($!courseFieldValues.get($fieldCount).getValue()).concat(" "))
@@ -94,38 +96,34 @@
 				#end
 			#end
 		</table>
+	</div>
 	#end
+	<section class="sakai-form-section">
 	#if (!$!existingSite && $!isProjectSite)
-		## Required information warning ##
-		<p class="instruction">
-			$tlang.getString("sinfo.simplea") <span class ="reqStarInline">*</span> $tlang.getString("sinfo.means")
+		<p class="sakai-form-help">
+			$tlang.getString("sinfo.simplea") <span class="reqStarInline">*</span> $tlang.getString("sinfo.means")
 		</p>
 	#end
 		## Title ##
-		<div class="row">
-			<label for="title" class="col-sm-2 form-control-label">
-				#if ($siteTitleEditable || (!$!existingSite && !$hasRosterAttached))
-					<span class="reqStar">*</span>
-				#end
+		<div class="sakai-form-field">
+			<label for="title" class="sakai-form-label#if ($siteTitleEditable || (!$!existingSite && !$hasRosterAttached)) required#end">
 				$tlang.getString("sitediinf.sittit")
 			</label>
-			<div class="col-sm-6">
-				#if ($siteTitleEditable || (!$!existingSite && !$hasRosterAttached))
-					<input type="text" name="title" id="title" size="20" maxlength="$!titleMaxLength" value="$formattedText.escapeHtml($!title)" />
-				#else
-					$formattedText.escapeHtml($!title)
-				#end
-			</div>
+			#if ($siteTitleEditable || (!$!existingSite && !$hasRosterAttached))
+				<input type="text" name="title" id="title" class="sakai-form-control" size="20" maxlength="$!titleMaxLength" value="$formattedText.escapeHtml($!title)" />
+			#else
+				$formattedText.escapeHtml($!title)
+			#end
 		</div>
 		<input type="hidden" name="hasRosterAttached" id="hasRosterAttached" value="$hasRosterAttached" />
 		#if (!$!existingSite)
 			## creating new sites
 			#if ($displaySiteAlias && $!site_alias_assignable)
-				<div class="shorttext">
-		 			<label for="alias_0">
+				<div class="sakai-form-field">
+		 			<label for="alias_0" class="sakai-form-label">
 						$tlang.getString("sinfo.url")
 		 			</label>
-		 				$!form_site_url_base<input type="text" name="alias_0" id="alias_0" maxlength="40" size="20" value="$formattedText.escapeHtml($form_site_alias)" />
+		 			<span>$!form_site_url_base<input type="text" name="alias_0" id="alias_0" class="sakai-form-control" maxlength="40" size="20" value="$formattedText.escapeHtml($form_site_alias)" /></span>
 				</div>
 				<input type="hidden" name="alias_count" id="alias_count" value="1" />
 			#else
@@ -135,153 +133,118 @@
 			## editing exist site
 			#set ( $aliasIdx = 0 )
 			#foreach ($siteAlias in $site_aliases)
-				<div class="row">
+				<div class="sakai-form-field">
 		 			#if ( $!site_aliases_editable )
-		 				<label for="alias_$aliasIdx" class="col-sm-2 form-control-label">
+		 				<label for="alias_$aliasIdx" class="sakai-form-label">
 		 					$tlang.getString("sitediinf.editurl")
 		 				</label>
-		 				<div class="col-sm-6">
-		 					$!site_url_base<input type="text" name="alias_$aliasIdx" id="alias_$aliasIdx" maxlength="40" size="20" value="$formattedText.escapeHtml($!siteAlias)" />
-		 				</div>
+		 				<span>$!site_url_base<input type="text" name="alias_$aliasIdx" id="alias_$aliasIdx" class="sakai-form-control" maxlength="40" size="20" value="$formattedText.escapeHtml($!siteAlias)" /></span>
 		 			#else
-		 				<label for="alias_$aliasIdx" class="col-sm-2 form-control-label">
+		 				<label for="alias_$aliasIdx" class="sakai-form-label">
 		 					$tlang.getString("sinfo.url")
 		 				</label>
-		 				<div class="col-sm-6">
-		 					$!site_url_base$formattedText.escapeHtml($!siteAlias)
-		 					<input type="hidden" name="alias_$aliasIdx" id="alias_$aliasIdx" value="$formattedText.escapeHtml($!siteAlias)" />
-		 				</div>
+		 				<span>$!site_url_base$formattedText.escapeHtml($!siteAlias)</span>
+		 				<input type="hidden" name="alias_$aliasIdx" id="alias_$aliasIdx" value="$formattedText.escapeHtml($!siteAlias)" />
 		 			#end
 		 			#set ( $aliasIdx = $aliasIdx + 1 )
 				</div>
 			#end
 			#if ( $!site_aliases_editable )
-				<p class="shorttext">
-					<label for="alias_$aliasIdx">
+				<div class="sakai-form-field">
+					<label for="alias_$aliasIdx" class="sakai-form-label">
 	 					$tlang.getString("sitediinf.addurl")
 	 				</label>
-	 				$!site_url_base<input type="text" name="alias_$aliasIdx" id="alias_$aliasIdx" maxlength="40" size="20" value="" />
-				</p>
+	 				<span>$!site_url_base<input type="text" name="alias_$aliasIdx" id="alias_$aliasIdx" class="sakai-form-control" maxlength="40" size="20" value="" /></span>
+				</div>
 				#set ( $aliasIdx = $aliasIdx + 1 )
 			#end
 			<input type="hidden" name="alias_count" id="alias_count" value="$aliasIdx" />
 		#end
 		## Term ##
 		#if ($!isCourseSite)
-			<div class="row">
-				<label for="term" class="col-sm-2 form-control-label">
+			<div class="sakai-form-field">
+				<label for="term" class="sakai-form-label">
 					$tlang.getString("sitediinf.term")
 				</label>
-				<div class="col-sm-6">
-					$!selectedTerm
-				</div>
-			</div>	
+				<span id="term">$!selectedTerm</span>
+			</div>
 		#end
 		## Language ##
-		<div class="row">
-			<label for="language"  class="col-sm-2 form-control-label">
+		<div class="sakai-form-field">
+			<label for="locales" class="sakai-form-label">
  				$tlang.getString("sinfo.language")
- 			</label> 
- 			<div class="col-sm-6">
-				<select name="locales" class="indnt2" id="locales" >
-					<option value="" #if ($locale_string == "")selected="true" #end>$tlang.getString("sinfo.language.defaultUserLanguage")</option>			
-					#foreach($locale in $locales)			
-						<option value="$locale.toString()" #if ($locale.toString() == $locale_string)selected="true" #end>$formattedText.escapeHtml($tlang.getLocaleDisplayName($locale))</option>	
-					#end			
-				</select>
-			</div>
+ 			</label>
+			<select name="locales" class="sakai-form-control" id="locales">
+				<option value="" #if ($locale_string == "")selected="true" #end>$tlang.getString("sinfo.language.defaultUserLanguage")</option>
+				#foreach($locale in $locales)
+					<option value="$locale.toString()" #if ($locale.toString() == $locale_string)selected="true" #end>$formattedText.escapeHtml($tlang.getLocaleDisplayName($locale))</option>
+				#end
+			</select>
 		</div>
 		## Description ##
-		<div class="longtext">
-			<label for="description" class="block">
+		<div class="sakai-form-field">
+			<label for="description" class="sakai-form-label">
 				$tlang.getString("sitediinf.des")
-				<span class="textPanelFooter">
-					$tlang.getString("sitediinf.dis")
-				</span>
 			</label>
-			<table border="0" cellpadding="0" cellspacing="0" >
-					<tr>
-						<td>
-							<textarea name="description" id="description" cols="65" rows="30" wrap="virtual">$formattedText.escapeHtmlFormattedTextarea($!description)</textarea>
-							#chef_setupformattedtextarea("description")
-						</td>
-					</tr>
-			</table>		
+			<p class="sakai-form-help">$tlang.getString("sitediinf.dis")</p>
+			<textarea name="description" id="description" class="sakai-form-control" cols="65" rows="30" wrap="virtual">$formattedText.escapeHtmlFormattedTextarea($!description)</textarea>
+			#chef_setupformattedtextarea("description")
 		</div>
-		<br/>
 		## Short Description ##
-		<div class="row ">
-			<label for="short_description" class="block col-sm-2 form-control-label">
-				$tlang.getString("sitediinf.shodes") 
-				<span class="textPanelFooter">
-					$tlang.getString("sitediinf.dis2")
-				</span>
+		<div class="sakai-form-field">
+			<label for="short_description" class="sakai-form-label">
+				$tlang.getString("sitediinf.shodes")
 			</label>
-			<div class="col-sm-6">
-				<textarea name="short_description" id="short_description" rows="2" cols="45" maxlength="80">$validator.escapeHtmlTextarea($!short_description)</textarea>
-			</div>
-		</div>	
+			<p class="sakai-form-help">$tlang.getString("sitediinf.dis2")</p>
+			<textarea name="short_description" id="short_description" class="sakai-form-control" rows="2" cols="45" maxlength="80">$validator.escapeHtmlTextarea($!short_description)</textarea>
+		</div>
 		## Skin & Site Icon ##
 		#if($allowSkinChoice && !$!skins.isEmpty())
-			<div class ="row ">
-				<label for="skin" class="col-sm-2 form-control-label">
+			<div class="sakai-form-field">
+				<label for="skin" class="sakai-form-label">
 					$tlang.getString("sitediinf.app")
-					<span class="textPanelFooter">
-						$tlang.getString("sitediinf.sit")
-					</span>					
 				</label>
-				<div class="col-sm-6">
-				 <select name="skin" id="skin">
+				<p class="sakai-form-help">$tlang.getString("sitediinf.sit")</p>
+				<select name="skin" id="skin" class="sakai-form-control">
 				  	 #foreach ($s in $skins)
 						  #set($url="")
 						  #set($url=$!s.Url)
 						  <option value="$url" #if ($url == $selectedIcon)selected="selected"#end>$s.Name</option>
 					  #end
-				  </select>
-				</div>
+				</select>
 			</div>
 		#else
 			#if($allowSiteIcon)
-				<div class="row">
-					<label for="iconUrl" class="col-sm-2 form-control-label">
+				<div class="sakai-form-field">
+					<label for="iconUrl" class="sakai-form-label">
 						$tlang.getString("sitediinf.ico")
 					</label>
-					<div class="col-sm-6">
-						<input type="text" name="iconUrl" id="iconUrl" size="40" maxlength="255" value="$!validator.escapeHtml($!iconUrl)" />
-					</div>
+					<input type="text" name="iconUrl" id="iconUrl" class="sakai-form-control" size="40" maxlength="255" value="$!validator.escapeHtml($!iconUrl)" />
 				</div>
 			#end
 		#end
 		## Contact Name ##
-		<div class="row ">
-			<label for="siteContactName" class="col-sm-2 form-control-label">
-                <span class="reqStar">*</span>
+		<div class="sakai-form-field">
+			<label for="siteContactName" class="sakai-form-label required">
 				$tlang.getString("sitediinf.sitconnam")
 			</label>
-			<div class="col-sm-6">
-				<input type="text" name="siteContactName" id="siteContactName" size="20" maxlength="99" value="$!validator.escapeHtml($!form_site_contact_name)" />
-			</div>
-		</div>		
-		## Contact Email ##		
-		<div class="row">
-			<label for="siteContactEmail" class="col-sm-2 form-control-label">
+			<input type="text" name="siteContactName" id="siteContactName" class="sakai-form-control" size="20" maxlength="99" value="$!validator.escapeHtml($!form_site_contact_name)" />
+		</div>
+		## Contact Email ##
+		<div class="sakai-form-field">
+			<label for="siteContactEmail" class="sakai-form-label">
 				$tlang.getString("sitediinf.sitconema")
-			</label>	
-			<div class="col-sm-6">			
-				<input type="text" name="siteContactEmail" id="siteContactEmail" size="20" maxlength="99" value="$!form_site_contact_email" />
-			</div>
+			</label>
+			<input type="text" name="siteContactEmail" id="siteContactEmail" class="sakai-form-control" size="20" maxlength="99" value="$!form_site_contact_email" />
 		</div>
 		#if ($siteId)
-			<div class="row">
-				<div class="form-control-label">
-					<div class="my-1">$tlang.getString("sitediinf.card")</div>
-					<div class="sak-banner-info">$tlang.getString("sitediinf.cardinfo")</div>
-				</div>
-				<div class="col-12 col-sm-10 col-md-8 col-xl-6 col-xxl-4">
-					<sakai-course-card site-id="$siteId"></sakai-course-card>
-				</div>
+			<div class="sakai-form-field">
+				<span class="sakai-form-label">$tlang.getString("sitediinf.card")</span>
+				<div class="sakai-banner sakai-banner--info" role="status">$tlang.getString("sitediinf.cardinfo")</div>
+				<sakai-course-card site-id="$siteId"></sakai-course-card>
 			</div>
 		#end
+	</section>
 		#if ($isMathJaxInstalled)
 			#if ($isMathJaxEnabledForSite)
 				<input type="hidden" name="isMathJaxEnabledForSite" id="isMathJaxEnabledForSite" value="on"/>
@@ -292,14 +255,13 @@
 		<input type="hidden" name="continue" value="$!continue" />
 		<input type="hidden" name="option" id="option" value="x" />
 		<input type="hidden" name="eventSubmit_doEdit_site_info" value="x" />
-	<div class="act">
-		<input type="submit" accesskey="s" class= "active" name="continue" value="$tlang.getString("sitediinf.con")" 
+	<div class="sakai-actions">
+		<input type="submit" accesskey="s" class="sakai-btn sakai-btn-primary" name="continue" value="$tlang.getString("sitediinf.con")"
 				onclick="resetOption('continue', 'classInformationForm'); SPNR.disableControlsAndSpin( this, null );" />
 		#if(!$existingSite)
-			## have the back button for creating site wizard
-			<input type="submit" accesskey="b" name="back" value="$tlang.getString('gen.back')" onclick="resetOption('back', 'classInformationForm'); SPNR.disableControlsAndSpin( this, null );" />
+			<input type="submit" accesskey="b" class="sakai-btn sakai-btn-secondary" name="back" value="$tlang.getString('gen.back')" onclick="resetOption('back', 'classInformationForm'); SPNR.disableControlsAndSpin( this, null );" />
 		#end
-		<input type="submit" accesskey="x" name="cancel" value="$tlang.getString('sitediinf.can')" onclick="resetOption('cancel', 'classInformationForm'); SPNR.disableControlsAndSpin( this, null );" />
+		<input type="submit" accesskey="x" class="sakai-btn sakai-btn-ghost" name="cancel" value="$tlang.getString('sitediinf.can')" onclick="resetOption('cancel', 'classInformationForm'); SPNR.disableControlsAndSpin( this, null );" />
 	</div>
 	<input type="hidden" name="sakai_csrf_token" value="$sakai_csrf_token" />
 </form>

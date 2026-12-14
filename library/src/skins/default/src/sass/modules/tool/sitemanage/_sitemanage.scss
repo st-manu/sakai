@@ -311,9 +311,10 @@
         &:first-of-type {
           border-top: 0 none;
         }
-        &.indnt3 {
+        &.indnt3,
+        &.sakai-manage-tools__nested {
           padding-top: 0;
-          border-top: 0 none;		// no border on indented instance tools
+          border-top: 0 none;
         }
 	    div {
           &.toolListDesc {
@@ -492,16 +493,77 @@
       color: var(--sakai-text-color-dimmed);
     }
   }
-  #toolHolderWW {
-    @include display-flex;
+  #toolHolderWW,
+  .sakai-manage-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sakai-space-md);
+
+    .sakai-manage-tools__catalog,
+    #toolHolderW {
+      flex: 1 1 36rem;
+      min-inline-size: 0;
+    }
+
+    .sakai-manage-tools__selected {
+      flex: 0 1 18rem;
+      min-inline-size: 14rem;
+    }
+
+    #toolHolder ul.toolGroup.is-expanded {
+      display: block;
+    }
+
+    .sakai-manage-tools__nested {
+      padding-block-start: 0;
+      border-block-start: 0;
+      padding-inline-start: var(--sakai-space-lg);
+    }
+
+    .toolListControl label.is-selected {
+      font-weight: var(--sakai-font-weight-bold, 700);
+    }
+
     .mathJaxToggleArea, .subPageNavToggleArea, .microsoftSynchronizationArea {
-      @include display-flex;
-      @include flex-direction(row-reverse);
-      @include justify-content(flex-end);		// align to the left
+      display: flex;
+      flex-direction: row-reverse;
+      justify-content: flex-end;
       border: $manageTools-panel-border;
       @include border-radius( $manageTools-border-radius-size );
       padding: $standard-spacing;
       margin: $standard-spacing 0 0 0;
+    }
+  }
+
+  .sakai-manage-tools__more-info {
+    overflow: auto;
+    block-size: 31.25rem;
+    inline-size: 43.75rem;
+  }
+
+  .sakai-form-choice-group--columns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sakai-space-md);
+
+    > .sakai-form-section {
+      flex: 1 1 16rem;
+      min-inline-size: 14rem;
+    }
+  }
+
+  .sakai-import-item {
+    align-items: flex-start;
+
+    .sakai-import-item__body {
+      display: flex;
+      flex-direction: column;
+      gap: var(--sakai-space-2xs);
+    }
+
+    .sakai-import-item__parent {
+      color: var(--sakai-text-color-dimmed);
+      font-size: var(--sakai-font-size-sm);
     }
   }
   .toggleAnchor:focus {

@@ -38,7 +38,7 @@ class GroupTitleValidationTest extends SakaiUiTestBase {
         page.waitForLoadState(LoadState.DOMCONTENTLOADED);
         page.locator("#groupTitle").fill("<em>other set</em>");
         page.locator("#save-joinableset-submit-button").click();
-        assertThat(page.locator(".portletBody:has(#createnewjoinableset-form) .sak-banner-error"))
+        assertThat(page.locator(".portletBody:has(#createnewjoinableset-form) .sakai-banner--error, .sak-banner-error"))
                 .hasText("The set name has been used already. Please choose a different one.");
         assertThat(page.locator("input[name=\"joinableSetId\"]")).hasValue("Original Set");
         assertThat(page.locator("#groupCollapsible li")).hasText("Original Set 1");
@@ -60,7 +60,7 @@ class GroupTitleValidationTest extends SakaiUiTestBase {
     @Test
     void rejectsExistingAutoGroupTitleBeforeConfirmation() {
         openFreshGroupManager();
-        page.locator(".navIntraTool a[href$='/group']").click();
+        page.locator(".sakai-tool-nav a, .sakai-tool-header__actions a, .navIntraTool a[href$='/group']").click();
         page.waitForLoadState(LoadState.DOMCONTENTLOADED);
         assertThat(page.locator("sakai-user-picker").getByRole(AriaRole.COMBOBOX)).isVisible();
         sakai.waitForPortalFocus();
@@ -71,7 +71,7 @@ class GroupTitleValidationTest extends SakaiUiTestBase {
         picker.getByRole(AriaRole.COMBOBOX).press("Escape");
         page.locator("#create-group-submit-button").click();
 
-        page.locator(".navIntraTool a[href$='/autogroups']").click();
+        page.locator(".sakai-tool-nav a, .sakai-tool-header__actions a, .navIntraTool a[href$='/autogroups']").click();
         page.locator(".group-manager-role-checkbox").first().check();
         page.locator("#autogroups-continue-button").click();
         page.locator("#sectionOptionDontUseSections").check();
@@ -83,7 +83,7 @@ class GroupTitleValidationTest extends SakaiUiTestBase {
         page.locator("#autogroups-continue-button").click();
 
         assertThat(page.locator("#autogroups-wizard-step3-form")).isVisible();
-        assertThat(page.locator("#autogroups-wizard-step3-form .sak-banner-error"))
+        assertThat(page.locator("#autogroups-wizard-step3-form .sakai-banner--error, .sak-banner-error"))
                 .hasText("After cleanup, group titles must be non-empty, no more than 99 characters long, and distinct.");
         assertThat(page.locator("#autogroups-wizard-step4-form")).hasCount(0);
 
@@ -99,13 +99,13 @@ class GroupTitleValidationTest extends SakaiUiTestBase {
         sakai.login("instructor1");
         page.navigate(sakai.createProject("instructor1", List.of("sakai\\.announcements")));
         sakai.toolClick("Site Info");
-        page.locator(".navIntraTool a")
+        page.locator(".sakai-tool-nav a, .sakai-tool-header__actions a, .navIntraTool a")
                 .filter(new Locator.FilterOptions().setHasText(Pattern.compile("^Manage Groups$", Pattern.CASE_INSENSITIVE)))
                 .first().click(new Locator.ClickOptions().setForce(true));
     }
 
     private void createJoinableSet(String title) {
-        page.locator(".navIntraTool a[href$='/joinableset']").click();
+        page.locator(".sakai-tool-nav a, .sakai-tool-header__actions a, .navIntraTool a[href$='/joinableset']").click();
         page.waitForLoadState(LoadState.DOMCONTENTLOADED);
         page.locator("#groupTitle").fill(title);
         page.locator("#groupNumber").fill("1");

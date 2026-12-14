@@ -69,7 +69,7 @@ class StudentPreviewCapacityTest extends SakaiUiTestBase {
         String siteInfoUrl = page.url();
 
         page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Manage Groups").setExact(true)).click();
-        page.locator(".navIntraTool a[href$='/joinableset']").click();
+        page.locator(".sakai-tool-nav a, .sakai-tool-header__actions a, .navIntraTool a[href$='/joinableset']").click();
         sakai.waitForPortalFocus();
         String setTitle = "Preview signup";
         page.locator("#groupTitle").fill(setTitle);
@@ -93,18 +93,17 @@ class StudentPreviewCapacityTest extends SakaiUiTestBase {
 
     private void enterStudentView() {
         sakai.waitForPortalFocus();
-        Locator roles = page.locator("#roleSwitchSelect");
-        if (roles.isVisible()) {
-            roles.selectOption(new SelectOption().setLabel("Student"));
-        } else {
-            page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Enter Student View").setExact(true)).click();
-        }
-        assertThat(page.locator("#roleSwitchAnchor.Mrphs-roleSwitch__exit")).isVisible();
+        page.locator("#roleSwitchOpen").click();
+        page.locator("#sakai-role-switch-panel a.sakai-role-switch__role-link")
+            .filter(new Locator.FilterOptions().setHasText("Student"))
+            .first()
+            .click();
+        assertThat(page.locator("#roleSwitchAnchor.sakai-role-switch__exit")).isVisible();
     }
 
     private void exitStudentView() {
-        page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Exit Student View").setExact(true)).click();
-        assertThat(page.locator("#roleSwitchAnchor.Mrphs-roleSwitch__exit")).hasCount(0);
+        page.locator("#roleSwitchAnchor.sakai-role-switch__exit").click();
+        assertThat(page.locator("#roleSwitchAnchor.sakai-role-switch__exit")).hasCount(0);
     }
 
     private void joinSiteInfoGroup(String groupTitle) {

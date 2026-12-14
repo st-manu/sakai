@@ -1,0 +1,47 @@
+## Site Info Niobe header / A1 navigation macros.
+## MenuBuilder remains the source of truth for permissions and destinations.
+
+#macro (siteInfoHeader $title)
+<header class="sakai-tool-header">
+	<h1 class="sakai-tool-header__title">$!title</h1>
+</header>
+#siteInfoNav()
+#end
+
+#macro (siteInfoFlowHeader $title $backAction $backLabel)
+<header class="sakai-tool-header">
+	#if($backAction && $backAction != "")
+	<a class="sakai-back-link" href="#toolLink("$action" $backAction)">
+		<span class="si si-arrow-left" aria-hidden="true"></span>
+		<span>$!backLabel</span>
+	</a>
+	#end
+	<h1 class="sakai-tool-header__title">$!title</h1>
+</header>
+#end
+
+#macro (siteInfoNav)
+#if($siteInfoNavGroups && !$siteInfoNavGroups.isEmpty())
+<nav class="sakai-tool-nav sakai-tool-nav--grouped sakai-no-print"#if($siteInfoNavLabel) aria-label="$siteInfoNavLabel"#end>
+	#foreach($groupEntry in $siteInfoNavGroups.entrySet())
+	<div class="sakai-tool-nav__group">
+		<span class="sakai-tool-nav__group-label">$groupEntry.key</span>
+		#foreach($item in $groupEntry.value)
+			#if($item.IsCurrent)
+		<span class="sakai-tool-nav__btn is-active" aria-current="page">$item.Title</span>
+			#else
+				#set($itemUrl = $sakai_ActionURL.reset().setParameter("sakai_action", $item.Action).toString())
+		<a class="sakai-tool-nav__btn" href="$itemUrl">$item.Title</a>
+			#end
+		#end
+	</div>
+	#end
+</nav>
+#end
+#end
+
+#macro (siteInfoBanner $alertMessage)
+#if($alertMessage)
+<div class="sakai-banner sakai-banner--error" role="alert">$tlang.getString("gen.alert") $alertMessage</div>
+#end
+#end

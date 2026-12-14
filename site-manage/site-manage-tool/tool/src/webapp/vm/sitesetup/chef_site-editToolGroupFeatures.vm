@@ -1,22 +1,20 @@
+#parse("/vm/sitesetup/siteinfo_macros.vm")
 ##<!-- $Header: /cvs/sakai2/legacy/tools/src/webapp/vm/sitesetup/chef_site-newSiteFeatures.vm,v 1.1 2005/04/14 20:22:06 ggolden.umich.edu Exp $ -->
 <input type="hidden" id="removalAlertMessage" value="$tlang.getString('feat.remove.alert')" />
 <input type="hidden" id="removalAlertYesMessage" value="$tlang.getString('feat.remove.alert.yes')" />
 <input type="hidden" id="removalAlertNoMessage" value="$tlang.getString('feat.remove.alert.no')" />
 
-<div class="portletBody">
-    #if($menu)#toolbar($menu)#end
-    ## header for manage tools page
-    <div class="page-header">
-        <h1>$tlang.getString("java.edittools")</h1>
-    </div>
-
-    <div class="siteInfoContent">
+<div class="portletBody sakai-tool-body">
+#set($siteInfoViewTitle = $tlang.getString("java.edittools"))
+#siteInfoHeader($siteInfoViewTitle)
+## header for manage tools page
+<div class="siteInfoContent">
         #if (!$!existSite)
             <h3>$tlang.getString("feat.other.tools")</h3>
         #end
 
-        #if ($alertMessage)<div class="sak-banner-error">$tlang.getString("gen.alert") $alertMessage</div>#end
-        #if (!$existSite)<div class="sak-banner-info">$tlang.getString("feat.notAvail")</div>#end
+        #if ($alertMessage)<div class="sakai-banner sakai-banner--error" role="alert">$tlang.getString("gen.alert") $alertMessage</div>#end
+        #if (!$existSite)<div class="sakai-banner sakai-banner--info" role="status">$tlang.getString("feat.notAvail")</div>#end
 
         <form name="featuresForm" action="#toolForm("$action")" method="post">
             <input type="hidden" name="option" value="add" />
@@ -26,23 +24,23 @@
 
             <input type="hidden" name="back" value="$!backIndex" />
             <input type="hidden" name="templateIndex" value="$!templateIndex" />
-            <p class="act" style="float: none;clear:both">
+            <div class="sakai-actions">
                 <input type="submit" name="Continue" id="btnContinue"
                         value="$tlang.getString('gen.continue')"
                         accesskey="s"
-                        class="active"
+                        class="sakai-btn sakai-btn-primary"
                         onclick="document.featuresForm.option.value='continue'; SPNR.disableControlsAndSpin( this, null ); document.featuresForm.submit();" />
                 #if (!$!existSite)
-                <input type="submit" value="$tlang.getString('gen.back')"
+                <input class="sakai-btn sakai-btn-ghost" type="submit" value="$tlang.getString('gen.back')"
                         name="Back" id="btnBack"
                         accesskey="b"
                         onclick="document.featuresForm.option.value='back'; SPNR.disableControlsAndSpin( this, null ); document.featuresForm.submit();" />
                 #end
-                <input type="submit" value="$tlang.getString('gen.cancel')"
+                <input class="sakai-btn sakai-btn-ghost" type="submit" value="$tlang.getString('gen.cancel')"
                         name="Cancel" id="btnCancel"
                         accesskey="x"
                         onclick="document.featuresForm.option.value='cancel'; SPNR.disableControlsAndSpin( this, null ); document.featuresForm.submit();" />
-            </p>
+            </div>
             <input type="hidden" name="sakai_csrf_token" value="$sakai_csrf_token" />
         </form>
     </div>

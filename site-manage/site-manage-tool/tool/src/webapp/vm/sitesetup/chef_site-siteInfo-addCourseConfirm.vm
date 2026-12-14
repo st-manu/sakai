@@ -1,14 +1,17 @@
+#parse("/vm/sitesetup/siteinfo_macros.vm")
 ##<!-- $Header: /cvs/sakai2/legacy/tools/src/webapp/vm/sitesetup/chef_site-siteInfo-addCourseConfirm.vm,v 1.1 2005/04/14 20:22:06 ggolden.umich.edu Exp $ -->
 ##Confirmation page for adding  classes
-<div class ="portletBody">
-	#if($menu)#toolbar($menu)#end
-	<h3>
+<div class="portletBody sakai-tool-body">
+#set($siteInfoViewTitle = $tlang.getString("java.editc"))
+#set($siteInfoBackLabel = $tlang.getString("siteinfo.back"))
+#siteInfoFlowHeader($siteInfoViewTitle "doMenu_siteInfo" $siteInfoBackLabel)
+<h3>
 		$tlang.getString("sitegen.addcourse.adding") $formattedText.escapeHtml($siteTitle)...
 	</h3>
 	#if ($alertMessage)
-		<div class="sak-banner-error">$tlang.getString("sitegen.addcourse.alert") $alertMessage</div>
+		<div class="sakai-banner sakai-banner--error" role="alert">$tlang.getString("sitegen.addcourse.alert") $alertMessage</div>
 	#end
-	<p class="instruction">
+	<p class="sakai-form-help">
 		$tlang.getString("sitegen.addcourse.please")
 	</p>
 	<form name = "addRemoveConfirmForm" method="post" action="#toolForm($action)">
@@ -71,11 +74,11 @@
 		<input type="hidden" name="back" value="$!backIndex" />
 		<input type="hidden" name="templateIndex" value="$!templateIndex" />
 		<input type="hidden" name="continue" value="12" />
-		<p class ="act">
-			<input type="submit" accesskey="s" class="active" name="eventSubmit_doContinue" value="$tlang.getString("sitegen.addcourse.add")" onclick="SPNR.disableControlsAndSpin( this, null );" />
-			<input type="submit" accesskey="b" name="eventSubmit_doBack" value="$tlang.getString("sitegen.addcourse.back")" onclick="SPNR.disableControlsAndSpin( this, null );" />
-			<input type="submit" accesskey="x" name="eventSubmit_doCancel" value="$tlang.getString("sitegen.addcourse.cancel")" onclick="SPNR.disableControlsAndSpin( this, null );" />
-		</p>
+		<div class="sakai-actions">
+			<input type="submit" accesskey="s" class="sakai-btn sakai-btn-primary" name="eventSubmit_doContinue" value="$tlang.getString("sitegen.addcourse.add")" onclick="SPNR.disableControlsAndSpin( this, null );" />
+			<input class="sakai-btn sakai-btn-ghost" type="submit" accesskey="b" name="eventSubmit_doBack" value="$tlang.getString("sitegen.addcourse.back")" onclick="SPNR.disableControlsAndSpin( this, null );" />
+			<input class="sakai-btn sakai-btn-ghost" type="submit" accesskey="x" name="eventSubmit_doCancel" value="$tlang.getString("sitegen.addcourse.cancel")" onclick="SPNR.disableControlsAndSpin( this, null );" />
+		</div>
 		<input type="hidden" name="sakai_csrf_token" value="$sakai_csrf_token" />
 	</form>
 </div>

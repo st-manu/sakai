@@ -1,5 +1,9 @@
 .#{$namespace}sakai-siteinfo
 {
+	.sakai-dm-gap {
+		margin-inline-end: var(--sakai-space-sm);
+	}
+
 	.groups-site{
 		list-style: none;
 
@@ -30,14 +34,6 @@
 		min-width: 100%;
 		padding-right: 0.5em;
 	}
-	// Export/Import use the standard .navIntraTool menu chips; keep the list itself flush
-	// so it sits cleanly on the right edge of the flex page header.
-	.date-manager-actions {
-		li:last-child {
-			margin-right: 0;
-		}
-	}
-
 	#date-manager-form {
 		// Tab colors, borders, and the active highlight come from the shared tab rule in
 		// base/_extendables.scss, which covers these Bootstrap button-backed .nav-link tabs;
@@ -58,19 +54,19 @@
 					text-decoration: none;
 
 					&::before {
-						font-family: FontAwesome;
+						font-family: "bootstrap-icons";
 						margin-right: 5px;
 						width: 15px;
 						display: inline-block;
 					}
 					&[aria-expanded=true] {
 						&::before {
-							content: "\f063";
+							content: "\f128";
 						}
 					}
 					&:not([aria-expanded=true]) {
 						&::before {
-							content: "\f061";
+							content: "\f138";
 						}	
 					}
 
@@ -283,16 +279,16 @@
   }
 
   .group-locked-info.collapsed::before {
-    content: '\f0da';
-    font-family: 'FontAwesome';
+    content: '\f231';
+    font-family: 'bootstrap-icons';
     font-size: 18px;
     font-weight: bold;
     cursor: pointer;
   }
 
   .group-locked-info::before {
-    content: '\f0d7';
-    font-family: 'FontAwesome';
+    content: '\f229';
+    font-family: 'bootstrap-icons';
     font-size: 18px;
     font-weight: bold;
     cursor: pointer;

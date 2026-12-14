@@ -32,27 +32,24 @@
 	});
 </script>
 
-<div class ="portletBody specialLink container-fluid">
+#parse("/vm/sitesetup/siteinfo_macros.vm")
+<div class="portletBody sakai-tool-body specialLink">
 	<div id="group-modal"></div>
-	#if($menu)#toolbar($menu)#end
-	## header for site info page
-	<div class="page-header">
-		<h1>$tlang.getString("sinfo.other")</h1>
-	</div>
+	#set($siteInfoViewTitle = $tlang.getString("sinfo.other"))
+#siteInfoHeader($siteInfoViewTitle)
 
 	#if ($alertMessage)
-		<div class="sak-banner-error">$tlang.getString("gen.alert") $alertMessage</div>
+		<div class="sakai-banner sakai-banner--error" role="alert">$tlang.getString("gen.alert") $alertMessage</div>
 	#end
 	#chef_flashnotif()
 	#if($importQueued)
-		<div class="sak-banner-info">
+		<div class="sakai-banner sakai-banner--info" role="status">
 			#if($importQueuedNoEmail)
 				$tlang.getString("importQueuedNoEmail")
 			#else
 				$tlang.getString("importQueued")
 			#end
 		</div>
-		<div class="clear"></div>
 	#end
 	#if ($fromWSetup)
 		<form name="siteForm" id="siteForm" class="inlineForm" action="#toolForm("SiteAction")" method="post">
@@ -90,10 +87,12 @@
 			<input type="hidden" name="sakai_csrf_token" value="$sakai_csrf_token" />
 		</form>
 	#end
-	<table class="table table-striped table-bordered table-hover" summary="$tlang.getString("sitegen.siteinfolist.summary")">
+	<div class="sakai-table-wrap">
+	<table class="sakai-table sakai-table--hover sakai-table--stack" summary="$tlang.getString("sitegen.siteinfolist.summary")">
+		<caption class="visually-hidden">$tlang.getString("sitegen.siteinfolist.summary")</caption>
 		<tr>
-			<th>$tlang.getString("sitegen.siteinfolist.title")</th>
-			<td>$formattedText.escapeHtml($!siteTitle)</td>
+			<th scope="row">$tlang.getString("sitegen.siteinfolist.title")</th>
+			<td class="sakai-table__primary" data-label="$tlang.getString("sitegen.siteinfolist.title")">$formattedText.escapeHtml($!siteTitle)</td>
 		</tr>
 		#if ($!isCourseSite)
 		<tr>
@@ -232,7 +231,7 @@
 						$tlang.getString("sitegen.siteinfolist.no")
 					#end
 					<button id="publicInfoPopover" class="info-icon" data-bs-toggle="popover" data-bs-trigger="hover focus" data-bs-placement="top" data-bs-content='$tlang.getString("ediacc.dismysit.h")' aria-label='$tlang.getString("feat.more.info")'>
-						<i class="si si-info-circle"></i>
+						<i class="si si-info"></i>
 					</button>
 				</td>
 			</tr>
@@ -305,13 +304,14 @@
 					<form name="unjoinSiteForm" class="inlineForm" method="post" action="#toolForm("SiteAction")">
 						<input type="hidden" name="sakai_csrf_token" value="$sakai_csrf_token" />
 						<input type="hidden" name="itemReference" value="$siteId"/>
-						<input type="submit" class="active" name="eventSubmit_doUnjoin" value="$tlang.getString("sitegen.siteinfolist.siteunjoin")" onclick="SPNR.disableControlsAndSpin( this, null );" />
+						<input type="submit" class="sakai-btn sakai-btn-primary" name="eventSubmit_doUnjoin" value="$tlang.getString("sitegen.siteinfolist.siteunjoin")" onclick="SPNR.disableControlsAndSpin( this, null );" />
 					</form>
 				</td>
 			</tr>
 		#end
 
 		</table>
+	</div>
 
 		#set ($desc = $siteDescription) 
 		#set ($ell= $tlang.getString("sinfo.list.desc.ellipse"))
@@ -333,7 +333,8 @@
 				<span>#if ($!viewRoster) $tlang.getString("sinfo.list.sections")#else $tlang.getString("sinfo.list.sections.student") #end</span>
 			</h4>
 			<div class="toggledContent">
-				<table class="table table-striped table-bordered table-hover">
+				<div class="sakai-table-wrap">
+<table class="sakai-table sakai-table--hover sakai-table--stack">
 					<thead>
 						<tr>
 							<th>$tlang.getString("sinfo.list.sections.title")</th>
@@ -396,6 +397,7 @@
 					#end
 					</tbody>
 				</table>
+</div>
 			</div>
 		</div>
 		#end
@@ -405,7 +407,8 @@
 				<span>#if ($!viewRoster) $tlang.getString("sinfo.list.groups")#else $tlang.getString("sinfo.list.groups.student") #end</span>
 			</h4>
 			<div class="toggledContent">
-				<table class="table table-striped table-bordered table-hover">
+				<div class="sakai-table-wrap">
+<table class="sakai-table sakai-table--hover sakai-table--stack">
 					<thead>
 						<tr>
 							<th>$tlang.getString("group.title")</th>
@@ -419,7 +422,7 @@
 								<th>$tlang.getString("sinfo.list.joinable.closedate")</th>
 								<th>
 									$tlang.getString("sinfo.list.joinable.unjoin")
-									<span id="unjoinInfoTooltip" class="fa fa-info-circle" title="$tlang.getString("sinfo.list.joinable.unjoin.info")"
+									<span id="unjoinInfoTooltip" class="si si-info" title="$tlang.getString("sinfo.list.joinable.unjoin.info")"
 											aria-label="$tlang.getString("sinfo.list.joinable.unjoin.info")"></span>
 								</th>
 							#end
@@ -517,6 +520,7 @@
 					#end
 					</tbody>
 				</table>
+</div>
 			</div>
 		</div>
 		#end
@@ -526,10 +530,11 @@
 				<span>#if ($!allowUpdate) $tlang.getString("sinfo.list.joinable.joinable-sets") #else $tlang.getString("sinfo.list.joinable.groups") #end</span>
 			</h4>
 			<div class="toggledContent">
-				<div class="sak-banner-info no-margin-top">
+				<div class="sakai-banner sakai-banner--info no-margin-top">
 					<span>$tlang.getString("sinfo.list.joinable.info")</span>
 				</div>
-				<table class="table table-striped table-bordered table-hover">
+				<div class="sakai-table-wrap">
+<table class="sakai-table sakai-table--hover sakai-table--stack">
 					<thead>
 						<tr>
 							<th>
@@ -604,6 +609,7 @@
 					#end
 					</tbody>
 				</table>
+</div>
 			</div>
 		</div>
 		#end

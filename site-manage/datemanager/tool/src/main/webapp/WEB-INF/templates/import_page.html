@@ -20,23 +20,18 @@
 		  /*]]>*/
 		</script>
 		<meta http-equiv="Content-Style-Type" content="text/css" />
-		<div class="page-header">
-			<h1 th:text="#{page.import}">Import dates</h1>
-		</div>
+		<header class="sakai-tool-header"><h1 class="sakai-tool-header__title" th:text="#{page.import}">Import dates</h1></header>
 		<div>
 			<form th:action="@{/import/dates}" method="post" enctype="multipart/form-data" id="send-dates-form">
-				<div class="sak-banner-error" id="form-errors" th:if="${errorMessage != null}" th:text="${errorMessage}"></div>
-				<div class="sak-banner-info">
-					<table>
-						<tr>
-							<td th:text="#{page.import.dates.instructions}">How to import dates</td>
-						</tr>
-					</table>
+				<div class="sakai-banner sakai-banner--error" id="form-errors" th:if="${errorMessage != null}" th:text="${errorMessage}"></div>
+				<div class="sakai-banner sakai-banner--info" th:text="#{page.import.dates.instructions}">How to import dates</div>
+				<div class="sakai-form-field">
+					<label class="sakai-form-label" for="file" th:text="#{page.import}">Import dates</label>
+					<input type="file" name="file" id="file" class="sakai-form-control" accept=".csv">
 				</div>
-				<input type="file" name="file" id="file" accept=".csv">
-				<div class="act">
-					<input type="submit" class="active" th:value="#{button.save}" id="submit-form-button">
-					<a th:href="@{/}" id="datemanager-cancel" class="btn btn-secondary datemanager-nav" th:text="#{button.cancel}" role="button">Cancel</a>
+				<div class="sakai-actions">
+					<input type="submit" class="sakai-btn sakai-btn-primary" th:value="#{button.save}" id="submit-form-button">
+					<a th:href="@{/}" id="datemanager-cancel" class="sakai-btn sakai-btn-ghost datemanager-nav" th:text="#{button.cancel}" role="button">Cancel</a>
 				</div>
 			</form>
 		</div>

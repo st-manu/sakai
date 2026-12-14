@@ -33,7 +33,7 @@ import org.sakaiproject.e2e.support.SakaiUiTestBase;
 class ToolOrderTest extends SakaiUiTestBase {
 
     @Test
-    void canExpandToolNavigationAfterSwitchingSites() {
+    void canOpenToolAfterSwitchingSites() {
         sakai.login("instructor1");
         String firstSiteUrl = sakai.createCourse("instructor1", List.of("sakai.announcements"));
         String secondSiteUrl = sakai.createCourse("instructor1", List.of("sakai.resources"));
@@ -42,11 +42,10 @@ class ToolOrderTest extends SakaiUiTestBase {
         sakai.toolClick("Resources");
         page.navigate(firstSiteUrl);
 
-        Locator expandButton = page.locator(
-            "li.site-list-item.is-current-site button[data-bs-toggle='collapse']").first();
-        assertThat(expandButton).hasAttribute("aria-expanded", Pattern.compile("true|false"));
+        assertThat(page.locator("#current-site-pages .sakai-sidebar-page__link")
+            .filter(new Locator.FilterOptions().setHasText("Announcements")).first()).isVisible();
         sakai.toolClick("Announcements");
-        assertThat(page.locator(".navIntraTool a")
+        assertThat(page.locator(".sakai-tool-nav a, .sakai-tool-header__actions a, .navIntraTool a")
             .filter(new Locator.FilterOptions().setHasText("Add")).first()).isVisible();
     }
 
@@ -67,10 +66,10 @@ class ToolOrderTest extends SakaiUiTestBase {
         Locator app = page.locator("#tool-order-app");
         assertThat(app).isVisible();
         assertThat(app).hasClass(Pattern.compile("sakai-reorder"));
-        assertThat(app.locator(".page-header h1")).isVisible();
-        assertThat(app.locator(".instruction")).containsText(Pattern.compile(
+        assertThat(app.locator(".sakai-tool-header__title, .page-header h1")).isVisible();
+        assertThat(app.locator(".sakai-form-help, .instruction")).containsText(Pattern.compile(
             "Changes are saved immediately.*Drag tools|move buttons", Pattern.CASE_INSENSITIVE | Pattern.DOTALL));
-        Locator warnings = app.locator(".sak-banner-warn");
+        Locator warnings = app.locator(".sakai-banner--warn, .sak-banner-warn");
         assertTrue(warnings.count() >= 2);
         assertThat(warnings.first()).not().containsText(Pattern.compile("^\\s*Warning\\s*:", Pattern.CASE_INSENSITIVE));
         assertThat(page.locator(".tool-order-row.sakai-reorder-row").first()).isVisible();
@@ -173,7 +172,7 @@ class ToolOrderTest extends SakaiUiTestBase {
                 new Page.GetByRoleOptions().setName(Pattern.compile("Done", Pattern.CASE_INSENSITIVE))).click();
         page.waitForLoadState(LoadState.DOMCONTENTLOADED);
         assertThat(page.locator("#tool-order-app")).hasCount(0);
-        assertThat(page.locator(".navIntraTool .current")
+        assertThat(page.locator(".sakai-tool-nav__btn.is-active, .navIntraTool .current")
                 .filter(new Locator.FilterOptions().setHasText(Pattern.compile("Site Information", Pattern.CASE_INSENSITIVE)))
                 .first()).isVisible();
     }

@@ -10,9 +10,9 @@
   <script th:src="@{/content/js/participant-helper.js}" defer></script>
 </head>
 <body>
-  <div th:fragment="header">
-    <h1 th:text="#{java.addp}">Add Participants</h1>
-  </div>
+  <header th:fragment="header" class="sakai-tool-header">
+    <h1 class="sakai-tool-header__title" th:text="#{java.addp}">Add Participants</h1>
+  </header>
 
   <nav th:fragment="steps(current)" aria-label="Add participants progress">
     <ol class="breadcrumb">
@@ -28,6 +28,6 @@
          th:text="${message.text}">Message</div>
   </div>
 
-  <button th:fragment="cancel" type="submit" class="btn btn-link" th:formaction="@{/cancel}" formmethod="post" th:text="#{gen.cancel}">Cancel</button>
+  <button th:fragment="cancel" type="submit" class="sakai-btn sakai-btn-ghost" th:formaction="@{/cancel}" formmethod="post" th:text="#{gen.cancel}">Cancel</button>
 </body>
 </html>

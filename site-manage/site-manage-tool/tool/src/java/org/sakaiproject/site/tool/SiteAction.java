@@ -3970,6 +3970,13 @@ public class SiteAction extends PagedResourceActionII {
 			List<String> requiredTools = new ArrayList<>(requiredToolMap.values());
 
 			List<ToolConfiguration> tools = new ArrayList<>();
+			if (page == null) {
+				log.warn("Manage Overview requested without a home page for site {}", s.getId());
+				addAlert(state, rb.getString("java.cannotedit"));
+				state.setAttribute(STATE_TEMPLATE_INDEX, SITE_INFO_TEMPLATE_INDEX);
+				MenuBuilder.buildMenuForSiteInfo(portlet, data, state, context, s, rb, siteTypeProvider, SiteInfoActiveTab.SITE_INFO);
+				return (String) getContext(data).get("template") + TEMPLATE[Integer.parseInt(SITE_INFO_TEMPLATE_INDEX)];
+			}
 			if (state.getAttribute("tools") == null) {
 				tools.addAll(page.getTools());
 			} else {
@@ -4015,6 +4022,7 @@ public class SiteAction extends PagedResourceActionII {
 			if(fromHome) {
 				context.put("back", page.getId());
 			}
+			MenuBuilder.buildMenuForSiteInfo(portlet, data, state, context, site, rb, siteTypeProvider, SiteInfoActiveTab.MANAGE_OVERVIEW);
 
 			return (String) getContext(data).get("template") + TEMPLATE[65];
 		}

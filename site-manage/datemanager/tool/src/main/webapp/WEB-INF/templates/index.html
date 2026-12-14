@@ -25,37 +25,42 @@
     <script th:src="@{/js/initDatePicker.js}"></script>
     <meta http-equiv="Content-Style-Type" content="text/css" />
 
-    <div class="page-header d-flex justify-content-between align-items-center flex-wrap gap-2">
-      <h1 class="mb-0" th:text="#{page.title}">Date Manager</h1>
-      <!-- Standard Sakai intra-tool menu chips (same pattern as Postem, Site Group Manager, …)
-           kept top-right per the T&L mockup, so Export/Import read like every other tool's actions. -->
-      <ul class="navIntraTool date-manager-actions" role="menu">
-        <li role="menuitem">
-          <span><a id="exportDates" href="#" th:href="@{/date-manager/export}" th:text="#{dateshifter.export.dates.csv}">Export Dates</a></span>
-        </li>
-        <li role="menuitem">
-          <span><a id="importDates" href="#" th:href="@{/date-manager/page/import}" th:text="#{dateshifter.import.dates.csv}">Import Dates</a></span>
-        </li>
-      </ul>
-    </div>
+    <header class="sakai-tool-header">
+      <h1 class="sakai-tool-header__title" th:text="#{page.title}">Date Manager</h1>
+      <div class="sakai-tool-header__actions sakai-no-print">
+        <div class="sakai-tool-header__secondary">
+          <a id="exportDates" class="sakai-btn sakai-btn-secondary" th:href="@{/date-manager/export}" th:text="#{dateshifter.export.dates.csv}">Export Dates</a>
+          <a id="importDates" class="sakai-btn sakai-btn-secondary" th:href="@{/date-manager/page/import}" th:text="#{dateshifter.import.dates.csv}">Import Dates</a>
+        </div>
+        <details class="sakai-overflow-menu sakai-tool-header__more">
+          <summary class="sakai-btn sakai-btn-ghost sakai-overflow-menu__toggle" th:attr="aria-label=#{dateshifter.more.actions}">
+            <span class="si si-three-dots-vertical" aria-hidden="true"></span>
+          </summary>
+          <div class="sakai-overflow-menu__panel">
+            <a th:href="@{/date-manager/export}" th:text="#{dateshifter.export.dates.csv}">Export Dates</a>
+            <a th:href="@{/date-manager/page/import}" th:text="#{dateshifter.import.dates.csv}">Import Dates</a>
+          </div>
+        </details>
+      </div>
+    </header>
 
     <form id="date-manager-form" method="POST">
-      <div class="sak-banner-error d-none" id="form-errors">
+      <div class="sakai-banner sakai-banner--error d-none" id="form-errors">
         <span th:text="#{errors.instruction}">Your update could not be saved due to the following errors:</span>
         <ul></ul>
       </div>
 
-      <div class="sak-banner-success d-none" id="form-success">
+      <div class="sakai-banner sakai-banner--success d-none" id="form-success">
         <span th:text="#{success.message}">The dates were updated successfully.</span>
       </div>
 
-      <div class="sak-banner-info d-none" id="dm-cancel-banner" aria-live="polite">
+      <div class="sakai-banner sakai-banner--info d-none" id="dm-cancel-banner" aria-live="polite">
         <span th:text="#{cancel.reverted}">All unsaved changes were discarded — dates are back to their last saved values.</span>
       </div>
 
-      <div class="sak-banner-info d-none" id="export-success">
+      <div class="sakai-banner sakai-banner--info d-none" id="export-success">
         <span th:text="#{success.export}">The dates were exported successfully. Please note the following considerations:</span>
-        <ul class="m-0">
+        <ul >
           <li th:text="#{success.export.1}">The fields marked as required cannot be left blank.</li>
           <li th:text="#{success.export.2}">The fields marked as optional can be left blank.</li>
           <li th:text="#{success.export.3}">The fields not marked as required or optional can only be modified if they already have a value or left blank if they do not.</li>
@@ -64,7 +69,7 @@
         </ul>
       </div>
 
-    <ul class="nav nav-tabs mt-3" role="tablist">
+    <ul class="nav nav-tabs" role="tablist">
       <li class="nav-item" role="presentation">
         <button class="nav-link active" id="dm-tab-items-btn" data-bs-toggle="tab" data-bs-target="#dm-tab-items" type="button" role="tab" aria-controls="dm-tab-items" aria-selected="true" th:text="#{section.items.heading}">Edit Individual Items</button>
       </li>
@@ -73,51 +78,51 @@
       </li>
     </ul>
     <div class="tab-content">
-    <div class="tab-pane fade pt-3" id="dm-tab-bulk" role="tabpanel" aria-labelledby="dm-tab-bulk-btn">
-    <p class="small mb-2" th:text="#{section.batch.help}">Pick how you want to move dates, choose which tools to apply to, and apply.</p>
+    <div class="tab-pane fade" id="dm-tab-bulk" role="tabpanel" aria-labelledby="dm-tab-bulk-btn">
+    <p class="sakai-form-help" th:text="#{section.batch.help}">Pick how you want to move dates, choose which tools to apply to, and apply.</p>
 
     <!-- Bulk tools, grouped behind a coloured accent bar. The radios show one method's panel at a
          time; the scope row picks which tool sections the apply acts on. Export/Import sit in the
          page header, top-right, since they act on the whole site rather than the in-page edits. -->
-    <div class="dm-batch-tools border-start border-4 border-primary ps-3 mb-4">
+    <div class="dm-batch-tools">
 
-    <div class="dm-bulk-mode mb-3" role="radiogroup" th:attr="aria-label=#{section.batch.heading}">
-      <label class="me-3">
+    <div class="dm-bulk-mode sakai-form-choice-group" role="radiogroup" th:attr="aria-label=#{section.batch.heading}">
+      <label class="sakai-form-choice">
         <input type="radio" name="dm-bulk-mode" value="dm-bulk-panel-shift" checked />
         <span th:text="#{section.shift.heading}" th:remove="tag">Shift dates by a number of days</span>
       </label>
-      <label class="me-3">
+      <label class="sakai-form-choice">
         <input type="radio" name="dm-bulk-mode" value="dm-bulk-panel-fit" />
         <span th:text="#{section.fit.heading}" th:remove="tag">Fit dates to a new term</span>
       </label>
-      <label>
+      <label class="sakai-form-choice">
         <input type="radio" name="dm-bulk-mode" value="dm-bulk-panel-set" />
         <span th:text="#{section.set.heading}" th:remove="tag">Set dates from term milestones</span>
       </label>
     </div>
 
     <div id="dm-bulk-panel-shift" class="dm-bulk-panel date-manager-shifter">
-      <p class="small mb-2" th:text="#{dateshifter.help}">Moves every date by the same number of days — ideal when your items are already spaced correctly relative to each other.</p>
-      <div class="date-manager-datediff mb-3">
-        <label class="form-label mb-1 d-block fw-bold" th:text="#{datediff.label}">Pick your old and new term start dates and the number of days to shift is calculated for you — or type the day count directly below.</label>
-        <div class="row g-2 align-items-end">
-          <div class="col-auto">
-            <label class="form-label mb-1 d-block" for="date-diff-from" th:text="#{datediff.from.label}">Old term start</label>
+      <p class="sakai-form-help" th:text="#{dateshifter.help}">Moves every date by the same number of days — ideal when your items are already spaced correctly relative to each other.</p>
+      <div class="date-manager-datediff">
+        <label class="sakai-form-label" th:text="#{datediff.label}">Pick your old and new term start dates and the number of days to shift is calculated for you — or type the day count directly below.</label>
+        <div class="dm-date-fields">
+          <div class="dm-date-field">
+            <label class="sakai-form-label" for="date-diff-from" th:text="#{datediff.from.label}">Old term start</label>
             <input type="text" class="form-control form-control-sm" id="date-diff-from" th:attr="aria-label=#{datediff.from.label}" />
             <input type="hidden" id="date-diff-from-hidden" />
           </div>
-          <div class="col-auto">
-            <label class="form-label mb-1 d-block" for="date-diff-to" th:text="#{datediff.to.label}">New term start</label>
+          <div class="dm-date-field">
+            <label class="sakai-form-label" for="date-diff-to" th:text="#{datediff.to.label}">New term start</label>
             <input type="text" class="form-control form-control-sm" id="date-diff-to" th:attr="aria-label=#{datediff.to.label}" />
             <input type="hidden" id="date-diff-to-hidden" />
           </div>
-          <div class="col-auto">
+          <div class="dm-date-field">
             <span id="date-diff-result" class="fw-bold" aria-live="polite" th:attr="data-template=#{datediff.result}"></span>
           </div>
         </div>
       </div>
 
-      <div class="sak-banner-error d-none" id="dateShifterError">
+      <div class="sakai-banner sakai-banner--error d-none" id="dateShifterError">
         <span th:text="#{dateshifter.error.nonnumeric}"></span>
       </div>
       <p>
@@ -130,25 +135,25 @@
     </div>
 
     <div id="dm-bulk-panel-fit" class="dm-bulk-panel date-manager-fit d-none">
-      <p class="small mb-2" th:text="#{datefit.help}">Pins your earliest dated item to the new first date, your latest to the new last date, and spreads everything in between to fit — ideal for items spaced evenly through the term. Items with no date stay blank.</p>
-      <div class="sak-banner-error d-none" id="date-fit-error">
+      <p class="sakai-form-help" th:text="#{datefit.help}">Pins your earliest dated item to the new first date, your latest to the new last date, and spreads everything in between to fit — ideal for items spaced evenly through the term. Items with no date stay blank.</p>
+      <div class="sakai-banner sakai-banner--error d-none" id="date-fit-error">
         <span th:text="#{datefit.error.range}"></span>
       </div>
-      <div class="row g-2 align-items-end">
-        <div class="col-auto">
-          <label class="form-label mb-1 d-block" for="date-fit-first" th:text="#{datefit.first.label}">Move earliest dated item to</label>
+      <div class="dm-date-fields">
+        <div class="dm-date-field">
+          <label class="sakai-form-label" for="date-fit-first" th:text="#{datefit.first.label}">Move earliest dated item to</label>
           <input type="text" class="form-control form-control-sm" id="date-fit-first" th:attr="aria-label=#{datefit.first.label}" />
           <input type="hidden" id="date-fit-first-hidden" />
           <div><small id="dm-fit-anchor-first" aria-live="polite" th:attr="data-template=#{datefit.anchor.current},data-none=#{datefit.anchor.none}"></small></div>
         </div>
-        <div class="col-auto">
-          <label class="form-label mb-1 d-block" for="date-fit-last" th:text="#{datefit.last.label}">Move latest dated item to</label>
+        <div class="dm-date-field">
+          <label class="sakai-form-label" for="date-fit-last" th:text="#{datefit.last.label}">Move latest dated item to</label>
           <input type="text" class="form-control form-control-sm" id="date-fit-last" th:attr="aria-label=#{datefit.last.label}" />
           <input type="hidden" id="date-fit-last-hidden" />
           <div><small id="dm-fit-anchor-last" aria-live="polite" th:attr="data-template=#{datefit.anchor.current},data-none=#{datefit.anchor.none}"></small></div>
         </div>
-        <div class="col-auto">
-          <label class="mb-1">
+        <div class="dm-date-field">
+          <label >
             <input type="checkbox" id="date-fit-snap" checked />
             <span th:text="#{datefit.snap.label}" th:remove="tag">Snap to weeks (keep each item's weekday &amp; time)</span>
           </label>
@@ -157,13 +162,13 @@
     </div>
 
     <div id="dm-bulk-panel-set" class="dm-bulk-panel date-manager-set d-none">
-    <p class="small mb-2" th:text="#{bulk.help}">Enter your term's key dates once — first and last day of classes, exam window — and fill whole date columns with them. Ideal when many items share the same dates.</p>
+    <p class="sakai-form-help" th:text="#{bulk.help}">Enter your term's key dates once — first and last day of classes, exam window — and fill whole date columns with them. Ideal when many items share the same dates.</p>
 
     <!-- Governs the matrix applies below only; the per-column setters in the item section headers
          carry their own "Fill Empty" checkbox instead. -->
-    <div class="date-manager-bulk-options mb-3" role="radiogroup" th:attr="aria-label=#{bulk.fill.mode.label}">
-      <span class="me-2 fw-bold" th:text="#{bulk.fill.mode.label}">When a term date fills a column:</span>
-      <label class="me-3">
+    <div class="date-manager-bulk-options sakai-form-choice-group" role="radiogroup" th:attr="aria-label=#{bulk.fill.mode.label}">
+      <span class="sakai-dm-gap fw-bold" th:text="#{bulk.fill.mode.label}">When a term date fills a column:</span>
+      <label class="sakai-dm-gap">
         <input type="radio" name="bulk-fill-mode" value="existing" checked />
         <span th:text="#{bulk.fill.mode.existing}" th:remove="tag">Only update items that already have a date (blanks stay blank)</span>
       </label>
@@ -173,10 +178,10 @@
       </label>
     </div>
 
-    <div class="date-manager-term mb-3">
+    <div class="date-manager-term">
       <p th:text="#{termdates.instructions}">Enter your new term's dates, then tick which date columns each one should fill. If two ticked rows target the same column, the lower row wins. Remember to click Save Changes at the bottom of the page.</p>
-      <div class="table-responsive">
-        <table class="table table-bordered table-sm align-middle table-datemanager-term">
+      <div class="sakai-table-wrap">
+        <table class="sakai-table sakai-table--hover table-datemanager-term">
           <thead>
             <tr>
               <th rowspan="2" class="align-bottom" th:text="#{termdates.column.header}">Term date</th>
@@ -236,7 +241,7 @@
           <tbody>
             <tr>
               <th scope="row" class="text-nowrap">
-                <label class="form-label mb-1 d-block" for="term-input-classes-start" th:text="#{termdates.classes.start}">Classes Start</label>
+                <label class="sakai-form-label" for="term-input-classes-start" th:text="#{termdates.classes.start}">Classes Start</label>
                 <input type="text" class="form-control form-control-sm term-input" id="term-input-classes-start" th:attr="aria-label=#{termdates.classes.start}" />
                 <input type="hidden" id="term-hidden-classes-start" />
               </th>
@@ -244,7 +249,7 @@
             </tr>
             <tr>
               <th scope="row" class="text-nowrap">
-                <label class="form-label mb-1 d-block" for="term-input-classes-end" th:text="#{termdates.classes.end}">Classes End</label>
+                <label class="sakai-form-label" for="term-input-classes-end" th:text="#{termdates.classes.end}">Classes End</label>
                 <input type="text" class="form-control form-control-sm term-input" id="term-input-classes-end" th:attr="aria-label=#{termdates.classes.end}" />
                 <input type="hidden" id="term-hidden-classes-end" />
               </th>
@@ -252,7 +257,7 @@
             </tr>
             <tr>
               <th scope="row" class="text-nowrap">
-                <label class="form-label mb-1 d-block" for="term-input-exam-begins" th:text="#{termdates.exam.begins}">Exam Begins</label>
+                <label class="sakai-form-label" for="term-input-exam-begins" th:text="#{termdates.exam.begins}">Exam Begins</label>
                 <input type="text" class="form-control form-control-sm term-input" id="term-input-exam-begins" th:attr="aria-label=#{termdates.exam.begins}" />
                 <input type="hidden" id="term-hidden-exam-begins" />
               </th>
@@ -260,7 +265,7 @@
             </tr>
             <tr>
               <th scope="row" class="text-nowrap">
-                <label class="form-label mb-1 d-block" for="term-input-exam-ends" th:text="#{termdates.exam.ends}">Exam Ends</label>
+                <label class="sakai-form-label" for="term-input-exam-ends" th:text="#{termdates.exam.ends}">Exam Ends</label>
                 <input type="text" class="form-control form-control-sm term-input" id="term-input-exam-ends" th:attr="aria-label=#{termdates.exam.ends}" />
                 <input type="hidden" id="term-hidden-exam-ends" />
               </th>
@@ -275,8 +280,8 @@
     <!-- Which tool sections the shift/fit Apply acts on: explicit, visible scoping in place of
          the old "tools expanded below" behaviour. Only tools present on the page render. Hidden
          for the milestone matrix, whose checkbox grid already targets tools column by column. -->
-    <div class="dm-scope mt-3 mb-2">
-      <span class="fw-bold d-block mb-1" th:text="#{bulk.scope.label}">Apply to:</span>
+    <div class="dm-scope">
+      <span class="sakai-form-label" th:text="#{bulk.scope.label}">Apply to:</span>
       <label class="d-block">
         <input type="checkbox" id="dm-scope-all" checked />
         <span th:text="#{bulk.scope.all}" th:remove="tag">All tools</span>
@@ -319,7 +324,7 @@
       </label>
     </div>
 
-    <div class="mb-2">
+    <div >
       <button type="button" class="btn dm-bulk-apply" id="dm-apply-shift" data-dm-panel="dm-bulk-panel-shift" th:text="#{bulk.apply.shift}" disabled>Apply shift</button>
       <button type="button" class="btn dm-bulk-apply d-none" id="dm-apply-fit" data-dm-panel="dm-bulk-panel-fit" th:text="#{bulk.apply.fit}" disabled>Apply fit</button>
       <button type="button" class="btn dm-bulk-apply d-none" id="dm-apply-term" data-dm-panel="dm-bulk-panel-set" th:text="#{bulk.apply.term}" disabled>Apply term dates</button>
@@ -327,7 +332,7 @@
 
     <!-- Summarises what the last apply actually did (counts, tools, skipped blanks, narrowed scope)
          since the affected grid lives on the other tab. -->
-    <div class="sak-banner-info d-none" id="dm-apply-feedback" aria-live="polite">
+    <div class="sakai-banner sakai-banner--info d-none" id="dm-apply-feedback" aria-live="polite">
       <span id="dm-apply-feedback-msg"></span>
       <span id="dm-apply-feedback-scope" class="d-none fw-bold"></span>
       <span th:text="#{bulk.applied.review}">Review the changes on the Edit Individual Items tab or with the Visual Preview below, then click Save Changes.</span>
@@ -415,18 +420,18 @@
 
       <!-- Separated from the tab content by a rule and extra space: these actions commit or
            discard the staged edits from BOTH tabs, unlike the applies inside the Bulk Edit tab. -->
-      <div class="act mt-4 pt-3 border-top">
-        <button class="btn btn-primary"
+      <div class="sakai-actions">
+        <button class="sakai-btn sakai-btn-primary"
             aria-controls="modal-confirm"
             id="submit-form-button"
             th:text="#{button.save}"
             disabled>
         </button>
-        <button type="button" class="btn"
+        <button type="button" class="sakai-btn sakai-btn-secondary"
             id="datemanager-preview"
             aria-controls="modal-calendar-preview"
             th:text="#{button.calendar.preview}">Visual Preview</button>
-        <button type="button" class="btn" id="datemanager-cancel" th:text="#{button.cancel}">Cancel</button>
+        <button type="button" class="sakai-btn sakai-btn-ghost" id="datemanager-cancel" th:text="#{button.cancel}">Cancel</button>
       </div>
 
       <span id="datemanager-confirm-description" class="visually-hidden" th:text="#{modal.confirm.description}"></span>
@@ -442,9 +447,9 @@
               <p th:text="#{modal.confirm.instruction}">You are about to modify the following course dates:</p>
               <ul id="modified-dates"></ul>
             </div>
-            <div class="modal-footer act">
-              <button type="button" class="btn btn-primary" id="modal-btn-confirm" th:text="#{button.save}">Save Changes</button>
-              <button type="button" class="btn btn-secondary" id="modal-btn-cancel" th:text="#{button.cancel}">Cancel</button>
+            <div class="modal-footer sakai-modal__footer sakai-actions">
+              <button type="button" class="sakai-btn sakai-btn-primary" id="modal-btn-confirm" th:text="#{button.save}">Save Changes</button>
+              <button type="button" class="sakai-btn sakai-btn-ghost" id="modal-btn-cancel" th:text="#{button.cancel}">Cancel</button>
             </div>
           </div>
         </div>

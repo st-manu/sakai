@@ -1,3 +1,4 @@
+#parse("/vm/sitesetup/siteinfo_macros.vm")
 ##<!-- $Header: /cvs/sakai2/legacy/tools/src/webapp/vm/sitesetup/chef_site-siteInfo-editAccess.vm,v 1.3 2005/05/15 17:05:00 gsilver.umich.edu Exp $ -->
 ## Site list Sites list on worksite setup home page
 #javascript("/library/js/lang-datepicker/lang-datepicker.js")
@@ -142,19 +143,11 @@
 	});
 // -->	
 </script>
-<div class ="portletBody">
-	#if($menu)#toolbar($menu)#end
-
-    ##  header for manage access page
-	<div class="page-header">
-		#if (!$!site)
-			<h1>$tlang.getString("ediacc.other.setsitacc")</h1>
-		#else
-			<h1>$tlang.getString("java.siteaccess")</h1>
-		#end
-    </div>
+<div class="portletBody sakai-tool-body">
+#set($siteInfoViewTitle = $tlang.getString("java.siteaccess"))
+#siteInfoHeader($siteInfoViewTitle)
 	#if ($alertMessage)
-		<div class="sak-banner-error">$tlang.getString("ediacc.alert") $alertMessage</div>
+		<div class="sakai-banner sakai-banner--error" role="alert">$tlang.getString("ediacc.alert") $alertMessage</div>
 		<div class="clear"></div>
 	#end
 	<form name="editParticipantForm" action="#toolForm("SiteAction")" method="post">
@@ -170,12 +163,14 @@
 					$statusLabel
 				</div>
 		#end
-		<h4>$tlang.getString("ediacc.availability")</h4>
-		<p id="site_status_inst">
+		<div class="sakai-form-section">
+		<h4 class="sakai-form-section__title">$tlang.getString("ediacc.availability")</h4>
+		<p class="sakai-form-help" id="site_status_inst">
 			$tlang.getString("ediacc.pubyousit")
 		</p>
+		<div class="sakai-form-choice-group">
 		#if ($sitetype == "course")
-			<div id="autosection" >
+			<div id="autosection" class="sakai-form-choice">
 				<input type="radio" id="autoPublishing" name="publishType" value="auto" onclick="autoOrManual('auto')" #if($publishType == "auto") checked="checked"#end />
 				<div class="publish-type-label">
 					<label for="autoPublishing">
@@ -210,7 +205,7 @@
 				</div>
 			</div>
 		#end
-		<div id="datesection" >
+		<div id="datesection" class="sakai-form-choice">
 			<input type="radio" id="datePublishing" name="publishType" value="scheduled" onclick="autoOrManual('scheduled')" #if($publishType == "scheduled") checked="checked"#end />
 			<div class="publish-type-label">
 				<label for="datePublishing">
@@ -225,7 +220,7 @@
 					<div class="accessDatepickers scheduleSubsection">
 						<label for="startdate">$tlang.getString("ediacc.startdate")</label>
 						<div>
-							<input id="startdate" name="startdateAuto" class="form-control custom-datepicker" #if($publishDate) value="$readablePublishDate" #end />
+							<input id="startdate" name="startdateAuto" class="sakai-form-control custom-datepicker" #if($publishDate) value="$readablePublishDate" #end />
 							#if($sitetype == "course")
 								<a href="javascript:void(0);" id="publishScheduleDefault" onclick="defaultDates('publish')" >$tlang.getString("ediacc.defaultdate")</a>
 							#end
@@ -234,7 +229,7 @@
 					<div class="accessDatepickers scheduleSubsection">
 						<label for="enddate">$tlang.getString("ediacc.enddate")</label>
 						<div>
-							<input id="enddate" name="enddateAuto" class="form-control custom-datepicker" #if($unpublishDate) value="$readableUnpublishDate" #end />
+							<input id="enddate" name="enddateAuto" class="sakai-form-control custom-datepicker" #if($unpublishDate) value="$readableUnpublishDate" #end />
 							#if($sitetype == "course")
 								<a href="javascript:void(0);" id="unpublishScheduleDefault" onclick="defaultDates('unpublish')" >$tlang.getString("ediacc.defaultdate")</a>
 							#end
@@ -249,7 +244,7 @@
 				</div>
 			</div>
 		</div>
-		<div id="manualsection" >
+		<div id="manualsection" class="sakai-form-choice">
 			<input id="manualPublishing" type="radio" name="publishType" value="manual" onclick="autoOrManual('manual')" #if($publishType == "manual") checked="checked"#end />
 			<div class="publish-type-label">
 				<label for="manualPublishing">
@@ -260,21 +255,19 @@
 						$tlang.getString("ediacc.manually")
 					</em>
 				</p>
-				<div id="manualsection-options">
-					<div>
+				<div id="manualsection-options" class="sakai-form-choice-group">
+					<label class="sakai-form-choice" for="publish">
 						<input type="radio" name="publishunpublish" id="publish" value="true" #if($published) checked="checked"#end onclick="checkPublish(this.checked);" aria-describedby="site_status_inst" />
-						<label class="publishOptionLabel" for="publish">
-							$tlang.getString("ediacc.pubsit")
-						</label>
-					</div>
-					<div>
+						<span class="publishOptionLabel">$tlang.getString("ediacc.pubsit")</span>
+					</label>
+					<label class="sakai-form-choice" for="unpublish">
 						<input type="radio" name="publishunpublish" id="unpublish" value="false" #if(!$published) checked="checked"#end onclick="checkUnpublish(this.checked);" aria-describedby="site_status_inst" />
-						<label class="publishOptionLabel" for="unpublish">
-							$tlang.getString("ediacc.unpubsit")
-						</label>
-					</div>
+						<span class="publishOptionLabel">$tlang.getString("ediacc.unpubsit")</span>
+					</label>
 				</div>
 			</div>
+		</div>
+		</div>
 		</div>
 		</fieldset>
 		## END site status ##
@@ -285,23 +278,21 @@
 				<h4>$tlang.getString("ediacc.addit")</h4>
 			</legend>
  			<p>$tlang.getString("ediacc.additin")</p>
+			<div class="sakai-form-choice-group sakai-form-choice-group--columns">
 			#foreach($roleGroup in $additionalRoleGroups)
 				#if ($roleGroup.size > 0)
-					<fieldset style="float: left; width: 20em;">
-						<legend><h4>$roleGroup.name</h4></legend>
+					<fieldset class="sakai-form-section">
+						<legend class="sakai-form-section__title">$roleGroup.name</legend>
 						#foreach($role in $roleGroup.roles)
-							<p class="checkbox indnt1">
-								<label>
-									<input name="role$role.id" type="checkbox" value="true" #if($role.granted)checked="true"#end #if(!$role.editable)disabled="true"#end>
-									$role.name
-								</label>
-							</p>
+							<label class="sakai-form-choice">
+								<input name="role$role.id" type="checkbox" value="true" #if($role.granted)checked="true"#end #if(!$role.editable)disabled="true"#end>
+								$role.name
+							</label>
 						#end
 					</fieldset>
 				#end
 			#end
-			<div class="clear"></div>
-			</p>
+			</div>
         </fieldset>
         #end
         ## END Additional Access ##
@@ -328,17 +319,17 @@
 			#end
 		#end
 		<div id="publicChangeableDiv" $publicChangeableDivDisplay >
-			<p  id="site_vis_inst">
+			<p class="sakai-form-help" id="site_vis_inst">
 				$tlang.getString("ediacc.vis.instr")
 				#if(!$!site)$tlang.getString("ediacc.gloacc2")#end
 			</p>
-			<div class="radio">
+			<div class="sakai-form-choice">
 				<label for="access_public">
 					<input type="radio" name="include" id="access_public" value="true" #if($!include)checked="checked"#end aria-describedby="site_vis_inst" />
 					$tlang.getString("ediacc.dismysit")
 				</label>
 			</div>
-			<div class="radio">
+			<div class="sakai-form-choice">
 				<label for="access_private">
 					<input type="radio" name="include" id="access_private" value="false" #if(!$!include)checked="checked"#end aria-describedby="site_vis_inst" />
 					$tlang.getString("ediacc.pri")
@@ -374,7 +365,7 @@
 			#set($globalAccessNoDivDisplay='style="display:block"')
 		#end 
 		<div id="globalAccessDiv" $globalAccessDivDisplay>
-			<p id="site_glob_inst">
+			<p class="sakai-form-help" id="site_glob_inst">
 				$tlang.getString("ediacc.gloacc1")
 				#if(!$!site)$tlang.getString("ediacc.gloacc2")#end
 				<br />
@@ -383,7 +374,7 @@
 				$tlang.getString("ediacc.yousitcan")
 			</p>
 			## set site joinable and joiner role
-			<div class="radio">
+			<div class="sakai-form-choice">
 				<label for="unjoinable">
 					<input type="radio" name="joinable" id="unjoinable" value="false" #if (!$joinable) checked="checked"#end 
 				      onclick="this.checked ? document.getElementById('joinerrole').style.display='none' : document.getElementById('joinerrole').style.display='block'; validatePage(); utils.resizeFrame();"
@@ -391,7 +382,7 @@
 					$tlang.getString("ediacc.cannotbejoi")
 				</label>
 			</div>
-			<div class="radio">
+			<div class="sakai-form-choice">
 				<label for="joinable">
 				     <input type="radio" name="joinable" id="joinable" value="true" #if ($joinable) checked="checked"#end 
 				            onclick="this.checked ? document.getElementById('joinerrole').style.display='block' : document.getElementById('joinerrole').style.display='none'; validatePage(); utils.resizeFrame();"
@@ -400,13 +391,13 @@
 				</label>
 			</div>
 			<div id="joinerrole" #if ($joinable) style="display: block;" #else  style="display: none;" #end>
-				<div class="sak-banner-warn indnt3" style="width:60%">$tlang.getString("ediacc.yousitcan.warn")</div>
+				<div class="sakai-banner sakai-banner--warn indnt3" style="width:60%">$tlang.getString("ediacc.yousitcan.warn")</div>
 				<p class="checkbox indnt3">
 					<label for="joinerRole">
 							<span class="reqStar" id="joinreqStar">*</span>
 							#if ($alertMessage)<span class="highlight"> $tlang.getString("ediacc.rolforpep")</span> #else  $tlang.getString("ediacc.rolforpep") #end
 					</label>
-					<select name="joinerRole" id="joinerRole">
+					<select name="joinerRole" id="joinerRole" class="sakai-form-control">
 						<option value="">$tlang.getString("ediacc.plesel")</option>
 						#foreach($r in $roles)
 							#if (!$r.isProviderOnly())
@@ -432,17 +423,17 @@
 				## SAK-24423 - joinable site settings - joiner group
 				#if( $joinGroupEnabled || $joinGroupEnabledLocalDisabledGlobal )
 					<p class="checkbox indnt6">
-						<label for="selectJoinerGroup" #if( !$joinGroupEnabled || $joinGroupEnabledLocalDisabledGlobal ) class="instruction" #end>
+						<label for="selectJoinerGroup" #if( !$joinGroupEnabled || $joinGroupEnabledLocalDisabledGlobal ) class="sakai-form-help" #end>
 							$tlang.getString( "ediacc.joinToGroup" )
 						</label>
-						<select name="selectJoinerGroup" id="selectJoinerGroup" #if( !$joinGroupEnabled || $joinGroupEnabledLocalDisabledGlobal ) disabled #end >
+						<select name="selectJoinerGroup" id="selectJoinerGroup" class="sakai-form-control" #if( !$joinGroupEnabled || $joinGroupEnabledLocalDisabledGlobal ) disabled #end >
 							<option value="noSelection" #if( $joinerGroup == "noSelection" ) selected="selected" #end>$tlang.getString( "ediacc.joinGroupNoSelection" )</option>
 							#foreach( $group in $siteGroups )
 								<option value="$group.Id" #if( $group.Id == $joinerGroup ) selected="selected" #end>$group.title</option>
 							#end
 						</select>
 						#if( $joinGroupEnabledLocalDisabledGlobal )
-							<p class="indnt7 sak-banner-info">$tlang.getString( "ediacc.groupEnabledLocalDiabledGlobal" )</p>
+							<p class="indnt7 sakai-banner sakai-banner--info">$tlang.getString( "ediacc.groupEnabledLocalDiabledGlobal" )</p>
 						#end
 					</p>
 				#end
@@ -453,12 +444,12 @@
 						<input name="chkJoinExcludeFromPublicList" id="chkJoinExcludeFromPublicList" type="checkbox"
 							#if( $joinExcludeFromPublicList ) checked="checked" #end
 							#if( !$joinExcludeFromPublicListEnabled || $joinExcludeEnabledLocalDisabledGlobal ) disabled #end />
-						<label for="chkJoinExcludeFromPublicList" #if( !$joinExcludeFromPublicListEnabled || $joinExcludeEnabledLocalDisabledGlobal ) class="instruction" #end>
+						<label for="chkJoinExcludeFromPublicList" #if( !$joinExcludeFromPublicListEnabled || $joinExcludeEnabledLocalDisabledGlobal ) class="sakai-form-help" #end>
 							$tlang.getString( "ediacc.joinExcludeFromPublic" )
 						</label>
 					</p>
 					#if( $joinExcludeEnabledLocalDisabledGlobal )
-						<p class="indnt7 sak-banner-info">$tlang.getString( "ediacc.excludeEnabledLocalDisabledGlobal" )</p>
+						<p class="indnt7 sakai-banner sakai-banner--info">$tlang.getString( "ediacc.excludeEnabledLocalDisabledGlobal" )</p>
 					#end
 				#end
 				
@@ -470,16 +461,16 @@
 							: document.getElementById('joinerAccountTypes').style.display='none'; utils.resizeFrame(); validatePage();"
 							#if( $joinLimitByAccountType ) checked="checked" #end
 							#if( !$joinLimitAccountTypesEnabled || $joinLimitEnabledLocalDisabledGlobal ) disabled #end />
-						<label for="chkJoinLimitByAccountType" #if( !$joinLimitAccountTypesEnabled || $joinLimitEnabledLocalDisabledGlobal ) class="instruction" #end>
+						<label for="chkJoinLimitByAccountType" #if( !$joinLimitAccountTypesEnabled || $joinLimitEnabledLocalDisabledGlobal ) class="sakai-form-help" #end>
 							$tlang.getString( "ediacc.joinLimitByAccountType" )
 						</label>
 					</p>
-					<p id="joinLimitInfoDiv" class="sak-banner-info indnt6" style="display:none">
+					<p id="joinLimitInfoDiv" class="sakai-banner sakai-banner--info indnt6" style="display:none">
 						$tlang.getString("ediacc.selectAtLeastOneAccountType")
 					</p>
 					
 					#if( $joinLimitEnabledLocalDisabledGlobal )
-						<p class="indnt7 sak-banner-info">$tlang.getString( "ediacc.limitEnabledLocalDisabledGlobal" )</p>
+						<p class="indnt7 sakai-banner sakai-banner--info">$tlang.getString( "ediacc.limitEnabledLocalDisabledGlobal" )</p>
 					#end
 					
 					<div class="indnt6" id="joinerAccountTypes" #if( $joinLimitByAccountType ) style="display:block" #else  style="display:none" #end>
@@ -497,14 +488,14 @@
 												disabled
 											#end
 										/>
-										<label for="chkJoin-$accType.type" #if( $joinLimitEnabledLocalDisabledGlobal ) class="instruction" #end>
+										<label for="chkJoin-$accType.type" #if( $joinLimitEnabledLocalDisabledGlobal ) class="sakai-form-help" #end>
 											$accType.label
 										</label>
 									</p>
 								#end
 							#end
 	
-							<p class="checkbox #if( $joinLimitEnabledLocalDisabledGlobal ) instruction #end">
+							<p class="checkbox #if( $joinLimitEnabledLocalDisabledGlobal ) sakai-form-help #end">
 								$category
 								#foreach( $accType in $joinableAccountTypes )
 									#if( $accType.category == $category )
@@ -520,7 +511,7 @@
 													disabled
 												#end
 											/>
-											<label for="chkJoin-$checkboxName" #if( $joinLimitEnabledLocalDisabledGlobal ) class="instruction" #end>
+											<label for="chkJoin-$checkboxName" #if( $joinLimitEnabledLocalDisabledGlobal ) class="sakai-form-help" #end>
 												$accType.label
 											</label>
 										</p>
@@ -549,11 +540,12 @@
 				<legend>
 				<h4>$tlang.getString("daAccess.header")</h4>
 				</legend>
-				<div class="instruction">
+				<div class="sakai-form-help">
 					$tlang.getString("daAccess.instructions")
 				</div>
 				<br/>
-				<table id="viewDAAccessUsersTable" class = "listHier lines" cellspacing="0" border="0" style="width: auto">
+				<div class="sakai-table-wrap">
+				<table id="viewDAAccessUsersTable" class="sakai-table sakai-table--hover sakai-table--stack" cellspacing="0">
 					<tr>
 						<th>$tlang.getString("daAccess.tableheader.name")</th>
 						<th>$tlang.getString("daAccess.tableheader.eid")</th>
@@ -562,6 +554,7 @@
 						<th>$tlang.getString("daAccess.tableheader.restrictedTools")</th>
 					</tr>
 				</table>
+				</div>
 				<br/>
 				<br/>
 				</fieldset>
@@ -576,10 +569,10 @@
 			<legend>
 			<h4>$tlang.getString("shopping.header")</h4>
 			</legend>
-			<div class="instruction" id="editShoppingInstructions" name="editShoppingInstructions">
+			<div class="sakai-form-help" id="editShoppingInstructions" name="editShoppingInstructions">
 				$tlang.getString("shopping.instructions")
 			</div>
-			<div class="instruction" id="viewShoppingInstructions" name="viewShoppingInstructions" style="display: none">
+			<div class="sakai-form-help" id="viewShoppingInstructions" name="viewShoppingInstructions" style="display: none">
 				$tlang.getString("shopping.instructions.view")
 			</div>
 			<div class="indnt1">
@@ -622,7 +615,7 @@
 					<td style="vertical-align:top;">
 						<label for="showAuthTools">$tlang.getString("shopping.showTools.label"): </label>
 						<br/>
-						<span id="shoppingToolsWarning" class="bi bi-exclamation-triangle" aria-hidden="true" style="display:none"></span>
+						<span id="shoppingToolsWarning" class="si si-warning" aria-hidden="true" style="display:none"></span>
 					</td>
 					<td>
 						<div id="shoppingtabs">
@@ -644,7 +637,7 @@
 					</td>
 				</tr>
 				</table>
-				<span class="sak-banner-warn" id="showToolsWarning" style="display:none">$tlang.getString("shopping.showTools.warning")</span>
+				<span class="sakai-banner sakai-banner--warn" role="status" id="showToolsWarning" style="display:none">$tlang.getString("shopping.showTools.warning")</span>
 			</div>
 			</fieldset>
 			</div>
@@ -656,15 +649,15 @@
 		<input type="hidden" name="continue" value="$!continue" />
 		<input type="hidden" name="back" value="$!backIndex" />
 		<input type="hidden" name="templateIndex" value="$!templateIndex" />
-		<div class ="act">
+		<div class="sakai-actions">
 			#if($!site)
 				<input type="submit" accesskey="s" id="updateButton"
-					class="active" name="eventSubmit_doUpdate_site_access" value="$tlang.getString("ediacc.upd")" />
-				<input type="submit" accesskey="x"  name="eventSubmit_doCancel" value="$tlang.getString("ediacc.can")" />
+					class="sakai-btn sakai-btn-primary" name="eventSubmit_doUpdate_site_access" value="$tlang.getString("ediacc.upd")" />
+				<input type="submit" accesskey="x" class="sakai-btn sakai-btn-ghost" name="eventSubmit_doCancel" value="$tlang.getString("ediacc.can")" />
 			#else
-				<input type="submit" accesskey="s" id="continueButton" class="active" name="eventSubmit_doUpdate_site_access" #if ($!basedOnTemplate) value="$tlang.getString('sitetype.done')" #else value="$tlang.getString('ediacc.con')" #end />
-				<input type="submit" accesskey="b" name="eventSubmit_doBack" value="$tlang.getString("ediacc.bac")" />
-				<input type="submit" accesskey="x" name="eventSubmit_doCancel_create" value="$tlang.getString("ediacc.can")" />
+				<input type="submit" accesskey="s" id="continueButton" class="sakai-btn sakai-btn-primary" name="eventSubmit_doUpdate_site_access" #if ($!basedOnTemplate) value="$tlang.getString('sitetype.done')" #else value="$tlang.getString('ediacc.con')" #end />
+				<input type="submit" accesskey="b" class="sakai-btn sakai-btn-secondary" name="eventSubmit_doBack" value="$tlang.getString("ediacc.bac")" />
+				<input type="submit" accesskey="x" class="sakai-btn sakai-btn-ghost" name="eventSubmit_doCancel_create" value="$tlang.getString("ediacc.can")" />
 			#end
 		</div>
 		<input type="hidden" name="sakai_csrf_token" value="$sakai_csrf_token" />

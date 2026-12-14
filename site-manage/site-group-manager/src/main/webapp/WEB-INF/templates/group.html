@@ -3,110 +3,92 @@
 <head th:replace="~{fragments/common :: head}" />
 <body>
   <div th:replace="~{fragments/common :: scripts}" />
-  <div class="portletBody">
+  <div class="portletBody sakai-tool-body">
+    <header class="sakai-tool-header">
+      <h1 class="sakai-tool-header__title" th:if="${groupForm.groupId == null}" th:text="#{groups.header.new}">Create New Group</h1>
+      <h1 class="sakai-tool-header__title" th:if="${groupForm.groupId != null}" th:text="#{groups.header.edit}">Edit Group</h1>
+    </header>
     <div id="menu" th:insert="~{fragments/menus :: main (group)}" />
-    <div>
-      <h1 th:if="${groupForm.groupId == null}" th:text="#{groups.header.new}"></h1>
-      <h1 th:if="${groupForm.groupId != null}" th:text="#{groups.header.edit}"></h1>
-    </div>
-    <div class="row">
-      <div class="col-sm-8">
-        <div class="sak-banner-error" th:if="${errorMessage != null}" th:text="${errorMessage}"></div>
-        <p th:text="#{groups.instruction}"></p>
-      </div>
-    </div>
+    <div class="sakai-banner sakai-banner--error" role="alert" th:if="${errorMessage != null}" th:text="${errorMessage}"></div>
+    <p class="sakai-form-help" th:text="#{groups.instruction}"></p>
     <form id="creategroup-form" action="#" th:action="@{/saveGroup}" th:object="${groupForm}" method="post">
       <input type="hidden" id="groupId" name="groupId" th:field="*{groupId}"/>
       <input type="hidden" id="filterByGroupId" name="filterByGroupId" th:field="*{filterByGroupId}" th:if="${!groupFilterEnabled}" />
-      <div class="row mb-2">
-        <div class="col-sm-8">
-          <label for="groupTitle" class="form-control-label block" th:text="|* #{groups.title}|">* Group Title</label>
-          <input name="groupTitle" id="groupTitle" type="text" th:field="*{groupTitle}" size="50" maxlength="99" class="form-control" th:placeholder="#{groups.title}" required="required"/>
+      <section class="sakai-form-section">
+        <div class="sakai-form-field">
+          <label for="groupTitle" class="sakai-form-label required" th:text="#{groups.title}">Group Title</label>
+          <input name="groupTitle" id="groupTitle" type="text" th:field="*{groupTitle}" size="50" maxlength="99" class="sakai-form-control" th:placeholder="#{groups.title}" required="required"/>
         </div>
-      </div>
-      <div class="row mb-2">
-        <div class="col-sm-8">
-          <label for="groupDescription" class="form-control-label block" th:text="#{groups.description}">Description</label>
-          <textarea name="groupDescription" class="form-control" rows="10" cols="80" th:field="*{groupDescription}" th:placeholder="#{groups.description}"></textarea>
+        <div class="sakai-form-field">
+          <label for="groupDescription" class="sakai-form-label" th:text="#{groups.description}">Description</label>
+          <textarea name="groupDescription" class="sakai-form-control" rows="10" cols="80" th:field="*{groupDescription}" th:placeholder="#{groups.description}"></textarea>
         </div>
-      </div>
-      <div class="mb-2">
-        <label for="groupAllowViewMembership" class="form-control-label block">
-          <input id="groupAllowViewMembership" class="form-check-input" type="checkbox" th:field="*{groupAllowViewMembership}" th:checked="${groupForm.groupAllowViewMembership}"/>
-          <span th:text="#{groups.allowviewmembership}"></span>
-        </label>
-      </div>
-      <div class="row" th:if="${!joinableSetList.isEmpty()}">
-        <div class="col-sm-8">
-          <label for="groupJoinableSet" class="form-control-label block" th:text="#{groups.joinableset}">Joinable Set</label>
-          <select class="form-control" id="groupJoinableSet" th:field="*{joinableSetName}">
+        <div class="sakai-form-field">
+          <div class="sakai-form-choice-group">
+            <label class="sakai-form-choice" for="groupAllowViewMembership">
+              <input id="groupAllowViewMembership" type="checkbox" th:field="*{groupAllowViewMembership}" th:checked="${groupForm.groupAllowViewMembership}"/>
+              <span th:text="#{groups.allowviewmembership}"></span>
+            </label>
+          </div>
+        </div>
+        <div class="sakai-form-field" th:if="${!joinableSetList.isEmpty()}">
+          <label for="groupJoinableSet" class="sakai-form-label" th:text="#{groups.joinableset}">Joinable Set</label>
+          <select class="sakai-form-control" id="groupJoinableSet" th:field="*{joinableSetName}">
             <option value="" th:text="#{groups.none}">
             <option th:each="joinableSet : ${joinableSetList}" th:value="${joinableSet}" th:text="${joinableSet}">
           </select>
         </div>
-      </div>
-      <div id="joinableOptionsDiv" class="row" th:if="${!joinableSetList.isEmpty()}">
-        <div class="col-sm-8">
-          <div class="card mb-3 p-3">
-            <div class="form-check">
-              <label for="groupAllowPreviewMembership" class="form-control-label block">
-                <input id="groupAllowPreviewMembership" class="form-check-input" type="checkbox" th:field="*{groupAllowPreviewMembership}" th:checked="${groupForm.groupAllowPreviewMembership}"/>
-                <span th:text="#{groups.joinableset.allowpreviewmembership}"></span>
-              </label>
-            </div>
-            <div class="form-check">
-              <label for="groupUnjoinable" class="form-control-label block">
-                <input id="groupUnjoinable" class="form-check-input" type="checkbox" th:field="*{groupUnjoinable}" th:checked="${groupForm.groupUnjoinable}"/>
-                <span th:text="#{groups.joinableset.allowunjoin}"></span>
-              </label>
-            </div>
-            <div class="block">
-              <label for="joinableSetNumOfMembers" class="form-control-label" th:text="#{groups.joinableset.maxmembers}">Max members:</label>
-              <a class="si si-info-circle joinableset-popover" tabindex="0" data-bs-placement="bottom" role="button" data-bs-toggle="popover" data-bs-trigger="focus" data-bs-html="true" th:attr="aria-label=#{groups.more.info}, data-bs-content=''+#{groups.joinableset.maxmembers.info}+''"></a>
-            </div>
-            <input name="joinableSetNumOfMembers" id="joinableSetNumOfMembers" type="number" th:field="*{joinableSetNumOfMembers}" min="1" max="999" class="form-control"/>
+        <div id="joinableOptionsDiv" th:if="${!joinableSetList.isEmpty()}">
+          <div class="sakai-form-choice-group">
+            <label class="sakai-form-choice" for="groupAllowPreviewMembership">
+              <input id="groupAllowPreviewMembership" type="checkbox" th:field="*{groupAllowPreviewMembership}" th:checked="${groupForm.groupAllowPreviewMembership}"/>
+              <span th:text="#{groups.joinableset.allowpreviewmembership}"></span>
+            </label>
+            <label class="sakai-form-choice" for="groupUnjoinable">
+              <input id="groupUnjoinable" type="checkbox" th:field="*{groupUnjoinable}" th:checked="${groupForm.groupUnjoinable}"/>
+              <span th:text="#{groups.joinableset.allowunjoin}"></span>
+            </label>
           </div>
-        </div>
-        <div class="col-sm-8">
-          <div class="form-check block">
-            <label for="groupJoinableShowAllUsers" class="form-control-label">
-              <input id="groupJoinableShowAllUsers" class="form-check-input" type="checkbox" th:field="*{groupJoinableShowAllUsers}" th:checked="${groupForm.groupJoinableShowAllUsers}"/>
+          <div class="sakai-form-field">
+            <label for="joinableSetNumOfMembers" class="sakai-form-label" th:text="#{groups.joinableset.maxmembers}">Max members:</label>
+            <a class="si si-info joinableset-popover" tabindex="0" data-bs-placement="bottom" role="button" data-bs-toggle="popover" data-bs-trigger="focus" data-bs-html="true" th:attr="aria-label=#{groups.more.info}, data-bs-content=''+#{groups.joinableset.maxmembers.info}+''"></a>
+            <input name="joinableSetNumOfMembers" id="joinableSetNumOfMembers" type="number" th:field="*{joinableSetNumOfMembers}" min="1" max="999" class="sakai-form-control"/>
+          </div>
+          <div class="sakai-form-choice-group">
+            <label class="sakai-form-choice" for="groupJoinableShowAllUsers">
+              <input id="groupJoinableShowAllUsers" type="checkbox" th:field="*{groupJoinableShowAllUsers}" th:checked="${groupForm.groupJoinableShowAllUsers}"/>
               <span th:text="#{groups.joinableset.show.all}">Show all site participants, even if they already joined a group of this joinable set</span>
             </label>
-            <a class="si si-info-circle joinableset-popover" tabindex="0" data-bs-placement="bottom" role="button" data-bs-toggle="popover" data-bs-trigger="focus" data-bs-html="true" th:attr="aria-label=#{groups.more.info}, data-bs-content=''+#{groups.joinableset.show.all.info}+''"></a>
+            <a class="si si-info joinableset-popover" tabindex="0" data-bs-placement="bottom" role="button" data-bs-toggle="popover" data-bs-trigger="focus" data-bs-html="true" th:attr="aria-label=#{groups.more.info}, data-bs-content=''+#{groups.joinableset.show.all.info}+''"></a>
           </div>
         </div>
-      </div>
-      <div class="row" th:if="${groupFilterEnabled && (!groupList.isEmpty() || !sectionList.isEmpty())}">
-        <div class="col-sm-8">
-          <label for="groupMembershipFilter" class="form-control-label block" th:text="#{groups.filter.membership}">Filter membership</label>
-          <select class="form-control" id="groupMembershipFilter" th:field="*{filterByGroupId}">
+        <div class="sakai-form-field" th:if="${groupFilterEnabled && (!groupList.isEmpty() || !sectionList.isEmpty())}">
+          <label for="groupMembershipFilter" class="sakai-form-label" th:text="#{groups.filter.membership}">Filter membership</label>
+          <select class="sakai-form-control" id="groupMembershipFilter" th:field="*{filterByGroupId}">
             <option value="" th:text="#{groups.none}">
             <option th:each="group : ${groupList}" th:value="${group.id}" th:text="|#{groups.filter.membership.group} ${group.title}|">
             <option th:each="section : ${sectionList}" th:value="${section.id}" th:text="|#{groups.filter.membership.section} ${section.title}|">
           </select>
         </div>
-      </div>
-      <div class="row">
-          <div class="col-sm-8">
-            <label for="groupMembers" class="form-control-label block" th:text="#{groups.assigned.members}">Assigned Members</label>
-            <select name="groupMembers" th:field="*{groupMembers}" id="groupMembers" class="form-control" multiple="multiple">
-              <optgroup th:if="${!siteRoleList.isEmpty()}" th:label="#{groups.picker.roles}">
-                <option th:selected="${groupForm.groupMembers != null && groupForm.groupMembers.contains(siteRole.id)}" th:each="siteRole : ${siteRoleList}" th:value="${siteRole.id}" th:text="|#{groups.role} ${siteRole.id}|"></option>
-              </optgroup>
-              <optgroup th:if="${!sectionList.isEmpty()}" th:label="#{groups.picker.sections}">
-                <option th:selected="${groupForm.groupMembers != null && groupForm.groupMembers.contains(siteSection.title)}" th:each="siteSection : ${sectionList}" th:value="${siteSection.title}" th:text="|#{groups.section} ${siteSection.title}|"></option>
-              </optgroup>
-              <optgroup th:if="${!selectableMemberList.isEmpty()}" th:label="#{groups.picker.members}">
-                <option th:attr="data-name=${siteMember.displayName},data-username=${siteMember.eid}" th:selected="${groupForm.groupMembers != null && groupForm.groupMembers.contains(siteMember.id)}" th:each="siteMember : ${selectableMemberList}" th:value="${siteMember.id}" th:text="|${siteMember.sortName} (${siteMember.eid})|"></option>
-              </optgroup>
-            </select>
-          </div>
-      </div>
-      <div class="act">
-        <input th:if="${groupForm.groupId == null}" accesskey="s" disabled="disabled" id="create-group-submit-button" type="submit" class="active" th:value="#{groups.button.create}">
-        <input th:if="${groupForm.groupId != null}" accesskey="s" id="save-group-submit-button" type="submit" class="active" th:value="#{groups.button.save}">
-        <button type="button" class="btn btn-link" th:data-url="@{/}" accesskey="x" id="create-group-cancel-button" th:text="#{groups.button.cancel}">Cancel</button>
+        <div class="sakai-form-field">
+          <label for="groupMembers" class="sakai-form-label" th:text="#{groups.assigned.members}">Assigned Members</label>
+          <select name="groupMembers" th:field="*{groupMembers}" id="groupMembers" class="sakai-form-control" multiple="multiple">
+            <optgroup th:if="${!siteRoleList.isEmpty()}" th:label="#{groups.picker.roles}">
+              <option th:selected="${groupForm.groupMembers != null && groupForm.groupMembers.contains(siteRole.id)}" th:each="siteRole : ${siteRoleList}" th:value="${siteRole.id}" th:text="|#{groups.role} ${siteRole.id}|"></option>
+            </optgroup>
+            <optgroup th:if="${!sectionList.isEmpty()}" th:label="#{groups.picker.sections}">
+              <option th:selected="${groupForm.groupMembers != null && groupForm.groupMembers.contains(siteSection.title)}" th:each="siteSection : ${sectionList}" th:value="${siteSection.title}" th:text="|#{groups.section} ${siteSection.title}|"></option>
+            </optgroup>
+            <optgroup th:if="${!selectableMemberList.isEmpty()}" th:label="#{groups.picker.members}">
+              <option th:attr="data-name=${siteMember.displayName},data-username=${siteMember.eid}" th:selected="${groupForm.groupMembers != null && groupForm.groupMembers.contains(siteMember.id)}" th:each="siteMember : ${selectableMemberList}" th:value="${siteMember.id}" th:text="|${siteMember.sortName} (${siteMember.eid})|"></option>
+            </optgroup>
+          </select>
+        </div>
+      </section>
+      <div class="sakai-actions">
+        <input th:if="${groupForm.groupId == null}" accesskey="s" disabled="disabled" id="create-group-submit-button" type="submit" class="sakai-btn sakai-btn-primary" th:value="#{groups.button.create}">
+        <input th:if="${groupForm.groupId != null}" accesskey="s" id="save-group-submit-button" type="submit" class="sakai-btn sakai-btn-primary" th:value="#{groups.button.save}">
+        <button type="button" class="sakai-btn sakai-btn-ghost" th:data-url="@{/}" accesskey="x" id="create-group-cancel-button" th:text="#{groups.button.cancel}">Cancel</button>
       </div>
     </form>
   </div>

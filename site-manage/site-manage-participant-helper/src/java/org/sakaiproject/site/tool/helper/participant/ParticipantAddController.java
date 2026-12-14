@@ -200,9 +200,9 @@ public class ParticipantAddController {
 
         public String bannerClass() {
             return switch (severity) {
-                case ERROR -> "sak-banner-error";
-                case WARNING -> "sak-banner-warn";
-                case INFO -> "sak-banner-info";
+                case ERROR -> "sakai-banner sakai-banner--error";
+                case WARNING -> "sakai-banner sakai-banner--warn";
+                case INFO -> "sakai-banner sakai-banner--info";
             };
         }
     }

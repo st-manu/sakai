@@ -1,47 +1,49 @@
 #javascript("/library/js/spinner.js")
-<div class="portletBody">
-    <div class="page-header">
-        <h1>$tlang.getString('title')</h1>
-    </div>
+<div class="portletBody sakai-tool-body">
+<header class="sakai-tool-header">
+  <h1 class="sakai-tool-header__title">$tlang.getString("java.link")</h1>
+</header>
+
+    
 #if ($alertMessage)
-    <div class="sak-banner-error">$tlang.getString("gen.alert") $alertMessage</div>
+    <div class="sakai-banner sakai-banner--error">$tlang.getString("gen.alert") $alertMessage</div>
 #end
 #if ($parentId)
 <p>$tlang.getString('java.currentparent') $formattedText.escapeHtml($parentTitle) ($parentId) </p>
         <form action="#toolForm("")" method="post" name="customizeForm" >
-                <p class="act">
-                        <input type="submit" accesskey ="s" class="active" name="$doRemove" value="$tlang.getString('gen.remove')" onclick="SPNR.disableControlsAndSpin( this, null );" />
-                        <input type="submit" accesskey ="x" name="$doCancel" value="$tlang.getString('gen.cancel')" onclick="SPNR.disableControlsAndSpin( this, null );" />
-                </p>
+                <div class="sakai-actions">
+                        <input type="submit" accesskey ="s" class="sakai-btn sakai-btn-primary" name="$doRemove" value="$tlang.getString('gen.remove')" onclick="SPNR.disableControlsAndSpin( this, null );" />
+                        <input type="submit" class="sakai-btn sakai-btn-ghost" accesskey ="x" name="$doCancel" value="$tlang.getString('gen.cancel')" onclick="SPNR.disableControlsAndSpin( this, null );" />
+                </div>
 				<input type="hidden" name="sakai_csrf_token" value="$sakai_csrf_token" />
         </form>
 #else
-<p>$tlang.getString('java.selectparent')</p>
+<p class="sakai-form-help">$tlang.getString('java.selectparent')</p>
 <form action="#toolForm("")" method="post" name="customizeForm" >
 #if ( $sites ) 
-<select name="parentSite">
-<option id="nothingselcted" value="" />$tlang.getString("java.please.select")</option>
+<div class="sakai-form-field">
+<label class="sakai-form-label" for="parentSite">$tlang.getString("java.please.select")</label>
+<select name="parentSite" id="parentSite" class="sakai-form-control">
+<option value="">$tlang.getString("java.please.select")</option>
 #foreach($site in $sites)
     #if ($!currentSite && ($site.Id != $!currentSite.Id))
         #set ($siteIDCounter = $siteIDCounter + 1)
-            <option id="site_$siteIDCounter" value="$site.getId()" />
+            <option id="site_$siteIDCounter" value="$site.getId()">
                 $formattedText.escapeHtml($site.getTitle())
             </option>
-        </p>
     #end
 #end
 </select>
+</div>
 #else
-<p>
-<div class="sak-banner-error">$tlang.getString('error.nosites')</div>
-</p>
+<div class="sakai-banner sakai-banner--error">$tlang.getString('error.nosites')</div>
 #end
-<p class="act">
+<div class="sakai-actions">
 #if ( $sites ) 
-  <input type="submit" accesskey ="s" class="active" name="$doSave" value="$tlang.getString('gen.save')" onclick="SPNR.disableControlsAndSpin( this, null );" />
+  <input type="submit" accesskey ="s" class="sakai-btn sakai-btn-primary" name="$doSave" value="$tlang.getString('gen.save')" onclick="SPNR.disableControlsAndSpin( this, null );" />
 #end
-  <input type="submit" accesskey ="x" name="$doCancel" value="$tlang.getString('gen.cancel')" onclick="SPNR.disableControlsAndSpin( this, null );" />
-</p>
+  <input type="submit" class="sakai-btn sakai-btn-ghost" accesskey ="x" name="$doCancel" value="$tlang.getString('gen.cancel')" onclick="SPNR.disableControlsAndSpin( this, null );" />
+</div>
 <input type="hidden" name="sakai_csrf_token" value="$sakai_csrf_token" />
 </form>
 #end

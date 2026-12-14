@@ -15,7 +15,10 @@
  */
 package org.sakaiproject.site.tool;
 
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.sakaiproject.cheftool.Context;
 import org.sakaiproject.cheftool.RunData;
@@ -46,9 +49,11 @@ import org.sakaiproject.util.ResourceLoader;
  */
 public class MenuBuilder
 {
-    // APIs
     private static final SiteService SS = (SiteService) ComponentManager.get( SiteService.class );
     private static final ToolManager TM = (ToolManager) ComponentManager.get( ToolManager.class );
+
+    public static final String CONTEXT_SITE_INFO_NAV_GROUPS = "siteInfoNavGroups";
+    public static final String CONTEXT_SITE_INFO_NAV_LABEL = "siteInfoNavLabel";
 
     /**
      * Enumerate the possible choices in the Site Info menu bar.
@@ -59,6 +64,7 @@ public class MenuBuilder
         EDIT_SITE_INFO,
         MANAGE_TOOLS,
         TOOL_ORDER,
+        DATE_MANAGER,
         ADD_PARTICIPANTS,
         EDIT_CLASS_ROSTERS,
         MANAGE_PARTICIPANTS,
@@ -69,7 +75,8 @@ public class MenuBuilder
         DUPLICATE_SITE,
         IMPORT_FROM_SITE,
         IMPORT_FROM_ARCHIVE,
-        USER_AUDIT_LOG
+        USER_AUDIT_LOG,
+        MANAGE_OVERVIEW
     }
 
     /**
@@ -166,6 +173,7 @@ public class MenuBuilder
     /**
      * Build the menu items for the given SiteInfoActiveTab, taking into account sakai.properties and permissions.
      * If the menu contains entries at the end of the routine, it will be added to the context under the parameter named "menu".
+     * Also puts grouped A1 destinations into {@link #CONTEXT_SITE_INFO_NAV_GROUPS}.
      * 
      * @param portlet
      * @param data
@@ -179,63 +187,56 @@ public class MenuBuilder
     public static void buildMenuForSiteInfo( VelocityPortlet portlet, RunData data, SessionState state, Context context, Site site, ResourceLoader rl,
                                                         SiteTypeProvider siteTypeProvider, SiteInfoActiveTab activeTab )
     {
-        // Get any necessary info from the site
         ResourceProperties siteProperties = site.getProperties();
         String siteType = site.getType();
         String siteID = site.getId();
 
-        // Permissions checks
         boolean isMyWorkspace = SiteAction.isSiteMyWorkspace( site );
         boolean allowUpdateSite = SS.allowUpdateSite( siteID );
         boolean allowViewRoster = SS.allowViewRoster( siteID );
         boolean allowUpdateSiteMembership = SS.allowUpdateSiteMembership( siteID );
         boolean allowUpdateGroupMembership = SS.allowUpdateGroupMembership( siteID );
 
-        // Build the Menu object
         Menu menu = new MenuImpl( portlet, data, (String) state.getAttribute( SiteAction.STATE_ACTION ) );
+
+        List<MenuEntry> siteGroup = new ArrayList<>();
+        List<MenuEntry> toolsGroup = new ArrayList<>();
+        List<MenuEntry> peopleGroup = new ArrayList<>();
+        List<MenuEntry> accessGroup = new ArrayList<>();
 
         if( !isMyWorkspace )
         {
-            // Main landing page, 'Site Information'
-            menu.add( buildMenuEntry( rl.getString( "sinfo.other" ), "doMenu_siteInfo", activeTab.equals( SiteInfoActiveTab.SITE_INFO ) ) );
+            siteGroup.add( addEntry( menu, rl.getString( "sinfo.other" ), "doMenu_siteInfo", activeTab.equals( SiteInfoActiveTab.SITE_INFO ) ) );
         }
 
         if( allowUpdateSite )
         {
             if( !isMyWorkspace )
             {
-                // 'Edit Site Information'
-                menu.add( buildMenuEntry( rl.getString( "java.editsite" ), "doMenu_edit_site_info", activeTab.equals( SiteInfoActiveTab.EDIT_SITE_INFO ) ) );
+                siteGroup.add( addEntry( menu, rl.getString( "java.editsite" ), "doMenu_edit_site_info", activeTab.equals( SiteInfoActiveTab.EDIT_SITE_INFO ) ) );
             }
 
-            // 'Manage Tools'
-            menu.add( buildMenuEntry( rl.getString( "java.edittools" ), "doMenu_edit_site_tools", activeTab.equals( SiteInfoActiveTab.MANAGE_TOOLS ) ) );
+            toolsGroup.add( addEntry( menu, rl.getString( "java.edittools" ), "doMenu_edit_site_tools", activeTab.equals( SiteInfoActiveTab.MANAGE_TOOLS ) ) );
 
-            // If the page order helper is available, not stealthed and not hidden, show the link
             if( !TM.isStealthed("sakai-site-pageorder-helper" ) )
             {
-                // In particular, need to check site types for showing the tool or not
                 if( SiteAction.isPageOrderAllowed( siteType, siteProperties.getProperty( SiteConstants.SITE_PROPERTY_OVERRIDE_HIDE_PAGEORDER_SITE_TYPES ) ) )
                 {
-                    // 'Tool Order'
-                    menu.add( buildMenuEntry( rl.getString( "java.orderpages" ), "doPageOrderHelper", activeTab.equals( SiteInfoActiveTab.TOOL_ORDER ) ) );
+                    toolsGroup.add( addEntry( menu, rl.getString( "java.orderpages" ), "doPageOrderHelper", activeTab.equals( SiteInfoActiveTab.TOOL_ORDER ) ) );
                 }
             }
 
-            menu.add( buildMenuEntry( rl.getString( "java.datemanager" ), "doDateManagerHelper", activeTab.equals( SiteInfoActiveTab.TOOL_ORDER ) ) );
+            toolsGroup.add( addEntry( menu, rl.getString( "java.datemanager" ), "doDateManagerHelper", activeTab.equals( SiteInfoActiveTab.DATE_MANAGER ) ) );
         }
 
-        // If the add participant helper is available, not stealthed and not hidden, show the tab
         if( allowUpdateSiteMembership && !isMyWorkspace && !TM.isStealthed( SiteAction.getAddUserHelper( site ) ) )
         {
-            // 'Add Participants'
-            menu.add( buildMenuEntry( rl.getString( "java.addp" ), "doParticipantHelper", activeTab.equals( SiteInfoActiveTab.ADD_PARTICIPANTS ) ) );
+            peopleGroup.add( addEntry( menu, rl.getString( "java.addp" ), "doParticipantHelper", activeTab.equals( SiteInfoActiveTab.ADD_PARTICIPANTS ) ) );
         }
 
         if( allowViewRoster && !isMyWorkspace )
         {
-            // 'Manage Participants'
-            menu.add( buildMenuEntry( rl.getString( "java.manageParticipants" ), "doMenu_siteInfo_manageParticipants", activeTab.equals( SiteInfoActiveTab.MANAGE_PARTICIPANTS ) ) );
+            peopleGroup.add( addEntry( menu, rl.getString( "java.manageParticipants" ), "doMenu_siteInfo_manageParticipants", activeTab.equals( SiteInfoActiveTab.MANAGE_PARTICIPANTS ) ) );
         }
 
         if( allowUpdateSiteMembership && !isMyWorkspace )
@@ -244,8 +245,7 @@ public class MenuBuilder
             SiteTypeUtil siteTypeUtil = new SiteTypeUtil(SS, ServerConfigurationService.getInstance());
             if( allowEditRosterEnabled && siteType != null && siteTypeUtil.isCourseSite( siteType ) )
             {
-                // 'Edit Class Roster(s)'
-                menu.add( buildMenuEntry( rl.getString( "java.editc" ), "doMenu_siteInfo_editClass", activeTab.equals( SiteInfoActiveTab.EDIT_CLASS_ROSTERS ) ) );
+                peopleGroup.add( addEntry( menu, rl.getString( "java.editc" ), "doMenu_siteInfo_editClass", activeTab.equals( SiteInfoActiveTab.EDIT_CLASS_ROSTERS ) ) );
             }
         }
 
@@ -253,8 +253,7 @@ public class MenuBuilder
         {
             boolean groupSupportEnabled = ServerConfigurationService.getBoolean( SiteAction.SAK_PROP_SITE_SETUP_GROUP_SUPPORT, SiteAction.SAK_PROP_SITE_SETUP_GROUP_SUPPORT_DEFAULT );
             if( !isMyWorkspace && groupSupportEnabled ) {
-                // 'Manage Groups'
-                menu.add( buildMenuEntry( rl.getString( "java.group" ), "doManageGroupHelper", activeTab.equals( SiteInfoActiveTab.MANAGE_GROUPS ) ) );
+                peopleGroup.add( addEntry( menu, rl.getString( "java.group" ), "doManageGroupHelper", activeTab.equals( SiteInfoActiveTab.MANAGE_GROUPS ) ) );
             }
         }
 
@@ -262,14 +261,12 @@ public class MenuBuilder
         {
             if( !TM.isStealthed( "sakai-site-manage-link-helper" ) )
             {
-                // 'Link to Parent Site'
-                menu.add( buildMenuEntry( rl.getString( "java.link" ), "doLinkHelper", activeTab.equals( SiteInfoActiveTab.LINK_TO_PARENT_SITE ) ) );
+                accessGroup.add( addEntry( menu, rl.getString( "java.link" ), "doLinkHelper", activeTab.equals( SiteInfoActiveTab.LINK_TO_PARENT_SITE ) ) );
             }
 
             if( !TM.isStealthed( "sakai.lti.admin.helper" ) )
             {
-                // 'External Tools'
-                menu.add( buildMenuEntry( rl.getString( "java.external" ), "doExternalHelper", activeTab.equals( SiteInfoActiveTab.EXTERNAL_TOOLS ) ) );
+                toolsGroup.add( addEntry( menu, rl.getString( "java.external" ), "doExternalHelper", activeTab.equals( SiteInfoActiveTab.EXTERNAL_TOOLS ) ) );
             }
 
             List<String> providedSiteTypes = siteTypeProvider.getTypes();
@@ -281,31 +278,26 @@ public class MenuBuilder
 
             if( !isProvidedType )
             {
-                // 'Manage Access'
-                menu.add( buildMenuEntry( rl.getString( "java.siteaccess" ), "doMenu_edit_site_access", activeTab.equals( SiteInfoActiveTab.MANAGE_ACCESS ) ) );
+                accessGroup.add( addEntry( menu, rl.getString( "java.siteaccess" ), "doMenu_edit_site_access", activeTab.equals( SiteInfoActiveTab.MANAGE_ACCESS ) ) );
 
                 boolean duplicateSiteEnabled = ServerConfigurationService.getBoolean( SiteConstants.SAK_PROP_ALLOW_DUPLICATE_SITE, SiteConstants.SAK_PROP_ALLOW_DUPLICATE_SITE_DEFAULT );
                 if( SS.allowAddSite( null ) && duplicateSiteEnabled )
                 {
-                    // 'Duplicate Site'
-                    menu.add( buildMenuEntry( rl.getString( "java.duplicate" ), "doMenu_siteInfo_duplicate", activeTab.equals( SiteInfoActiveTab.DUPLICATE_SITE ) ) );
+                    accessGroup.add( addEntry( menu, rl.getString( "java.duplicate" ), "doMenu_siteInfo_duplicate", activeTab.equals( SiteInfoActiveTab.DUPLICATE_SITE ) ) );
                 }
 
-                // Import link should be visible even if only one site
                 List<Site> updatableSites = SS.getSites( SelectionType.UPDATE, null, null, null, SortType.TITLE_ASC, null );
                 if( updatableSites.size() > 0 )
                 {
                     String action = ServerConfigurationService.getBoolean( SiteConstants.SAK_PROP_CLEAN_IMPORT_SITE, SiteConstants.SAK_PROP_CLEAN_IMPORT_SITE_DEFAULT )
                                     ? "doMenu_siteInfo_importSelection" : "doMenu_siteInfo_import";
 
-                    // 'Import from Site'
-                    menu.add( buildMenuEntry( rl.getString( "java.import" ), action, activeTab.equals( SiteInfoActiveTab.IMPORT_FROM_SITE ) ) );
+                    accessGroup.add( addEntry( menu, rl.getString( "java.import" ), action, activeTab.equals( SiteInfoActiveTab.IMPORT_FROM_SITE ) ) );
 
                     boolean importFromFileEnabled = ServerConfigurationService.getBoolean( SiteConstants.SAK_PROP_SITE_SETUP_IMPORT_FILE, SiteConstants.SAK_PROP_SITE_SETUP_IMPORT_FILE_DEFAULT );
                     if( importFromFileEnabled )
                     {
-                        // 'Import from Archive File'
-                        menu.add( buildMenuEntry( rl.getString( "java.importFile" ), "doAttachmentsMtrlFrmFile", activeTab.equals( SiteInfoActiveTab.IMPORT_FROM_ARCHIVE ) ) );
+                        accessGroup.add( addEntry( menu, rl.getString( "java.importFile" ), "doAttachmentsMtrlFrmFile", activeTab.equals( SiteInfoActiveTab.IMPORT_FROM_ARCHIVE ) ) );
                     }
                 }
             }
@@ -313,25 +305,54 @@ public class MenuBuilder
             boolean eventLogEnabled = ServerConfigurationService.getBoolean( SiteConstants.SAK_PROP_DISPLAY_USER_AUDIT_LOG, SiteConstants.SAK_PROP_DISPLAY_USER_AUDIT_LOG_DEFAULT );
             if( !TM.isStealthed( "sakai.useraudit" ) && eventLogEnabled )
             {
-                // 'User Audit Log'
-                menu.add( buildMenuEntry( rl.getString( "java.userAuditEventLog" ), "doUserAuditEventLog", activeTab.equals( SiteInfoActiveTab.USER_AUDIT_LOG ) ) );
+                accessGroup.add( addEntry( menu, rl.getString( "java.userAuditEventLog" ), "doUserAuditEventLog", activeTab.equals( SiteInfoActiveTab.USER_AUDIT_LOG ) ) );
             }
         }
-        //Add manage overview in workspace
-        if(allowUpdateSite){
+
+        if( allowUpdateSite )
+        {
             List<SitePage> pages = site.getPages();
-            for(SitePage page : pages){
-                if (page.isHomePage()) {
-                    //now we know this site has a home page.
-                    menu.add(new MenuEntry(rl.getString("manage.overview"),
-                            "doManageOverview"));
+            for( SitePage page : pages )
+            {
+                if( page.isHomePage() )
+                {
+                    siteGroup.add( addEntry( menu, rl.getString( "manage.overview" ), "doManageOverview", activeTab.equals( SiteInfoActiveTab.MANAGE_OVERVIEW ) ) );
                     break;
                 }
             }
         }
 
-        // Add the menu to the context if it's not empty
+        Map<String, List<MenuEntry>> navGroups = new LinkedHashMap<>();
+        if( !siteGroup.isEmpty() )
+        {
+            navGroups.put( rl.getString( "nav.group.site" ), siteGroup );
+        }
+        if( !toolsGroup.isEmpty() )
+        {
+            navGroups.put( rl.getString( "nav.group.tools" ), toolsGroup );
+        }
+        if( !peopleGroup.isEmpty() )
+        {
+            navGroups.put( rl.getString( "nav.group.people" ), peopleGroup );
+        }
+        if( !accessGroup.isEmpty() )
+        {
+            navGroups.put( rl.getString( "nav.group.access" ), accessGroup );
+        }
+        if( !navGroups.isEmpty() )
+        {
+            context.put( CONTEXT_SITE_INFO_NAV_GROUPS, navGroups );
+            context.put( CONTEXT_SITE_INFO_NAV_LABEL, rl.getString( "nav.sections" ) );
+        }
+
         addMenuToContext( menu, context );
+    }
+
+    private static MenuEntry addEntry( Menu menu, String title, String action, boolean isCurrent )
+    {
+        MenuEntry entry = buildMenuEntry( title, action, isCurrent );
+        menu.add( entry );
+        return entry;
     }
 
     /**

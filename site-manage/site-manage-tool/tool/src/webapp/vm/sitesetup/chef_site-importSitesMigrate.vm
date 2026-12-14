@@ -1,26 +1,26 @@
+#parse("/vm/sitesetup/siteinfo_macros.vm")
 ##<!-- $Header: /cvs/sakai2/legacy/tools/src/webapp/vm/sitesetup/chef_site-importSitesMigrate.vm,v 1.3 2007/11/05 10:36:30 tnguyen.iupui.edu Exp $ -->
-<div class="portletBody">
-	#if($menu)#toolbar($menu)#end
-	<h3>
-		$tlang.getString("import.reuse")
-	</h3>
-	#if ($alertMessage)
-		<div class="sak-banner-error">$tlang.getString("gen.alert") $alertMessage</div>
+<div class="portletBody sakai-tool-body">
+#set($siteInfoViewTitle = $tlang.getString("java.import"))
+#set($siteInfoBackLabel = $tlang.getString("siteinfo.back"))
+#siteInfoFlowHeader($siteInfoViewTitle "doMenu_siteInfo" $siteInfoBackLabel)
+#if ($alertMessage)
+		<div class="sakai-banner sakai-banner--error">$tlang.getString("gen.alert") $alertMessage</div>
 	#end
-	<div class="sak-banner-warn">$tlang.getString("import.links.warning")</div>
+	<div class="sakai-banner sakai-banner--warn">$tlang.getString("import.links.warning")</div>
 	#if ($addMissingTools)
-		<p class="sak-banner-info">$tlang.getString("import.newtool")</p>
+		<p class="sakai-banner sakai-banner--info">$tlang.getString("import.newtool")</p>
 	#end
-	<p id="gradebook-warning" class="sak-banner-info d-none">
+	<p id="gradebook-warning" class="sakai-banner sakai-banner--info d-none">
 		$tlang.getString("import.gradebook")
 	</p>
-	<p class="sak-banner-info">
+	<p class="sakai-banner sakai-banner--info">
 	$tlang.getString("sitinfimp.choose")
 	</p>
 	<form name="importSitesForm" action="#toolForm("$action")" method="post">
 		<input type="hidden" id="import-type" name="import-type" value="replace">
-		<div class="table">
-			<table class ="table table-bordered table-hover table-striped align-middle" summary="$tlang.getString("import.choose.list.summary")">
+		<div class="sakai-table-wrap">
+			<table class="sakai-table sakai-table--hover" summary="$tlang.getString("import.choose.list.summary")">
 				<tr>
 					<th>
 						&nbsp;
@@ -68,13 +68,13 @@
 								#set ($btnCollapse = $tlang.getFormattedMessage('import.collapse.tool', $toolTitle))
 								#set ($btnExpand = $tlang.getFormattedMessage('import.expand.tool', $toolTitle))
 								<button type="button"
-									class="btn btn-icon tool-items-button"
+									class="sakai-btn sakai-btn-ghost sakai-btn-icon tool-items-button"
 									title="$btnExpand"
 									aria-label="$btnExpand"
 									data-expand-state="$btnExpand"
 									data-collapse-state="$btnCollapse"
 									data-tool-id="$toolId">
-									<span class="bi bi-caret-right-fill" aria-hidden="true"></span>
+									<span class="si si-caret-right-fill" aria-hidden="true"></span>
 								</button>
 								#end
 							</td>
@@ -159,11 +159,11 @@
 		<input type="hidden" name="templateIndex" value="60" />
 		<input type="hidden" name="continue" value="$continue" />
 		<input type="hidden" id="import-confirm-message" value="$tlang.getFormattedMessage('sitinfimp.replace.confirm', $formattedText.escapeHtml($currentSite.getTitle()))" />
-		<p class="act">
-			<input type="submit" id="siteimport-finish-button" accesskey="s" class="active" name="eventSubmit_doContinue" value="$tlang.getString('gen.finish')" />
-			<input type="submit" accesskey="b" name="eventSubmit_doBack" value="$tlang.getString('gen.back')" onclick="SPNR.disableControlsAndSpin( this, null );" />
-			<input type="submit" accesskey="x" name="eventSubmit_doCancel" value="$tlang.getString('gen.cancel')" onclick="SPNR.disableControlsAndSpin( this, null );" />
-		</p>
+		<div class="sakai-actions">
+			<input type="submit" id="siteimport-finish-button" accesskey="s" class="sakai-btn sakai-btn-primary" name="eventSubmit_doContinue" value="$tlang.getString('gen.finish')" />
+			<input class="sakai-btn sakai-btn-ghost" type="submit" accesskey="b" name="eventSubmit_doBack" value="$tlang.getString('gen.back')" onclick="SPNR.disableControlsAndSpin( this, null );" />
+			<input class="sakai-btn sakai-btn-ghost" type="submit" accesskey="x" name="eventSubmit_doCancel" value="$tlang.getString('gen.cancel')" onclick="SPNR.disableControlsAndSpin( this, null );" />
+		</div>
 		<input type="hidden" name="sakai_csrf_token" value="$sakai_csrf_token" />
 		<input type="hidden" id="import-item-childof-template" value="$tlang.getString('import.item.childof')" />
 	</form>

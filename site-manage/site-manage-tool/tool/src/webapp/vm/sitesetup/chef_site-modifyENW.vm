@@ -1,17 +1,20 @@
+#parse("/vm/sitesetup/siteinfo_macros.vm")
 ##<!-- $Header: /cvs/sakai2/legacy/tools/src/webapp/vm/sitesetup/chef_site-modifyENW.vm,v 1.4 2005/06/04 02:41:43 ggolden.umich.edu Exp $ -->
 ## modify Email Archive, and other multiple tools
 ##   - did some work on producing valid ids for inputs that would be good to validate 
-<div class="portletBody">
+<div class="portletBody sakai-tool-body">
+#set($siteInfoViewTitle = $tlang.getString("java.edittools"))
+#set($siteInfoBackLabel = $tlang.getString("siteinfo.back"))
+#siteInfoFlowHeader($siteInfoViewTitle "doMenu_siteInfo" $siteInfoBackLabel)
 <script>
 	includeLatestJQuery('chef_site-modifyENW.vm');
        	includeWebjarLibrary('fontawesome-iconpicker');
 </script>
-	#if($menu)#toolbar($menu)#end
-	<h3>
+<h3>
 		$tlang.getString("multipleTools.custom")
 	</h3>           
 	#if ($alertMessage)
-		<div class="sak-banner-error">$tlang.getString("gen.alert") $alertMessage</div>
+		<div class="sakai-banner sakai-banner--error" role="alert">$tlang.getString("gen.alert") $alertMessage</div>
 	#end
 	
 	<form name = "toolForm" method = "post" action="#toolForm("SiteAction")">
@@ -26,7 +29,7 @@
 				## show the input only if the tool is not enabled in the site yet and display the heading only once
 				#if (!$!instruction)
 					#set($instruction=$tlang.getString("ltiTools.custom.instruction"))
-					<p class="instruction">
+					<p class="sakai-form-help">
 						$instruction
 					</p>
 				#end
@@ -46,7 +49,7 @@
 	
 	## customize multiple tool instances
 	#if ($!state_multiple_tool_instance_selected)
-		<p class="instruction">
+		<p class="sakai-form-help">
 			$tlang.getString("multipleTools.custom1")
 		</p>
 			#set ($multiGb = false)
@@ -141,7 +144,7 @@
 									<label for="title_$toolId">
 										$!tlang.getString("multipleTools.title")
 									</label>
-									<input type="text" name="title_$toolId" id="title_$toolId" value="$formattedText.escapeHtml($!multipleToolIdTitleMap.get($toolId))" size="20" maxlength="$!maxToolTitleLength"/><span class="instruction"> $tlang.getFormattedMessage("multipleTools.title.suggest", $maxToolTitleLength)</span>
+									<input type="text" name="title_$toolId" id="title_$toolId" value="$formattedText.escapeHtml($!multipleToolIdTitleMap.get($toolId))" size="20" maxlength="$!maxToolTitleLength"/><span class="sakai-form-help"> $tlang.getFormattedMessage("multipleTools.title.suggest", $maxToolTitleLength)</span>
 								</p>
 						 #set($attributeHashtable=false)
 							#set($attributeHashtable=$!multipleToolConfiguration.get($toolId))
@@ -187,17 +190,17 @@
 		<input type="hidden" name="back" value="$!backIndex" />
 		<input type="hidden" name="templateIndex" value="$!templateIndex" />
 		<input type="hidden" name="continue" value="$continue" />
-		<div class="act">
+		<div class="sakai-actions">
 			<input type="submit" name="Continue" 
 				accesskey="s"
-				class="active"
+				class="sakai-btn sakai-btn-primary"
 				value="$tlang.getString('gen.continue')" 
 				onclick="SPNR.disableControlsAndSpin( this, null );document.toolForm.option.value='continueENW';javascript:document.toolForm.submit();" />
-			<input type="submit" name="Back" 
+			<input class="sakai-btn sakai-btn-ghost" type="submit" name="Back" 
 				value="$tlang.getString('gen.back')"
 				accesskey="b"
 				onclick="SPNR.disableControlsAndSpin( this, null );document.toolForm.option.value='back';javascript:document.toolForm.submit();" />
-			<input type="submit" name="Cancel" 
+			<input class="sakai-btn sakai-btn-ghost" type="submit" name="Cancel" 
 				value="$tlang.getString('gen.cancel')"
 				accesskey="x"
 				onclick="SPNR.disableControlsAndSpin( this, null );document.toolForm.option.value='cancel';javascript:document.toolForm.submit();" />

@@ -689,7 +689,7 @@ var setupCategTools = function () {
         checkboxInput.checked = false;
         var checkboxLabel = checkboxInput.closest('div').querySelector('label');
         if (checkboxLabel != null) {
-          checkboxLabel.style.fontWeight = 'normal';
+          checkboxLabel.classList.remove('is-selected');
         }
       }
       $('#alertBox').remove();
@@ -763,11 +763,10 @@ var setupCategTools = function () {
         sorttoolSelectionList();
         showToolSelection(myId,200);
         // make toolholder text bold
-        $("#toolHolder").find("input#" + denormalizeId(myId)).prop("checked", "checked").next("label").css("font-weight", "bold");
+        $("#toolHolder").find("input#" + denormalizeId(myId)).prop("checked", "checked").next("label").addClass("is-selected");
       } else {
         hideToolSelection(myId,100);
-        // make toolholder text normal
-        $("#toolHolder").find("input#" + denormalizeId(myId)).next("label").css("font-weight", "normal");
+        $("#toolHolder").find("input#" + denormalizeId(myId)).next("label").removeClass("is-selected");
       }
       // toggle checked
       $("#toolHolder").find("input#" + myId).attr("checked",checkVal);
@@ -815,11 +814,11 @@ var setupCategTools = function () {
       if ($(this).prop("checked")) {
         // make the selectiion visible
         var iconId = iconizedId($(this).attr('id'));
-        $(this).next("label").css("font-weight", "bold");
+        $(this).next("label").addClass("is-selected");
         showToolSelection(selId,0);
       } else {
         hideToolSelection(selId,0);
-        $(this).next("label").css("font-weight", "normal");
+        $(this).next("label").removeClass("is-selected");
       }
       var parentRow = $(this).closest("li");
       $("#toolHolder").find("#" + thisToolCatEsc).find("ul").append(parentRow);
@@ -936,7 +935,7 @@ var setupCategTools = function () {
       var originalInputId = selectedId.replace(/_/g, ".");
       var label = utils.labelFor(originalInputId);
       if (label !== null) {
-        label.style.fontWeight = "normal";
+        label.classList.remove("is-selected");
       }
     }
 
@@ -1443,15 +1442,15 @@ document.addEventListener('DOMContentLoaded', () => {
       if (siteManage.toolsLoaded.includes(toolId) && !siteManage.toolsCollapsed.get(toolId)) {
         document.querySelectorAll(`.tool-item-row[data-tool-id="${toolId}"]`).forEach(row => row.classList.add("d-none"));
         siteManage.toolsCollapsed.set(toolId, true);
-        iconEl.classList.remove("bi-caret-down-fill");
-        iconEl.classList.add("bi-caret-right-fill");
+        iconEl.classList.remove("si-caret-down-fill");
+        iconEl.classList.add("si-caret-right-fill");
         btn.setAttribute("title", expandState);
         btn.setAttribute("aria-label", expandState);
       } else {
         document.querySelectorAll(`.tool-item-row[data-tool-id="${toolId}"]`).forEach(row => row.classList.remove("d-none"));
         siteManage.toolsCollapsed.set(toolId, false);
-        iconEl.classList.remove("bi-caret-right-fill");
-        iconEl.classList.add("bi-caret-down-fill");
+        iconEl.classList.remove("si-caret-right-fill");
+        iconEl.classList.add("si-caret-down-fill");
         btn.setAttribute("title", collapseState);
         btn.setAttribute("aria-label", collapseState);
       }
@@ -1480,8 +1479,8 @@ document.addEventListener('DOMContentLoaded', () => {
         })
         .then(sites => {
 
-          iconEl.classList.remove("bi-caret-right-fill");
-          iconEl.classList.add("bi-caret-down-fill");
+          iconEl.classList.remove("si-caret-right-fill");
+          iconEl.classList.add("si-caret-down-fill");
 
           siteManage.toolsLoaded.push(toolId);
 
@@ -1546,24 +1545,24 @@ document.addEventListener('DOMContentLoaded', () => {
                   const parentLabelTemplate = document.getElementById('import-item-childof-template')?.value || "Child of {0}";
                   const escapedParentTitle = $('<div>').text(item.parentTitle ?? "").html();
                   const parentLabel = parentLabelTemplate.replace('{0}', escapedParentTitle);
-                  subtextHtml = `<div class="ms-2 item-parent-label text-muted small">${parentLabel}</div>`;
+                  subtextHtml = `<div class="sakai-import-item__parent item-parent-label">${parentLabel}</div>`;
                 }
                 tr += `
                   <td>
-                  <div class="d-flex align-items-center">
+                  <label class="sakai-form-choice sakai-import-item">
                     <input type="checkbox"
                         id="item-${itemId}"
                         name="${toolId}$${siteId}-item-${itemId}"
                         data-tool-id="${toolId}"
                         data-site-id="${siteId}"
                         data-parent-id="${item.parentId || '0'}"
-                        class="ms-3 tool-item-checkbox"
+                        class="tool-item-checkbox"
                         value="${itemId}" ${toolCheckbox.checked ? "checked" : "" } />
-                    <div class="ms-2 d-flex flex-column">
-                    <label class="ms-2 d-inline" for="item-${itemId}">${escapedTitle}</label>
+                    <span class="sakai-import-item__body">
+                      <span class="sakai-import-item__title">${escapedTitle}</span>
                       ${subtextHtml}
-                    </div>
-                  </div>
+                    </span>
+                  </label>
                   </td>`;
               } else {
                 tr += `<td>&nbsp;</td>`;

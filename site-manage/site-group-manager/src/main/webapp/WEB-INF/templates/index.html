@@ -3,36 +3,52 @@
 <head th:replace="~{fragments/common :: head}" />
 <body>
   <div th:replace="~{fragments/common :: scripts}" />
-  <div class="portletBody">
+  <div class="portletBody sakai-tool-body">
+    <header class="sakai-tool-header">
+      <h1 class="sakai-tool-header__title" th:text="#{index.header.grouplist}">Group List</h1>
+      <div class="sakai-tool-header__actions sakai-no-print">
+        <a class="sakai-btn sakai-btn-primary" th:href="@{/group}">
+          <span class="si si-add" aria-hidden="true"></span>
+          <span th:text="#{menu.create}">Create New Group</span>
+        </a>
+      </div>
+    </header>
     <div id="menu" th:insert="~{fragments/menus :: main (index)}" />
-    <div class="page-header"><h1 th:text="#{index.header.grouplist}"></h1></div>
-    <div class="sak-banner-info" th:if="${groupList.isEmpty()}" th:text="#{index.warning.groupempty}">No groups in this site.</div>
-    <div class="sak-banner-error" th:if="${errorMessage != null}" th:text="${errorMessage}"></div>
-    <div class="instruction" th:if="${anyGroupLocked}"><span class="si si-locked" aria-hidden="true"></span> - <span th:text="#{index.table.grouplocked.info}"></span></div>
+    <div class="sakai-empty-state" th:if="${groupList.isEmpty()}">
+      <p class="sakai-empty-state__text" th:text="#{index.warning.groupempty}">No groups in this site.</p>
+      <a class="sakai-btn sakai-btn-primary" th:href="@{/group}">
+        <span class="si si-add" aria-hidden="true"></span>
+        <span th:text="#{menu.create}">Create New Group</span>
+      </a>
+    </div>
+    <div class="sakai-banner sakai-banner--error" role="alert" th:if="${errorMessage != null}" th:text="${errorMessage}"></div>
+    <p class="sakai-form-help" th:if="${anyGroupLocked}"><span class="si si-locked" aria-hidden="true"></span> <span th:text="#{index.table.grouplocked.info}"></span></p>
     <form th:if="${!groupList.isEmpty()}" id="group-manager-form" action="#" th:action="@{/removeGroups}" th:object="${mainForm}" method="post">
-      <table id="groupTable" class="table table-striped table-bordered table-hover">
+      <div class="sakai-table-wrap">
+      <table id="groupTable" class="sakai-table sakai-table--hover sakai-table--stack">
+        <caption class="visually-hidden" th:text="#{index.header.grouplist}">Group List</caption>
         <thead>
           <tr>
-            <th th:text="#{index.table.grouptitle}">Group Title</th>
+            <th class="sakai-table__primary" th:text="#{index.table.grouptitle}">Group Title</th>
             <th th:if="${anyGroupLocked}" th:text="#{index.table.grouplockedby}">Locked By</th>
             <th th:text="#{index.table.joinableset}">Joinable set</th>
-            <th class="d-none d-sm-table-cell" th:text="#{index.table.restrictions}">Restrictions</th>
-            <th class="d-none d-sm-table-cell" th:text="#{index.table.groupsize}">Size (Max)</th>
+            <th th:text="#{index.table.restrictions}">Restrictions</th>
+            <th th:text="#{index.table.groupsize}">Size (Max)</th>
             <th th:text="#{index.table.groupmembers}">Members</th>
-            <th class="d-none d-sm-table-cell" th:if="${anyJoinableSetDate}" th:text="#{joinableset.label.opendate}">Open Date</th>
-            <th class="d-none d-sm-table-cell" th:if="${anyJoinableSetDate}" th:text="#{joinableset.label.closedate}">Close Date</th>
-            <th><input type="checkbox" id="group-manager-index-select-all" th:text="| #{index.table.selectallnone}|"/></th>
+            <th th:if="${anyJoinableSetDate}" th:text="#{joinableset.label.opendate}">Open Date</th>
+            <th th:if="${anyJoinableSetDate}" th:text="#{joinableset.label.closedate}">Close Date</th>
+            <th class="sakai-table__select"><input type="checkbox" id="group-manager-index-select-all" th:aria-label="#{index.table.selectallnone}"/></th>
           </tr>
         </thead>
         <tbody>
           <tr th:each="group : ${groupList}">
-            <td>
+            <td class="sakai-table__primary" th:attr="data-label=#{index.table.grouptitle}">
               <span th:if="${lockedGroupList.contains(group.id)}" class="si si-locked" aria-hidden="true"></span>
-              <span th:if="${lockedGroupList.contains(group.id)}" class="sr-only" th:text="#{index.table.group.locked}"></span>
+              <span th:if="${lockedGroupList.contains(group.id)}" class="visually-hidden" th:text="#{index.table.group.locked}"></span>
               <a th:if="${!lockedGroupList.contains(group.id)}" th:href="@{/group(groupId=${group.id})}" th:text="${group.title}"></a>
               <span th:if="${lockedGroupList.contains(group.id)}" th:text="${group.title}"></span>
             </td>
-            <td th:if="${anyGroupLocked}">
+            <td th:if="${anyGroupLocked}" th:attr="data-label=#{index.table.grouplockedby}">
               <div th:if="${lockedGroupsEntityMap.get(group.id) != null }">
                 <div th:if="${lockedGroupsEntityMap.get(group.id).get('deletedAssignments') != null and !lockedGroupsEntityMap.get(group.id).get('deletedAssignments').isEmpty()}">
                   <strong th:text="#{index.table.assignments.trash}"></strong>
@@ -50,7 +66,6 @@
                     </ul>
                   </div>
                 </div>
-                <div class="clearfix"></div>
                 <div th:if="${lockedGroupsEntityMap.get(group.id).get('assessments') != null and !lockedGroupsEntityMap.get(group.id).get('assessments').isEmpty()}">
                 <span class="group-locked-info collapsed" data-bs-toggle="collapse" th:data-bs-target="|#lockingassessments-${group.id}|" tabindex="0" role="button" th:text="#{index.table.assessments}" th:aria-label="#{index.table.assessments}"></span>
                   <div th:id="|lockingassessments-${group.id}|" class="collapse">
@@ -59,7 +74,6 @@
                     </ul>
                   </div>
                 </div>
-                <div class="clearfix"></div>
                 <div th:if="${lockedGroupsEntityMap.get(group.id) != null and lockedGroupsEntityMap.get(group.id).get('joinableSets') != null and !lockedGroupsEntityMap.get(group.id).get('joinableSets').isEmpty()}">
                 <span class="group-locked-info collapsed" data-bs-toggle="collapse" th:data-bs-target="|#lockingjoinablesets-${group.id}|" tabindex="0" role="button" th:text="#{index.table.joinablesets}" th:aria-label="#{index.table.joinablesets}"></span>
                   <div th:id="|lockingjoinablesets-${group.id}|" class="collapse">
@@ -70,42 +84,43 @@
                 </div>
               </div>
             </td>
-            <td><a th:if="${groupJoinableSetMap.get(group.id) != null}" th:href="@{/joinableset(joinableSetId=${groupJoinableSetMap.get(group.id)})}" th:text="${groupJoinableSetMap.get(group.id)}"></a></td>
-            <td class="d-none d-sm-table-cell">
-              <span th:if="${groupRestrictionsMap.get(group.id) != null and !groupRestrictionsMap.get(group.id).isEmpty()}" 
-                    th:text="${groupRestrictionsMap.get(group.id)}" 
+            <td th:attr="data-label=#{index.table.joinableset}"><a th:if="${groupJoinableSetMap.get(group.id) != null}" th:href="@{/joinableset(joinableSetId=${groupJoinableSetMap.get(group.id)})}" th:text="${groupJoinableSetMap.get(group.id)}"></a></td>
+            <td th:attr="data-label=#{index.table.restrictions}">
+              <span th:if="${groupRestrictionsMap.get(group.id) != null and !groupRestrictionsMap.get(group.id).isEmpty()}"
+                    th:text="${groupRestrictionsMap.get(group.id)}"
                     th:title="#{index.table.restrictions.tooltip}"></span>
             </td>
-            <td class="d-none d-sm-table-cell"><span th:text="${group.getMembers().size()}"></span> <span th:if="${groupJoinableSetSizeMap.get(group.id) != null}" th:text="'('+${groupJoinableSetSizeMap.get(group.id)}+')'"></span></td>
-            <td th:text="${groupMemberMap.get(group.id)}"></td>
-            <td class="d-none d-sm-table-cell" th:if="${anyJoinableSetDate}" th:text="${joinableSetOpenDateMap.get(groupJoinableSetMap.get(group.id))}"></td>
-            <td class="d-none d-sm-table-cell" th:if="${anyJoinableSetDate}" th:text="${joinableSetCloseDateMap.get(groupJoinableSetMap.get(group.id))}"></td>
-            <td>
+            <td th:attr="data-label=#{index.table.groupsize}"><span th:text="${group.getMembers().size()}"></span> <span th:if="${groupJoinableSetSizeMap.get(group.id) != null}" th:text="'('+${groupJoinableSetSizeMap.get(group.id)}+')'"></span></td>
+            <td th:attr="data-label=#{index.table.groupmembers}" th:text="${groupMemberMap.get(group.id)}"></td>
+            <td th:if="${anyJoinableSetDate}" th:attr="data-label=#{joinableset.label.opendate}" th:text="${joinableSetOpenDateMap.get(groupJoinableSetMap.get(group.id))}"></td>
+            <td th:if="${anyJoinableSetDate}" th:attr="data-label=#{joinableset.label.closedate}" th:text="${joinableSetCloseDateMap.get(groupJoinableSetMap.get(group.id))}"></td>
+            <td class="sakai-table__select" th:attr="data-label=#{index.table.selectallnone}">
               <input class="group-manager-delete-checkbox" th:if="${!lockedForDeletionGroupList.contains(group.id)}" th:attr="groupInfo=|${group.title} - ${group.getMembers().size()} #{index.table.members}|" type="checkbox" name="deletedGroupList" th:field="*{deletedGroupList}" th:value="${group.id}" onchange="groupManager.checkSubmitButton();"/>
               <span th:if="${lockedForDeletionGroupList.contains(group.id)}" class="si si-locked" aria-hidden="true"></span>
-              <span th:if="${lockedForDeletionGroupList.contains(group.id)}" class="sr-only" th:text="#{index.table.group.locked}"></span>
+              <span th:if="${lockedForDeletionGroupList.contains(group.id)}" class="visually-hidden" th:text="#{index.table.group.locked}"></span>
             </td>
           </tr>
         </tbody>
       </table>
-      <div class="act">
-        <input accesskey="s" disabled="disabled" id="delete-groups-submit-button" type="submit" class="active" th:value="#{index.button.removechecked}"/>
-        <button type="button" class="btn btn-link" accesskey="x" id="delete-groups-cancel-button" th:text="#{index.button.cancel}">Cancel</button>
       </div>
-      <div class="modal fade" tabindex="-1" role="dialog" aria-hidden="true" id="confirmation-modal">
+      <div class="sakai-actions">
+        <input accesskey="s" disabled="disabled" id="delete-groups-submit-button" type="submit" class="sakai-btn sakai-btn-primary" th:value="#{index.button.removechecked}"/>
+        <button type="button" class="sakai-btn sakai-btn-ghost" accesskey="x" id="delete-groups-cancel-button" th:text="#{index.button.cancel}">Cancel</button>
+      </div>
+      <div class="modal fade sakai-modal" tabindex="-1" role="dialog" aria-hidden="true" id="confirmation-modal">
         <div class="modal-dialog modal-md">
           <div class="modal-content">
-            <div class="modal-header">
-              <h5 th:text="#{index.modal.confirm}" class="modal-title">Confirm</h5>
-              <button type="button" class="btn btn-link btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            <div class="modal-header sakai-modal__header">
+              <h2 th:text="#{index.modal.confirm}" class="sakai-modal__title modal-title">Confirm</h2>
+              <button type="button" class="sakai-btn sakai-btn-ghost sakai-modal__close btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
-            <div class="modal-body">
-              <div class="sak-banner-warn" th:text="#{index.modal.confirm.instruction}">You are about delete the following groups:</div>
+            <div class="modal-body sakai-modal__body">
+              <div class="sakai-banner sakai-banner--warn" th:text="#{index.modal.confirm.instruction}">You are about delete the following groups:</div>
               <ul id="deleted-groups-list"></ul>
             </div>
-            <div class="modal-footer act">
-              <button type="button" class="btn btn-link active" id="modal-btn-confirm" th:text="#{index.modal.button.delete}" onclick="SPNR.disableControlsAndSpin( this, null );">Delete these groups</button>
-              <button type="button" class="btn btn-link" data-bs-dismiss="modal" id="modal-btn-cancel" th:text="#{index.button.cancel}">Cancel</button>
+            <div class="modal-footer sakai-modal__footer sakai-actions">
+              <button type="button" class="sakai-btn sakai-btn-primary" id="modal-btn-confirm" th:text="#{index.modal.button.delete}" onclick="SPNR.disableControlsAndSpin( this, null );">Delete these groups</button>
+              <button type="button" class="sakai-btn sakai-btn-ghost" data-bs-dismiss="modal" id="modal-btn-cancel" th:text="#{index.button.cancel}">Cancel</button>
             </div>
           </div>
         </div>

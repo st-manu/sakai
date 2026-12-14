@@ -1,18 +1,16 @@
+#parse("/vm/sitesetup/siteinfo_macros.vm")
 ##<!-- $Header: /cvs/sakai2/legacy/tools/src/webapp/vm/sitesetup/chef_site-siteInfo-importSelection.vm,v 1.0 2007/10/29 08:00:00 tnguyen.iupui.edu Exp $ -->
-<div class="portletBody">
-	#if($menu)#toolbar($menu)#end
-	##header for import from site page
-	<div class="page-header">
-		<h1>$tlang.getString("java.import")</h1>
-	</div>
-
-	#if ($alertMessage)
-		<div class="sak-banner-error">$tlang.getString("sitinfimp.alert") $alertMessage</div>
+<div class="portletBody sakai-tool-body">
+#set($siteInfoViewTitle = $tlang.getString("java.import"))
+#siteInfoHeader($siteInfoViewTitle)
+##header for import from site page
+#if ($alertMessage)
+		<div class="sakai-banner sakai-banner--error" role="alert">$tlang.getString("sitinfimp.alert") $alertMessage</div>
 	#end
 	<form name="importSelectionForm" action="#toolForm("$action")" method="post">
 		## import is possible when use has maintain rights on at least one site other than the current one
 		#if ($!sites && $sites.size()>1)
-			<p class="instruction">
+			<p class="sakai-form-help">
 				$tlang.getString("sitinfimp.selection")
 			</p>
 			<br>
@@ -38,12 +36,12 @@
 			</ul>
 		#else
 			## show "no site available warning"
-			<p class="instruction">
+			<p class="sakai-form-help">
 				$tlang.getString("import.noOtherSite")
 			</p>
-			<p class="act">
-				<input type="submit" accesskey="x" name="eventSubmit_doCancel" value="$tlang.getString("sitinfimp.can")" onclick="SPNR.disableControlsAndSpin( this, null );" />
-			</p>
+			<div class="sakai-actions">
+				<input class="sakai-btn sakai-btn-ghost" type="submit" accesskey="x" name="eventSubmit_doCancel" value="$tlang.getString("sitinfimp.can")" onclick="SPNR.disableControlsAndSpin( this, null );" />
+			</div>
 		#end
 		<input type="hidden" name="sakai_csrf_token" value="$sakai_csrf_token" />
 	</form>

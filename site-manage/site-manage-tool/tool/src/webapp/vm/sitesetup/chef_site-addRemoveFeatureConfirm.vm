@@ -1,16 +1,19 @@
+#parse("/vm/sitesetup/siteinfo_macros.vm")
 ##<!-- $Header: /cvs/sakai2/legacy/tools/src/webapp/vm/sitesetup/chef_site-addRemoveFeatureConfirm.vm,v 1.2 2005/05/26 13:34:15 zqian.umich.edu Exp $ -->
 ## Adding/removing features
-<div class="portletBody">
-	#if($menu)#toolbar($menu)#end
-	<h3>
+<div class="portletBody sakai-tool-body">
+#set($siteInfoViewTitle = $tlang.getString("java.edittools"))
+#set($siteInfoBackLabel = $tlang.getString("siteinfo.back"))
+#siteInfoFlowHeader($siteInfoViewTitle "doMenu_siteInfo" $siteInfoBackLabel)
+<h3>
 		$tlang.getString("addrc.confirming") <span class="highlight">$formattedText.escapeHtml($title)</span>
 	</h3>
 		#if ($alertMessage)
-			<div class="sak-banner-error">$tlang.getString("gen.alert") $alertMessage</div>
+			<div class="sakai-banner sakai-banner--error" role="alert">$tlang.getString("gen.alert") $alertMessage</div>
 		#end
 ## (gsilver) should check what has happened - if tools have been removed output the following block, if not not. Same with added tools (and change the language to suit)	
 ##  (gsilver) the removed tools do not show up consistently in the removed tools list - also - if you remove an email archive tool it reads "Email Archive: @localhost"
-	<p class="instruction" id="removedInstruction" style="display:none">
+	<p class="sakai-form-help" id="removedInstruction" style="display:none">
 		$tlang.getString("addrc.youhave")
 	</p>
 
@@ -91,7 +94,7 @@
 			#end
 		#end
 	</p>
-	<p class="instruction">
+	<p class="sakai-form-help">
 		$tlang.getString("addrc.selected")
 	</p>
 	#set($gbGroups = false)
@@ -235,19 +238,19 @@
 
     ## SAK-22384
     #if($!isMathJaxInstalled && $!doEnableMathJax)
-    <p class="instruction">
+    <p class="sakai-form-help">
         $tlang.getString("sinfo.mathjax.confirmEnabled")   
     </p>
     #end
 
     #if($!isSubPageNavEnabled)
-        <p class="instruction">
+        <p class="sakai-form-help">
             $tlang.getString("sinfo.subnav.confirmEnabled")
         </p>
     #end
 
     #if($!isMicrosoftSynchronizationEnabled)
-        <p class="instruction">
+        <p class="sakai-form-help">
             $tlang.getString("sinfo.synchronization.microsoft.confirmEnabled")
         </p>
     #end
@@ -259,17 +262,17 @@
 		<input type="hidden" name="continue" value="$continueIndex" />
 		<input type="hidden" name="eventSubmit_doAddRemoveFeatureConfirm_option" value="x" />
 		<input type="hidden" name="option" value="cancel" />
-		<p class="act">
-			<input type="submit" id="revise" name="review" accesskey="s" class="active" value="$tlang.getString('gen.finish')" 
+		<div class="sakai-actions">
+			<input type="submit" id="revise" name="review" accesskey="s" class="sakai-btn sakai-btn-primary" value="$tlang.getString('gen.finish')" 
 				onclick="SPNR.disableControlsAndSpin( this, null ); document.addRemoveFeaturnConfirmForm.option.value='revise'; document.addRemoveFeaturnConfirmForm.submit(); return false;"
 			/>
-			<input type="submit" id="back" name="back" accesskey="b" value="$tlang.getString('gen.back')" 
+			<input class="sakai-btn sakai-btn-ghost" type="submit" id="back" name="back" accesskey="b" value="$tlang.getString('gen.back')" 
 				onclick="SPNR.disableControlsAndSpin( this, null ); document.addRemoveFeaturnConfirmForm.option.value='back'; document.addRemoveFeaturnConfirmForm.submit(); return false;"
 			/>
-			<input type="submit" id="cancel" name="cancel" accesskey="x" value="$tlang.getString('gen.cancel')" 
+			<input class="sakai-btn sakai-btn-ghost" type="submit" id="cancel" name="cancel" accesskey="x" value="$tlang.getString('gen.cancel')" 
 				onclick="SPNR.disableControlsAndSpin( this, null ); document.addRemoveFeaturnConfirmForm.option.value='cancel'; document.addRemoveFeaturnConfirmForm.submit(); return false;"
 			/>
-		</p>
+		</div>
 		<input type="hidden" name="sakai_csrf_token" value="$sakai_csrf_token" />
 	</form>
 </div>

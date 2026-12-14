@@ -1,76 +1,70 @@
+#parse("/vm/sitesetup/siteinfo_macros.vm")
 ##<!-- $Header: /cvs/sakai2/legacy/tools/src/webapp/vm/sitesetup/chef_site-siteInfo-duplicate.vm,v 1.2 2005/04/29 13:44:25 zqian.umich.edu Exp $ -->
 ## enter the site title for duplicated site.
-<div class="portletBody container-fluid">
-	#if($menu)#toolbar($menu)#end
-	<form name = "duplicateSiteForm" method = "post" action="#toolForm($action)">
+<div class="portletBody sakai-tool-body">
+#set($siteInfoViewTitle = $tlang.getString("java.duplicate"))
+#siteInfoHeader($siteInfoViewTitle)
+<form name = "duplicateSiteForm" method = "post" action="#toolForm($action)">
 		<input type="hidden" name="eventSubmit_doDuplicate_site_option" value="x" />
 		<input type="hidden" name="option" value="cancel" />
-	#if ($alertMessage)<div class="sak-banner-error">$tlang.getString("sitdup.alert") $alertMessage</div>#end
+	#if ($alertMessage)<div class="sakai-banner sakai-banner--error" role="alert">$tlang.getString("sitdup.alert") $alertMessage</div>#end
 			#if (!$!siteDuplicated)
-				<p class="instruction">
+				<p class="sakai-form-help">
 					#if ($!isCourseSite)
 						$tlang.getString("sitdup.dupaclacourse")
 					#else
 						$tlang.getString("sitdup.dupaclanoncourse")
 					#end
 				</p>
-				<div class="row">
-					<label for="title" class="col-sm-2 form-control-label">
-						<span class ="reqStar">*</span>
+				<section class="sakai-form-section">
+				<div class="sakai-form-field">
+					<label for="title" class="sakai-form-label required">
 						$tlang.getString("sitdup.sitti")
 					</label>
-					<div class="col-sm-6">
-						<input type="text" name="title" id="title" maxlength="$!titleMaxLength" size="20" value="$!duplicatedName" />
-					</div>
+					<input type="text" name="title" id="title" class="sakai-form-control" maxlength="$!titleMaxLength" size="20" value="$!duplicatedName" />
 				</div>
 				#if ($hasEmailArchive)
-					<div class="row">
-						<label for="emailAddress" class="col-sm-2 form-control-label">
-							<span class="reqStar">*</span>
+					<div class="sakai-form-field">
+						<label for="emailAddress" class="sakai-form-label required">
 							$tlang.getString("multipleTools.site")
 						</label>
-						<div class="col-sm-6">
-							<input type="text" name="emailAddress" id="emailAddress" size="32" maxlength="32" value="$!emailAddress" />@$serverName
-						</div>
+						<span><input type="text" name="emailAddress" id="emailAddress" class="sakai-form-control" size="32" maxlength="32" value="$!emailAddress" />@$serverName</span>
 					</div>
 				#end
 				#if ($!isAdmin)
-				    <div class="row">
-				        <label for="newSIteId" class="col-sm-2 form-control-label">
+				    <div class="sakai-form-field">
+				        <label for="newSiteId" class="sakai-form-label">
 				            $tlang.getString("sitdup.newsitid")
 				        </label>
-				        <div class="col-sm-6">
-				            <input type="text" name="newSiteId" id="newSiteId" maxlength="$!siteIdMaxLength" size="50" value="" />
-				            <label for="newSiteId"><em>$tlang.getString("sitdup.newsitid.instructions")</em></label>
-				        </div>
+			            <input type="text" name="newSiteId" id="newSiteId" class="sakai-form-control" maxlength="$!siteIdMaxLength" size="50" value="" />
+			            <p class="sakai-form-help">$tlang.getString("sitdup.newsitid.instructions")</p>
 				    </div>
 				#end
 				#if ($canSelect)
-				#if ($allowUnmanaged)			
-				<p class="checkbox indnt1">
-					<input type="radio" name="adminSite" id="unmanaged" value="unmanaged" #if ("unmanaged" == $adminSite) checked="checked" #end/>
-						<label for="unmanaged">
-							$tlang.getString("siteseladm.unmanaged")
-						</label>	
-				</p>
-				#end
-				#foreach ($site in $adminSites)
-				<p class="checkbox indnt1">
-					<input type="radio" name="adminSite" id="$site.reference" value="$site.reference" #if ($site.reference == $adminSite) checked="checked" #end/>
-						<label for="$site.reference">
-							$site.title
-						</label>	
-				</p>
-				#end
+				<div class="sakai-form-field">
+					<span class="sakai-form-label">$tlang.getString("siteseladm.unmanaged")</span>
+					<div class="sakai-form-choice-group">
+					#if ($allowUnmanaged)
+					<label class="sakai-form-choice" for="unmanaged">
+						<input type="radio" name="adminSite" id="unmanaged" value="unmanaged" #if ("unmanaged" == $adminSite) checked="checked" #end/>
+						<span>$tlang.getString("siteseladm.unmanaged")</span>
+					</label>
+					#end
+					#foreach ($site in $adminSites)
+					<label class="sakai-form-choice" for="$site.reference">
+						<input type="radio" name="adminSite" id="$site.reference" value="$site.reference" #if ($site.reference == $adminSite) checked="checked" #end/>
+						<span>$site.title</span>
+					</label>
+					#end
+					</div>
+				</div>
 				#end
 				#if ($!isCourseSite)
-						<div class="row">
-									<label for="selectTerm" class="col-sm-2 form-control-label">
-										<span class ="reqStar"> *</span>
+						<div class="sakai-form-field">
+									<label for="selectTerm" class="sakai-form-label required">
 										$tlang.getString("sitetype.acater")
-									</label>	
-									<div class="col-sm-6">
-									<select name="selectTerm" id="selectTerm">
+									</label>
+									<select name="selectTerm" id="selectTerm" class="sakai-form-control">
 										#foreach($term in $termList)
 											<option value ="$term.eid"
 												#if ($!currentTermId)
@@ -86,59 +80,61 @@
 											$term.title
 											</option>
 										#end
-									</select> 
-									</div>
+									</select>
 						</div>
-						#end	
+						#end
 					#if ($hasSiteSpecificQuota)
-					<h4>$tlang.getString("sitdup.duptit")</h4>
-					<p class="instruction">$tlang.getString("sitdup.curquot") $quotaSize</p>
-					<p class="checkbox indnt2">
-						## release uploaded info
+					<div class="sakai-form-field">
+					<span class="sakai-form-label">$tlang.getString("sitdup.duptit")</span>
+					<p class="sakai-form-help">$tlang.getString("sitdup.curquot") $quotaSize</p>
+					<div class="sakai-form-choice-group">
+						<label class="sakai-form-choice" for="yes_dupequota">
 						<input type="radio" name="dupequota" id="yes_dupequota" value="true" checked="checked"/>
-						<label for="yes_dupequota">$tlang.getString("sitdup.yesdupequota")</label>
-						<br/>
-						## NOT release uploaded info
+						<span>$tlang.getString("sitdup.yesdupequota")</span>
+						</label>
+						<label class="sakai-form-choice" for="no_dupequota">
 						<input type="radio" name="dupequota" id="no_dupequota" value="false" />
-						<label for="no_dupequota">$tlang.getString("sitdup.nodupequota")</label>					
-					</p>					
-					#end					
-				</p>
+						<span>$tlang.getString("sitdup.nodupequota")</span>
+						</label>
+					</div>
+					</div>
+					#end
+				</section>
 				<input type="hidden" name="back" value="12" />
 				<input type="hidden" name="continue" value="12" />
 			#else
-				<p class="instruction">
+				<p class="sakai-form-help">
 					$tlang.getString("sitdup.dupsit2") "$!duplicatedName" $tlang.getString("sitdup.hasbeedup")
 				</p>
 			#end
 		<input type="hidden" name="templateIndex" value="29" />
-		<div class="act">
+		<div class="sakai-actions">
 			#if (!$!siteDuplicated)
 				<input
 					type="submit"
-					class="active"
+					class="sakai-btn sakai-btn-primary"
 					name="$tlang.getString("sitdup.dup")"
-					id="duplicateSite" 
+					id="duplicateSite"
 					accesskey="s"
 					value="$tlang.getString("sitdup.dup")"
 					onclick="SPNR.disableControlsAndSpin( this, null ); document.duplicateSiteForm.option.value='duplicate'; document.duplicateSiteForm.submit(); return false;"
 				/>
 				<input
-					class="disableme" 
-					type="button" 
-					name="$tlang.getString("sitdup.can")" 
-					id="$tlang.getString("sitdup.can")" 
+					class="sakai-btn sakai-btn-ghost"
+					type="button"
+					name="$tlang.getString("sitdup.can")"
+					id="$tlang.getString("sitdup.can")"
 					accesskey="x"
 					value="$tlang.getString("sitdup.can")"
 					onclick="SPNR.disableControlsAndSpin( this, null ); document.duplicateSiteForm.option.value='cancel'; document.duplicateSiteForm.submit(); return false;"
 				/>
 			#else
-				<input type="submit" accesskey="s" class="active" name="eventSubmit_doContinue" value="$tlang.getString("pubuncon.fin")" />
+				<input type="submit" accesskey="s" class="sakai-btn sakai-btn-primary" name="eventSubmit_doContinue" value="$tlang.getString("pubuncon.fin")" />
 				<input
-					class="disableme" 
-					type="button" 
-					name="$tlang.getString("pubuncon.fin")" 
-					id="$tlang.getString("pubuncon.fin")" 
+					class="sakai-btn sakai-btn-ghost"
+					type="button"
+					name="$tlang.getString("pubuncon.fin")"
+					id="$tlang.getString("pubuncon.fin")"
 					accesskey="x"
 					value="$tlang.getString("pubuncon.fin")"
 					onclick="SPNR.disableControlsAndSpin( this, null ); document.duplicateSiteForm.option.value='finish'; document.duplicateSiteForm.submit(); return false;"

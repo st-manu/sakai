@@ -33,7 +33,7 @@ class ParticipantSearchTest extends SakaiUiTestBase {
         String siteUrl = sakai.createCourse("instructor1", List.of());
         sakai.gotoPath(siteUrl);
         sakai.toolClick("Site Info");
-        page.locator(".navIntraTool a").filter(new Locator.FilterOptions()
+        page.locator(".sakai-tool-nav a, .sakai-tool-header__actions a, .navIntraTool a").filter(new Locator.FilterOptions()
             .setHasText(Pattern.compile("^\\s*Manage Participants\\s*$"))).first().click();
         // The server streams the roster rows; visibility alone can expose a partial count.
         page.waitForLoadState(LoadState.DOMCONTENTLOADED);
