@@ -964,7 +964,7 @@ public class SiteStatsGradesViewServiceTest extends AbstractTransactionalJUnit4S
 
 	private void assertToolFilterIcons(SiteStatsWidget widget) {
 		for (SiteStatsFilterOption option : widget.getToolFilters()) {
-			assertEquals("si-" + option.getValue().replace('.', '-'), option.getIcon());
+			assertEquals("si si-" + option.getValue().replace('.', '-'), option.getIcon());
 		}
 	}
 }

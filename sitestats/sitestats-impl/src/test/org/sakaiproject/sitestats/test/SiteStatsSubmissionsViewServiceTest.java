@@ -635,7 +635,7 @@ public class SiteStatsSubmissionsViewServiceTest extends AbstractTransactionalJU
 		Set<String> toolIds = new HashSet<String>();
 		for (int i = 0; i < widget.getToolFilters().size(); i++) {
 			toolIds.add(widget.getToolFilters().get(i).getValue());
-			assertEquals("si-" + widget.getToolFilters().get(i).getValue().replace('.', '-'),
+			assertEquals("si si-" + widget.getToolFilters().get(i).getValue().replace('.', '-'),
 					widget.getToolFilters().get(i).getIcon());
 		}
 		assertEquals(new HashSet<String>(Arrays.asList(AssignmentServiceConstants.ASSIGNMENT_TOOL_ID, SamigoConstants.TOOL_ID)), toolIds);

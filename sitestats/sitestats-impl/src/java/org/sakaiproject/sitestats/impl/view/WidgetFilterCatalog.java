@@ -239,7 +239,7 @@ public class WidgetFilterCatalog {
 		List<SiteStatsFilterOption> options = new ArrayList<SiteStatsFilterOption>();
 		for (String id : ids) {
 			if (StringUtils.isNotBlank(id)) {
-				options.add(option(id, toolName(id), "si-" + id.replace('.', '-')));
+				options.add(option(id, toolName(id), "si si-" + id.replace('.', '-')));
 			}
 		}
 		options.sort(Comparator.comparing(SiteStatsFilterOption::getLabel, String.CASE_INSENSITIVE_ORDER)
