@@ -7,25 +7,18 @@
 </jsp:useBean>
 
 <f:view>
-<sakai:view toolCssHref="/messageforums-tool/css/msgcntr.css">
+<sakai:view>
 	<h:form id="msgForum" rendered="#{ForumTool.instructor || mfStatisticsBean.isAuthor}">
 		<!--discussionForum/statistics/printFriendlyAllAuthoredMsg.jsp-->
-		<ul class="navIntraTool actionToolBar">
-			<li class="firstToolBarItem">
-				<span>
-					<span class="bi bi-printer" aria-hidden="true"></span>
-					<a id="printIcon" href="javascript:" onClick="javascript:window.print();">
-						<h:outputText value="#{msgs.send_to_printer}" />
-					</a>
-				</span>
-			<li>
-				<span>
-					<a value="" href="" onClick="window.close();" >
-						<h:outputText value="#{msgs.close_window}" />
-					</a>
-				</span>
-			</li>	
-		</ul>
+		<div class="sakai-actions sakai-no-print">
+			<a id="printIcon" class="sakai-btn sakai-btn-ghost" href="#" onclick="window.print(); return false;">
+				<span class="si si-print" aria-hidden="true"></span>
+				<h:outputText value="#{msgs.send_to_printer}" />
+			</a>
+			<a class="sakai-btn sakai-btn-ghost" href="#" onclick="window.close(); return false;">
+				<h:outputText value="#{msgs.close_window}" />
+			</a>
+		</div>
 			  	  <f:verbatim><div class="breadCrumb indnt2"><h3></f:verbatim>
 			  	  
 			  	  <h:outputText value="#{msgs.cdfm_discussions}" />			 
@@ -38,7 +31,7 @@
 			    <f:verbatim></h3></div></f:verbatim>
   		
   		<div>
-  		<h:dataTable id="staticAllMessages" value="#{mfStatisticsBean.userAuthoredStatistics2}" var="stat" styleClass="table table-hover table-striped table-bordered" cellpadding="0" cellspacing="0" width="100%" columnClasses="bogus">	
+  		<h:dataTable id="staticAllMessages" value="#{mfStatisticsBean.userAuthoredStatistics2}" var="stat" styleClass="table sakai-table--hover sakai-table--stack" cellpadding="0" cellspacing="0" width="100%" columnClasses="bogus">	
    			<h:column>
 				<h:panelGroup rendered="#{!stat.msgDeleted}" layout="block">
 				<f:verbatim><div  class="printBlock" style="margin:0"></f:verbatim>
