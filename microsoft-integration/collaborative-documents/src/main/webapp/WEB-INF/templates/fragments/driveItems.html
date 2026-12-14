@@ -85,7 +85,7 @@
 	</li>
 </th:block>
 
-<div th:fragment="printItemsHeader()" class="table-row header" th:with="icon=(${sortBy.endsWith(':1')} ? 'fa fa-sort-down' : 'fa fa-sort-up')" tabindex="0">
+<div th:fragment="printItemsHeader()" class="table-row header" th:with="icon=(${sortBy.endsWith(':1')} ? 'si-sort-down' : 'si-sort-up')" tabindex="0">
 	<a href='#' class="col-4" onclick="sortItems(this, 'name')" role="button" tabindex="-1" th:aria-label="#{header.name}">
 		[[#{header.name}]]
 		<span th:class="${sortBy.startsWith('name')}? ${icon}"></span>
@@ -103,10 +103,10 @@
 <div th:fragment="printItem(item)" class="table-row drive-item" tabindex="-1">
 	<div class="col-4 main-column" th:if="${!item.isFolder()}">
 		<a href='#' class="icon-container text-break" th:href="${item.url}" target='_blank' role="button" tabindex="-1" th:switch="${item.mimeType}">
-			<span th:case="${T(org.sakaiproject.microsoft.api.data.MicrosoftDriveItemFilter).DOCUMENT_EXCEL_TYPE}" class="fa fa-file-excel-o"></span>
-			<span th:case="${T(org.sakaiproject.microsoft.api.data.MicrosoftDriveItemFilter).DOCUMENT_WORD_TYPE}" class="fa fa-file-word-o"></span>
-			<span th:case="${T(org.sakaiproject.microsoft.api.data.MicrosoftDriveItemFilter).DOCUMENT_POWERPOINT_TYPE}" class="fa fa-file-powerpoint-o"></span>
-			<span th:case="*" class="fa fa-file-o"></span><!-- This never should be visible -->
+			<span th:case="${T(org.sakaiproject.microsoft.api.data.MicrosoftDriveItemFilter).DOCUMENT_EXCEL_TYPE}" class="si si-file-earmark-excel"></span>
+			<span th:case="${T(org.sakaiproject.microsoft.api.data.MicrosoftDriveItemFilter).DOCUMENT_WORD_TYPE}" class="si si-file-earmark-word"></span>
+			<span th:case="${T(org.sakaiproject.microsoft.api.data.MicrosoftDriveItemFilter).DOCUMENT_POWERPOINT_TYPE}" class="si si-file-earmark-ppt"></span>
+			<span th:case="*" class="si si-file-earmark"></span><!-- This never should be visible -->
 			[[${item.name}]]
 		</a>
 		<button type="button"
@@ -125,8 +125,8 @@
 
 	<div class="col-4 main-column" th:if="${item.isFolder()}">
 		<a href='#' class="icon-container text-break" th:data-itemid="${item.id}" onclick="loadFolder(this)" role="button" tabindex="-1">
-			<span class="folder-item fa fa-folder" th:if="${item.hasChildren()}"></span>
-			<span class="folder-item fa fa-folder-o" th:if="${!item.hasChildren()}"></span>
+			<span class="si folder-item si-folder" th:if="${item.hasChildren()}"></span>
+			<span class="si folder-item si-folder" th:if="${!item.hasChildren()}"></span>
 			[[${item.name}]]
 		</a>
 		<button type="button"

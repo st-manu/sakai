@@ -117,7 +117,7 @@
 				let baseURL = "[(@{/setDisabled-siteSynchronization/})]";
 				let rowId = elem.closest('.table-row').id.replace('row_', '');
 				let icon = elem.querySelector('i');
-				let isDisabled = icon.classList.contains('fa-toggle-off');
+				let isDisabled = icon.classList.contains('si-toggle-off');
 
 				let url = baseURL + rowId + "?disabled=" + !isDisabled;
 
@@ -133,10 +133,10 @@
 					showAjaxError(data.error);
 				} else {
 					if (!isDisabled) {
-						icon.classList.replace('fa-toggle-on', 'fa-toggle-off');
+						icon.classList.replace('si-toggle-on', 'si-toggle-off');
 						elem.title = /*[[#{index.enable}]]*/ '';
 					} else {
-						icon.classList.replace('fa-toggle-off', 'fa-toggle-on');
+						icon.classList.replace('si-toggle-off', 'si-toggle-on');
 						elem.title = /*[[#{index.disable}]]*/ '';
 					}
 				}

@@ -3,7 +3,7 @@
 <th:block th:if="${typesKeys != null and !typesKeys.empty}">
 	<div class="container-view container-fluid collapse" th:classappend="${!treeView}? 'show'">
 		<div class="container-header">
-			<h2><span th:text="#{tree_view}"/><span role="button" tabindex="0" class="icon-toggle fa fa-toggle-off" onclick="toggleView()" th:title="#{tree_view_off}"></span></h2>
+			<h2><span th:text="#{tree_view}"/><span role="button" tabindex="0" class="si icon-toggle si-toggle-off" onclick="toggleView()" th:title="#{tree_view_off}"></span></h2>
 			<form>
 				<div>
 					<label th:text="#{order_by}"></label>
@@ -57,7 +57,7 @@
 								th:attr="onclick=|loadItems('${typeKey}','${sortBy}', false)|"
 								th:title="#{refresh}"
 							>
-								<span class="fa fa-refresh" aria-hidden="true"></span>
+								<span class="si si-refresh" aria-hidden="true"></span>
 							</button>
 						</h2>
 					</div>
@@ -78,7 +78,7 @@
 
 	<div class="container-view container-fluid collapse" th:classappend="${treeView}? 'show'">
 		<div class="container-header">
-			<h2><span th:text="#{tree_view}"/><span role="button" tabindex="0" class="icon-toggle fa fa-toggle-on" onclick="toggleView()" th:title="#{tree_view_on}"></span></h2>
+			<h2><span th:text="#{tree_view}"/><span role="button" tabindex="0" class="si icon-toggle si-toggle-on" onclick="toggleView()" th:title="#{tree_view_on}"></span></h2>
 			<form>
 				<div>
 					<label th:text="#{order_by}"></label>
@@ -122,7 +122,7 @@
 							th:attr="onclick=|loadItems('${typeKey}','${sortBy}', true)|"
 							th:title="#{refresh}"
 						>
-							<span class="fa fa-refresh" aria-hidden="true"></span>
+							<span class="si si-refresh" aria-hidden="true"></span>
 						</button>
 					</h2>
 				</div>

@@ -2,7 +2,7 @@ function setLoading(elem) {
     let divElem = document.createElement("div");
     divElem.classList.add("text-center");
     let spanElem = document.createElement("span");
-    spanElem.classList.add("fa", "fa-spinner", "fa-spin");
+    spanElem.classList.add("si", "si-spinner", "si-spin");
     divElem.appendChild(spanElem);
 
     elem.appendChild(divElem);
